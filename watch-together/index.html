@@ -36,7 +36,6 @@
       button{font-family:inherit; cursor:pointer}
       input,select{font-family:inherit}
       .wrap{max-width:1180px;margin:0 auto;padding:16px 16px 40px}
-
       /* ---------- Landing ---------- */
       #landing{max-width:640px;margin:4vh auto 0}
       .hero h1{
@@ -78,7 +77,6 @@
       .mode-box b{display:block;font-size:15.5px;margin-bottom:4px}
       .mode-box span{font-size:13.5px;color:var(--ink2);line-height:1.45;display:block}
       @media (max-width:560px){.modes-note{grid-template-columns:1fr}}
-
       /* ---------- Room layout ---------- */
       #room{display:none}
       .topbar{
@@ -107,10 +105,8 @@
       .icon-btn.active{background:var(--teal);border-color:var(--teal);color:#fff}
       .icon-btn.danger{color:var(--danger)}
       .icon-btn svg{width:17px;height:17px;flex:none}
-
       .layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
       @media (max-width:900px){.layout{grid-template-columns:1fr}}
-
       /* Stage */
       .stage-card{background:var(--stage);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow)}
       .stage{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
@@ -149,7 +145,6 @@
       .stage-fs.show{display:inline-flex}
       .stage-fs:active{transform:scale(.96)}
       .stage-fs svg{width:16px;height:16px;flex:none}
-
       /* Controls under stage */
       .controls{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-top:14px;box-shadow:var(--shadow)}
       .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
@@ -177,7 +172,17 @@
       .req-row.show{display:flex}
       .req-row .tbtn{background:#3a2b12;color:#ffd88a}
       @media (prefers-color-scheme: light){.req-row .tbtn{background:#fdf0d5;color:#7a5200}}
-
+      .detect-box{margin-top:12px;border:1.5px solid var(--line);border-radius:var(--r-md);padding:12px 14px;background:var(--surface2);font-size:14px;line-height:1.5}
+      .detect-box .d-head{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin-bottom:6px}
+      .detect-box .d-badge{font-size:11px;letter-spacing:.04em;text-transform:uppercase;background:var(--teal);color:#fff;padding:3px 8px;border-radius:999px;font-weight:700}
+      .detect-box .d-badge.warn{background:var(--warn);color:#231a00}
+      .detect-box .d-badge.low{background:var(--ink2)}
+      .detect-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:8px}
+      .detect-grid div b{display:block;font-size:12px;color:var(--ink2);font-weight:700}
+      .detect-grid div span{font-size:13.5px;word-break:break-all}
+      @media(max-width:560px){.detect-grid{grid-template-columns:1fr}}
+      .smart-note{border:1px dashed var(--line);border-radius:var(--r-md);padding:10px 12px;margin-top:12px;font-size:13.5px;color:var(--ink2);background:color-mix(in srgb,var(--teal) 6%,var(--surface))}
+      .smart-note b{color:var(--ink)}
       .reaction-bar{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
       .reaction-bar .lbl{font-size:13.5px;color:var(--ink2);font-weight:600;margin-right:2px}
       .rbtn{
@@ -185,7 +190,6 @@
         width:46px;height:46px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;
       }
       .rbtn:active{transform:scale(1.2)}
-
       /* Sidebar */
       .side{display:flex;flex-direction:column;gap:14px}
       .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
@@ -210,7 +214,6 @@
       .chat-form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
       .chat-form .field{flex:1;min-width:0}
       .chat-form .btn{width:auto;padding:10px 16px;min-height:44px}
-
       /* Toasts */
       #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99;display:flex;flex-direction:column;gap:8px;align-items:center;width:min(92vw,480px)}
       .toast{
@@ -224,14 +227,12 @@
   </head>
   <body>
     <div class="wrap">
-
       <!-- ===================== LANDING ===================== -->
       <section id="landing">
         <div class="hero">
           <h1>দূরে থেকেও <span class="accent">একসাথে</span><br />ভিডিও দেখুন</h1>
           <p>একজন রুম বানাবে, অন্যজন শুধু কোডটা দিলেই জয়েন করবে — কোনো অ্যাকাউন্ট, সাইন-আপ বা ইনস্টল লাগবে না। দুজনেই একই ভিডিও, একই মুহূর্তে, সাউন্ডসহ দেখবে।</p>
         </div>
-
         <div class="card">
           <label class="flabel" for="nameInput">তোমার নাম (ঐচ্ছিক)</label>
           <input id="nameInput" class="field" type="text" maxlength="24" placeholder="যেমন: রাকিব" autocomplete="off" />
@@ -244,18 +245,16 @@
           <button id="joinBtn" class="btn secondary" type="button">কোড দিয়ে জয়েন করো</button>
           <p class="hint" id="landingStatus" role="status"></p>
         </div>
-
         <div class="modes-note">
           <div class="mode-box">
-            <b>▶ Sync মোড — YouTube ও ভিডিও লিংক</b>
-            <span>YouTube লিংক বা সরাসরি ভিডিও ফাইলের লিংক দিলে দুজনের ডিভাইসেই একই ভিডিও চলবে। দুজনেই play, pause, আগে-পিছে করতে পারবে — দুজনেই নিজের মতো HD কোয়ালিটি পাবে।</span>
+            <b>▶ Sync মোড — Smart Detect সহ</b>
+            <span>শুধু ভিডিও পেজের লিংকটা দাও — inbuilt Smart Detect নিজে বুঝে নেবে এটা YouTube, Vimeo, Facebook, সরাসরি MP4/HLS ফাইল নাকি সাধারণ ওয়েব পেজ। পেজের ভেতরে লুকানো ভিডিও ফাইল (og:video) থাকলে খুঁজে বের করে app-এর প্লেয়ারেই চালাবে, যাতে দুজনেরই পূর্ণ control থাকে।</span>
           </div>
           <div class="mode-box">
             <b>🖥 Share মোড — যেকোনো website</b>
-            <span>YouTube/Facebook-এর বাইরে যেকোনো সাইটের ভিডিওর জন্য: একজন নিজের browser tab বা পুরো screen সাউন্ডসহ share করবে, অন্যজন live দেখবে। যেকোনো সাইটই চলবে।</span>
+            <span>যেসব সাইট ভিডিও বের করতে দেয় না, তাদের জন্য tab/screen share — সাউন্ডসহ লাইভ। দেখার পক্ষ এখন ±১০ সেকেন্ড পিছানো/এগোনোর request-ও পাঠাতে পারবে।</span>
           </div>
         </div>
-
         <div class="howto">
           <h3>কীভাবে কাজ করে</h3>
           <ol>
@@ -266,7 +265,6 @@
           </ol>
         </div>
       </section>
-
       <!-- ===================== ROOM ===================== -->
       <section id="room">
         <div class="topbar">
@@ -289,7 +287,6 @@
             রুম ছাড়ো
           </button>
         </div>
-
         <div class="layout">
           <div>
             <div class="stage-card">
@@ -305,6 +302,7 @@
                   <div class="small">নিচে থেকে YouTube / ভিডিও লিংক দাও, অথবা যেকোনো website দেখতে screen share শুরু করো।</div>
                 </div>
                 <div id="ytHolder" class="hidden-el" style="position:absolute;inset:0"></div>
+                <iframe id="embedFrame" class="hidden-el" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade" title="Embedded video"></iframe>
                 <video id="fileVideo" class="hidden-el" playsinline controls></video>
                 <video id="remoteScreen" class="hidden-el" playsinline autoplay></video>
                 <video id="localScreen" class="hidden-el" playsinline autoplay muted></video>
@@ -312,18 +310,18 @@
                 <div id="reactionLayer"></div>
               </div>
             </div>
-
             <div class="controls">
               <div class="tabs" role="tablist">
                 <button class="tab active" id="tabSync" type="button">▶ Sync ভিডিও<small>YouTube বা সরাসরি ভিডিও লিংক — দুজনেই কন্ট্রোল</small></button>
                 <button class="tab" id="tabShare" type="button">🖥 Screen / Tab Share<small>যেকোনো website-এর ভিডিও — সাউন্ডসহ লাইভ</small></button>
               </div>
-
               <div id="syncPane">
                 <div class="load-row">
-                  <input id="videoUrl" class="field" type="url" placeholder="YouTube লিংক বা ভিডিও ফাইলের লিংক (.mp4 / .webm) পেস্ট করো" autocomplete="off" />
-                  <button class="btn" id="loadBtn" type="button">চালাও</button>
+                  <input id="videoUrl" class="field" type="url" placeholder="যেকোনো ভিডিও পেজের লিংক পেস্ট করো — YouTube, Vimeo, Facebook বা যেকোনো সাইট" autocomplete="off" />
+                  <button class="btn" id="loadBtn" type="button">🔍 Detect করে চালাও</button>
                 </div>
+                <div id="detectBox" class="detect-box" style="display:none" aria-live="polite"></div>
+                <div class="smart-note"><b>🤖 Smart Detect কীভাবে কাজ করে:</b> লিংক দিলেই এটি URL-এর গঠন, ফাইল এক্সটেনশন ও পেজের ভেতরের মেটাডেটা (og:video, twitter:player, JSON-LD) বিশ্লেষণ করে — কোন সাইট, কোন ধরনের ভিডিও (MP4 / WebM / HLS / Embed), আর কতটা control পাওয়া যাবে তা নিজে চিহ্নিত করে সবচেয়ে ভালো প্লেয়ারটা বেছে নেয়। এটি ব্রাউজারের ভেতরে চলা rule-based স্মার্ট শনাক্তকরণ — কোনো সার্ভার AI নয়, তাই login-ওয়ালা বা DRM-সুরক্ষিত (Netflix/Prime) ভিডিও বের করা যায় না; সেক্ষেত্রে এটি নিজেই Tab Share সাজেস্ট করবে।</div>
                 <div class="transport">
                   <button class="tbtn primary" id="tpPlay" type="button">
                     <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg> Play
@@ -344,9 +342,8 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg> Fullscreen
                   </button>
                 </div>
-                <p class="hint">যেকোনো একজন লিংক দিলেই দুজনের কাছেই ভিডিওটা চালু হয়ে যাবে। Play/Pause/Seek — দুজনের যেকোনো একজনের করলেই অন্যজনেরটাও সাথে সাথে বদলে যাবে।</p>
+                <p class="hint">যেকোনো একজন লিংক দিলেই দুজনের কাছেই ভিডিওটা চালু হয়ে যাবে। সরাসরি ফাইল ও YouTube-এ Play/Pause/Seek দুজনেরই পুরোপুরি sync হবে। Embed প্লেয়ারে (Vimeo/Facebook ইত্যাদি) control সাইটের প্লেয়ারের ওপর নির্ভর করে — ভিডিও একসাথে চালু হবে, তবে seek sync সীমিত হতে পারে। পেজ থেকে ভিডিও খুঁজতে কয়েক সেকেন্ড লাগতে পারে।</p>
               </div>
-
               <div id="sharePane" style="display:none">
                 <div class="share-actions">
                   <button class="btn teal" id="startShareBtn" type="button" style="width:auto">🖥 আমার Tab / Screen Share করো</button>
@@ -356,14 +353,16 @@
                     ফুলস্ক্রিনে দেখো
                   </button>
                 </div>
-                <p class="hint">Share শুরু করলে browser জিজ্ঞেস করবে কোন tab/window share করবে — ভিডিওর সাউন্ড পাঠাতে হলে tab বেছে নিয়ে “Share tab audio” অপশনটা চালু রেখো। Share মোডে ভিডিওর control থাকে যিনি share করছেন তার হাতে; অন্যজন নিচের বোতাম দিয়ে pause/rewind-এর অনুরোধ পাঠাতে পারবে, আর ভিডিওর ওপর mouse ঘোরালে তার pointer shareকারীর screen-এ দেখা যাবে। (Screen share সবচেয়ে ভালো চলে laptop/desktop-এ।) <b>ফুলস্ক্রিন:</b> যিনি share দেখছেন, তিনি ভিডিওর ওপরের ডানদিকের “ফুলস্ক্রিন” বোতামটা (বা এই প্যানেলের ফুলস্ক্রিন বোতামটা) চাপলেই পুরো স্ক্রিন জুড়ে ভিডিও দেখতে পারবেন — shareকারী নিজেও নিজের preview ফুলস্ক্রিন করতে পারবেন।</p>
+                <p class="hint">Share শুরু করলে browser জিজ্ঞেস করবে কোন tab/window share করবে — ভিডিওর সাউন্ড পাঠাতে হলে tab বেছে নিয়ে “Share tab audio” অপশনটা চালু রেখো। Share মোডে সরাসরি control থাকে যিনি share করছেন তার হাতে (ব্রাউজারের নিরাপত্তার কারণে অন্য tab-এর ভিডিও দূর থেকে টানা যায় না) — তবে যিনি দেখছেন তিনি নিচের বোতামগুলো দিয়ে <b>থামাও, −১০ সেকেন্ড, +১০ সেকেন্ড</b>-এর request পাঠাতে পারবেন; request-টা shareকারীর screen-এ বড় হলুদ banner হয়ে ভেসে উঠবে, তিনি এক tap-এই সেটা করে দিতে পারবেন। ভিডিওর ওপর mouse ঘোরালে pointer-ও shareকারীর screen-এ দেখা যাবে। (Screen share সবচেয়ে ভালো চলে laptop/desktop-এ।) <b>ফুলস্ক্রিন:</b> যিনি share দেখছেন, তিনি ভিডিওর ওপরের ডানদিকের “ফুলস্ক্রিন” বোতামটা চাপলেই পুরো স্ক্রিন জুড়ে দেখতে পারবেন।</p>
                 <div class="req-row" id="reqRow">
                   <button class="tbtn" id="reqPause" type="button">✋ একটু থামো</button>
+                  <button class="tbtn" id="reqBack10" type="button">⏪ −১০ সেকেন্ড পিছাও</button>
+                  <button class="tbtn" id="reqFwd10" type="button">⏩ +১০ সেকেন্ড এগোও</button>
                   <button class="tbtn" id="reqRewind" type="button">⏪ একটু পিছনে নাও</button>
                   <button class="tbtn" id="reqPlay" type="button">▶ আবার চালাও</button>
                 </div>
+                <p class="hint" id="reqHint" style="display:none">↑ তুমি এখন সঙ্গীর share দেখছ — ওপরের বোতামে চাপলেই তার screen-এ request ভেসে উঠবে।</p>
               </div>
-
               <div class="reaction-bar">
                 <span class="lbl">রিঅ্যাকশন:</span>
                 <button class="rbtn" type="button" data-emoji="❤️">❤️</button>
@@ -374,7 +373,6 @@
               </div>
             </div>
           </div>
-
           <aside class="side">
             <div class="panel">
               <h3>রুমে যারা আছে</h3>
@@ -384,7 +382,6 @@
               </div>
               <p class="hint" style="padding:0 16px 14px;margin:0">Mic চালু করলে ভিডিও দেখতে দেখতেই কথা বলা যাবে — আলাদা call লাগবে না।</p>
             </div>
-
             <div class="panel">
               <h3>চ্যাট</h3>
               <div id="chatLog" aria-live="polite"></div>
@@ -397,1139 +394,9 @@
         </div>
       </section>
     </div>
-
     <div id="toasts" aria-live="polite"></div>
     <audio id="remoteAudio" autoplay></audio>
-
-    <script>
-      "use strict";
-      /* ============================================================
-         Watch Together — peer-to-peer video watching.
-         Signaling: PeerJS cloud first; if that broker is unreachable
-         from a network, an MQTT-broker + raw WebRTC fallback takes
-         over automatically. Video data always flows directly
-         between the two browsers (WebRTC).
-         ============================================================ */
-      var $ = function (id) { return document.getElementById(id); };
-
-      var state = {
-        peer: null, conn: null, connKind: null, inRoom: false, isHost: false, code: "",
-        mqttClients: [], mqttGuests: {}, mqttSession: null, mqttDc: null, streamKinds: {},
-        myName: "বন্ধু", peerName: null, locked: false,
-        mode: "sync",               // 'sync' | 'share'
-        syncKind: null,             // 'yt' | 'file'
-        currentSrc: "",
-        ytPlayer: null, ytReady: false, pendingYtId: null,
-        remoteApplyUntil: 0,
-        screenStream: null, screenCall: null, iAmSharing: false, peerIsSharing: false,
-        micStream: null, voiceCall: null,
-        heartbeat: null
-      };
-
-      /* ---------------- UI helpers ---------------- */
-      function toast(text, ms, cls) {
-        var t = document.createElement("div");
-        t.className = "toast" + (cls ? " " + cls : "");
-        t.textContent = text;
-        $("toasts").appendChild(t);
-        setTimeout(function () { t.style.opacity = "0"; t.style.transition = "opacity .3s"; setTimeout(function(){ t.remove(); }, 320); }, ms || 3400);
-      }
-      function setConn(status, text) {
-        var pill = $("connPill");
-        pill.className = "pill" + (status === "on" ? " on" : status === "wait" ? " connecting" : "");
-        $("connText").textContent = text;
-      }
-      function sysChat(text) { addChat(null, text, "sys"); }
-      function addChat(who, text, kind) {
-        var log = $("chatLog");
-        var d = document.createElement("div");
-        d.className = "msg " + kind;
-        if (kind !== "sys") {
-          var w = document.createElement("span");
-          w.className = "who"; w.textContent = who || "";
-          d.appendChild(w);
-        }
-        d.appendChild(document.createTextNode(text));
-        log.appendChild(d);
-        log.scrollTop = log.scrollHeight;
-      }
-      function floatEmoji(emoji) {
-        var layer = $("reactionLayer");
-        var s = document.createElement("span");
-        s.className = "float-emoji";
-        s.textContent = emoji;
-        s.style.left = (8 + Math.random() * 84) + "%";
-        layer.appendChild(s);
-        setTimeout(function () { s.remove(); }, 2500);
-      }
-      function renderPeople() {
-        var list = $("peopleList");
-        list.innerHTML = "";
-        function row(name, sub, isHost, isMe, onKick) {
-          var r = document.createElement("div"); r.className = "person";
-          var a = document.createElement("div"); a.className = "avatar" + (isHost ? " host" : "");
-          a.textContent = (name || "?").trim().charAt(0) || "?";
-          var mid = document.createElement("div");
-          var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = name + (isMe ? " (তুমি)" : "");
-          var st = document.createElement("div"); st.className = "st"; st.textContent = sub;
-          mid.appendChild(nm); mid.appendChild(st);
-          r.appendChild(a); r.appendChild(mid);
-          if (onKick) {
-            var k = document.createElement("button");
-            k.className = "icon-btn danger kick"; k.type = "button"; k.textContent = "বের করো";
-            k.addEventListener("click", onKick);
-            r.appendChild(k);
-          }
-          list.appendChild(r);
-        }
-        row(state.myName, state.isHost ? "Host" : "Guest", state.isHost, true, null);
-        if (state.peerName) {
-          row(state.peerName, state.isHost ? "Guest" : "Host", !state.isHost, false,
-            state.isHost ? kickPeer : null);
-        } else {
-          row("সঙ্গীর অপেক্ষায়…", state.isHost ? "কোডটা পাঠিয়ে দাও" : "সংযোগ হচ্ছে", false, false, null);
-        }
-      }
-
-      /* ---------------- Peer plumbing ---------------- */
-      var PEER_PREFIX = "watchtogether-v1-";
-      function makeCode() {
-        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
-        for (var i = 0; i < 6; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
-        return out;
-      }
-      function send(obj) {
-        if (state.conn && state.conn.open) { try { state.conn.send(obj); } catch (e) {} }
-      }
-
-      /* PeerJS library: load from the first CDN that answers, so one blocked
-         or slow CDN cannot kill the create / join buttons. ICE config adds
-         free STUN + TURN relays so peer connections survive strict NATs. */
-      var PEER_CDNS = [
-        "https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js",
-        "https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js",
-        "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"
-      ];
-      var ICE_CONFIG = {
-        iceServers: [
-          { urls: "stun:stun.l.google.com:19302" },
-          { urls: "stun:stun1.l.google.com:19302" },
-          { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
-          { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
-          { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
-        ]
-      };
-      var peerLibPromise = null;
-      function tryLoadScript(url, timeoutMs) {
-        return new Promise(function (resolve) {
-          var done = false;
-          var s = document.createElement("script");
-          var timer = setTimeout(function () { finish(false); }, timeoutMs);
-          function finish(ok) {
-            if (done) return; done = true; clearTimeout(timer);
-            resolve(!!ok && typeof Peer !== "undefined");
-          }
-          s.onload = function () { finish(true); };
-          s.onerror = function () { finish(false); };
-          s.src = url;
-          document.head.appendChild(s);
-        });
-      }
-      function ensurePeerLib() {
-        if (typeof Peer !== "undefined") return Promise.resolve(true);
-        if (!peerLibPromise) {
-          var chain = Promise.resolve(false);
-          PEER_CDNS.forEach(function (url) {
-            chain = chain.then(function (ok) { return ok ? true : tryLoadScript(url, 9000); });
-          });
-          peerLibPromise = chain.then(function (ok) { if (!ok) peerLibPromise = null; return ok; });
-        }
-        return peerLibPromise;
-      }
-      /* Warm the library up in the background while the user reads the page. */
-      ensurePeerLib().then(function (ok) {
-        if (!ok && !$("landingStatus").textContent) {
-          $("landingStatus").textContent = "সংযোগের লাইব্রেরি এখনো লোড হয়নি — রুম বানাতে বা জয়েন করতে চাপলেই আবার চেষ্টা হবে।";
-        }
-      });
-      function tryLoadScriptG(url, globalName, timeoutMs) {
-        return new Promise(function (resolve) {
-          var done = false;
-          var s = document.createElement("script");
-          var timer = setTimeout(function () { finish(false); }, timeoutMs);
-          function finish(ok) {
-            if (done) return; done = true; clearTimeout(timer);
-            resolve(!!ok && typeof window[globalName] !== "undefined");
-          }
-          s.onload = function () { finish(true); };
-          s.onerror = function () { finish(false); };
-          s.src = url;
-          document.head.appendChild(s);
-        });
-      }
-      function peerError(err, statusEl) {
-        var msg = "সংযোগে সমস্যা হয়েছে।";
-        if (err.type === "unavailable-id") msg = "এই কোডে রুম বানানো যাচ্ছে না — আরেকবার চেষ্টা করো।";
-        else if (err.type === "peer-unavailable") msg = "এই কোডে কোনো রুম পাওয়া যায়নি। কোডটা ঠিক আছে কিনা দেখো, আর host যেন রুমটা খুলে রাখে।";
-        else if (err.type === "network" || err.type === "server-error" || err.type === "socket-error" || err.type === "socket-closed") msg = "সার্ভারের সাথে সংযোগ হচ্ছে না — ইন্টারনেট চেক করে আবার চেষ্টা করো।";
-        if (statusEl) statusEl.textContent = msg;
-        toast(msg, 5000);
-      }
-
-      function setLandingBusy(busy) {
-        $("createBtn").disabled = busy;
-        $("joinBtn").disabled = busy;
-      }
-      function libLoadFailed() {
-        setLandingBusy(false);
-        $("landingStatus").textContent = "সংযোগের লাইব্রেরি লোড করা যাচ্ছে না — ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করো।";
-        toast("লাইব্রেরি লোড করা যাচ্ছে না — ইন্টারনেট চেক করে আবার চেষ্টা করো।", 5000);
-      }
-      function isConnError(err) {
-        return !!err && (err.type === "network" || err.type === "server-error" || err.type === "socket-error" || err.type === "socket-closed");
-      }
-
-      function createRoom() {
-        state.myName = ($("nameInput").value || "").trim() || "বন্ধু";
-        state.isHost = true;
-        setLandingBusy(true);
-        $("landingStatus").textContent = "সংযোগের লাইব্রেরি লোড হচ্ছে…";
-        ensurePeerLib().then(function (ok) {
-          if (!ok) { startMqttHost(false); return; }
-          attemptCreate(1);
-        });
-      }
-      function attemptCreate(attempt) {
-        state.code = makeCode();
-        $("landingStatus").textContent = attempt > 1 ? "সার্ভারে আবার সংযোগ হচ্ছে… (চেষ্টা " + attempt + " / 3)" : "রুম তৈরি হচ্ছে…";
-        var settled = false;
-        var peer = new Peer(PEER_PREFIX + state.code, { config: ICE_CONFIG });
-        state.peer = peer;
-        var timer = setTimeout(function () {
-          if (settled) return; settled = true;
-          try { peer.destroy(); } catch (e) {}
-          retryCreate(attempt, { type: "network" });
-        }, 12000);
-        peer.on("open", function () {
-          if (settled) return; settled = true; clearTimeout(timer);
-          enterRoom();
-          /* Also listen on the backup transport, so a guest whose network
-             cannot reach this broker can still get in the other way. */
-          startMqttHost(true);
-        });
-        peer.on("connection", function (conn) { onIncomingConn(conn); });
-        peer.on("call", function (call) { onIncomingCall(call); });
-        peer.on("error", function (err) {
-          if (!settled) {
-            settled = true; clearTimeout(timer);
-            try { peer.destroy(); } catch (e) {}
-            if (err.type === "unavailable-id" && attempt < 3) { attemptCreate(attempt + 1); return; }
-            retryCreate(attempt, err);
-            return;
-          }
-          peerError(err, null);
-        });
-      }
-      function retryCreate(attempt, err) {
-        if (attempt < 2 && isConnError(err)) {
-          setTimeout(function () { attemptCreate(attempt + 1); }, 1200 * attempt);
-        } else if (isConnError(err)) {
-          /* The main broker is unreachable from this network — make the
-             room on the backup transport instead of giving up. */
-          try { if (state.peer) state.peer.destroy(); } catch (e) {}
-          state.peer = null;
-          $("landingStatus").textContent = "প্রথম সার্ভারে সংযোগ হচ্ছে না — বিকল্প সার্ভারে চেষ্টা হচ্ছে…";
-          startMqttHost(false);
-        } else {
-          state.peer = null;
-          setLandingBusy(false);
-          peerError(err, $("landingStatus"));
-        }
-      }
-
-      function joinRoom() {
-        var code = ($("joinInput").value || "").trim().toUpperCase();
-        if (code.length !== 6) { $("landingStatus").textContent = "৬ অক্ষরের রুম কোডটা লিখো।"; return; }
-        state.myName = ($("nameInput").value || "").trim() || "বন্ধু";
-        state.isHost = false;
-        state.code = code;
-        setLandingBusy(true);
-        $("landingStatus").textContent = "সংযোগের লাইব্রেরি লোড হচ্ছে…";
-        ensurePeerLib().then(function (ok) {
-          if (!ok) { startMqttGuest(); return; }
-          attemptJoin(1);
-        });
-      }
-      function attemptJoin(attempt) {
-        $("landingStatus").textContent = attempt > 1 ? "সার্ভারে আবার সংযোগ হচ্ছে… (চেষ্টা " + attempt + " / 3)" : "রুমে জয়েন হচ্ছে…";
-        var settled = false;      // broker connection open
-        var connectRetries = 0;   // host-connect retries after broker open
-        var peer = new Peer({ config: ICE_CONFIG });
-        state.peer = peer;
-
-        function fail(err) {
-          try { if (state.conn) state.conn.close(); } catch (e) {}
-          try { peer.destroy(); } catch (e) {}
-          if (state.peer === peer) state.peer = null;
-          state.conn = null; state.connKind = null;
-          /* Room not reachable through the main broker — the host may be
-             waiting on the backup transport, so look for it there. */
-          if (err && err.type === "peer-unavailable") { startMqttGuest(); return; }
-          setLandingBusy(false);
-          peerError(err, $("landingStatus"));
-        }
-        function connectToHost() {
-          var conn = peer.connect(PEER_PREFIX + state.code, { reliable: true });
-          var opened = false;
-          var timer = setTimeout(function () {
-            if (opened || state.peer !== peer) return;
-            if (state.conn && state.conn !== conn) return; // a newer attempt is in flight
-            fail({ type: "peer-unavailable" });
-          }, 12000);
-          conn.on("open", function () { opened = true; clearTimeout(timer); });
-          wireConn(conn);
-        }
-        var brokerTimer = setTimeout(function () {
-          if (settled) return; settled = true;
-          try { peer.destroy(); } catch (e) {}
-          retryJoin(attempt, { type: "network" });
-        }, 12000);
-        peer.on("open", function () {
-          if (settled) return; settled = true; clearTimeout(brokerTimer);
-          connectToHost();
-        });
-        peer.on("call", function (call) { onIncomingCall(call); });
-        peer.on("error", function (err) {
-          if (err.type === "peer-unavailable" && settled && state.peer === peer) {
-            // The failed connect leaves a dead conn behind — clear it first.
-            if (state.conn && !state.conn.open) state.conn = null;
-            // Host may still be registering its room — retry the connect once.
-            if (connectRetries < 1) {
-              connectRetries++;
-              $("landingStatus").textContent = "রুম খোঁজা হচ্ছে…";
-              setTimeout(function () { if (state.peer === peer && !state.conn) connectToHost(); }, 2500);
-            } else if (!state.conn) {
-              fail(err);
-            }
-            return;
-          }
-          if (!settled) {
-            settled = true; clearTimeout(brokerTimer);
-            try { peer.destroy(); } catch (e) {}
-            retryJoin(attempt, err);
-            return;
-          }
-          if (!state.conn) peerError(err, null);
-        });
-      }
-      function retryJoin(attempt, err) {
-        if (attempt < 2 && isConnError(err)) {
-          setTimeout(function () { attemptJoin(attempt + 1); }, 1200 * attempt);
-        } else if (isConnError(err)) {
-          try { if (state.peer) state.peer.destroy(); } catch (e) {}
-          state.peer = null;
-          startMqttGuest();
-        } else {
-          state.peer = null;
-          setLandingBusy(false);
-          peerError(err, $("landingStatus"));
-        }
-      }
-
-      /* ---------- Backup transport: MQTT signaling + raw WebRTC ----------
-         Some networks cannot reach the main PeerJS broker at all (that is
-         what produced the repeated "server connection failed" error). As a
-         fallback, rooms also run over public MQTT brokers over WebSocket:
-         the host listens on every broker it can reach and publishes a
-         retained "presence" note; the guest scans the same brokers for
-         that note, then the two browsers negotiate a direct WebRTC
-         connection (data channel + media tracks) through it. Video still
-         flows peer-to-peer; the brokers only carry tiny signaling notes. */
-      var MQTT_BROKERS = [
-        "wss://broker.emqx.io:8084/mqtt",
-        "wss://broker.hivemq.com:8884/mqtt",
-        "wss://test.mosquitto.org:8081/mqtt"
-      ];
-      var MQTT_CDNS = [
-        "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js",
-        "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
-        "https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"
-      ];
-      var mqttLibPromise = null;
-      function ensureMqttLib() {
-        if (typeof mqtt !== "undefined") return Promise.resolve(true);
-        if (!mqttLibPromise) {
-          var chain = Promise.resolve(false);
-          MQTT_CDNS.forEach(function (url) {
-            chain = chain.then(function (ok) { return ok ? true : tryLoadScriptG(url, "mqtt", 9000); });
-          });
-          mqttLibPromise = chain.then(function (ok) { if (!ok) mqttLibPromise = null; return ok; });
-        }
-        return mqttLibPromise;
-      }
-      function mqttConnect(url, options) {
-        return new Promise(function (resolve) {
-          var done = false, client = null;
-          var timer = setTimeout(function () { finish(null); }, 9000);
-          function finish(c) {
-            if (done) return; done = true; clearTimeout(timer);
-            if (!c && client) { try { client.end(true); } catch (e) {} }
-            resolve(c);
-          }
-          try { client = mqtt.connect(url, options || {}); } catch (e) { finish(null); return; }
-          client.on("connect", function () { finish(client); });
-          client.on("error", function () { finish(null); });
-        });
-      }
-      function mqttBase() { return "watchtogether-v2/" + state.code; }
-      function mqttRand(n) {
-        var s = "", c = "abcdefghjkmnpqrstuvwxyz23456789";
-        for (var i = 0; i < n; i++) s += c.charAt(Math.floor(Math.random() * c.length));
-        return s;
-      }
-
-      /* One WebRTC session negotiated over MQTT (perfect-negotiation lite:
-         the guest is polite, the host is impolite). Carries the data
-         channel plus screen-share and voice tracks. */
-      function makeRtcSession(polite, sendSignal) {
-        var pc = new RTCPeerConnection(ICE_CONFIG);
-        var session = { pc: pc, polite: polite, makingOffer: false, ignoreOffer: false, dc: null, rejectDc: false };
-        pc.onicecandidate = function (e) { if (e.candidate) sendSignal({ kind: "ice", candidate: e.candidate.toJSON() }); };
-        pc.onnegotiationneeded = function () {
-          session.makingOffer = true;
-          pc.setLocalDescription().then(function () {
-            sendSignal({ kind: "desc", desc: pc.localDescription.toJSON() });
-          }).catch(function () {}).then(function () { session.makingOffer = false; });
-        };
-        pc.ontrack = function (e) {
-          var stream = e.streams && e.streams[0];
-          if (!stream) return;
-          var kind = state.streamKinds[stream.id] || (stream.getVideoTracks().length ? "screen" : "voice");
-          if (kind === "screen") {
-            state.peerIsSharing = true;
-            setMode("share");
-            showStageEl("remoteScreen");
-            $("remoteScreen").srcObject = stream;
-            toast((state.peerName || "সঙ্গী") + " screen share শুরু করেছে।");
-          } else {
-            $("remoteAudio").srcObject = stream;
-          }
-          stream.addEventListener("removetrack", function () {
-            setTimeout(function () {
-              if (kind === "screen" && stream.getVideoTracks().length === 0) stopRemoteScreen();
-              if (kind === "voice" && stream.getAudioTracks().length === 0 && $("remoteAudio").srcObject === stream) $("remoteAudio").srcObject = null;
-            }, 300);
-          });
-        };
-        pc.oniceconnectionstatechange = function () {
-          if (pc.iceConnectionState === "failed" && state.mqttSession === session) onPeerGone("সঙ্গীর সংযোগ বিচ্ছিন্ন হয়ে গেছে।");
-        };
-        session.handleSignal = function (msg) {
-          if (msg.kind === "desc" && msg.desc) {
-            var desc = msg.desc;
-            var collision = desc.type === "offer" && (session.makingOffer || pc.signalingState !== "stable");
-            session.ignoreOffer = !session.polite && collision;
-            if (session.ignoreOffer) return;
-            pc.setRemoteDescription(desc).then(function () {
-              if (desc.type === "offer") {
-                return pc.setLocalDescription().then(function () {
-                  sendSignal({ kind: "desc", desc: pc.localDescription.toJSON() });
-                });
-              }
-            }).catch(function () {});
-          } else if (msg.kind === "ice" && msg.candidate) {
-            pc.addIceCandidate(msg.candidate).catch(function () {});
-          }
-        };
-        return session;
-      }
-
-      /* Shared "data connection is open" routine for both transports. */
-      function onConnOpen() {
-        enterRoom();
-        setConn("on", "সংযুক্ত — সঙ্গী এসে গেছে");
-        send({ t: "hello", name: state.myName });
-        if (state.isHost) {
-          // Bring the newcomer up to speed with whatever is playing.
-          if (state.syncKind && state.currentSrc) {
-            send({ t: "load", kind: state.syncKind, src: state.currentSrc });
-            setTimeout(function () { broadcastSyncState(); }, 1200);
-          }
-          if (state.iAmSharing) toast("সঙ্গী জয়েন করেছে — screen share আবার শুরু করলে সে দেখতে পাবে।", 5000);
-        }
-        renderPeople();
-      }
-
-      function wireMqttDc(session, dc) {
-        session.dc = dc;
-        var shim = {
-          open: false,
-          send: function (obj) { if (dc.readyState === "open") { try { dc.send(JSON.stringify(obj)); } catch (e) {} } },
-          close: function () { try { dc.close(); } catch (e) {} }
-        };
-        dc.onopen = function () {
-          if (session.rejectDc) {
-            try { dc.send(JSON.stringify({ t: "full" })); } catch (e) {}
-            setTimeout(function () { try { session.pc.close(); } catch (e) {} }, 400);
-            return;
-          }
-          state.mqttSession = session;
-          state.mqttDc = dc;
-          state.conn = shim;
-          state.connKind = "mqtt";
-          shim.open = true;
-          onConnOpen();
-        };
-        dc.onmessage = function (e) {
-          var d; try { d = JSON.parse(e.data); } catch (err) { return; }
-          onData(d);
-        };
-        dc.onclose = function () {
-          shim.open = false;
-          for (var k in state.mqttGuests) { if (state.mqttGuests[k] === session) delete state.mqttGuests[k]; }
-          if (state.mqttDc === dc) {
-            state.mqttDc = null;
-            if (state.mqttSession === session) state.mqttSession = null;
-            onPeerGone("সঙ্গী রুম ছেড়ে গেছে।");
-          }
-        };
-      }
-
-      function startMqttHost(background) {
-        if (state.isHost && !state.code) state.code = makeCode();
-        ensureMqttLib().then(function (ok) {
-          if (!ok) {
-            if (!background) { setLandingBusy(false); peerError({ type: "network" }, $("landingStatus")); }
-            return;
-          }
-          if (background && !state.inRoom) return;
-          var codeAtStart = state.code;
-          var tried = 0, connected = 0;
-          MQTT_BROKERS.forEach(function (url) {
-            var base = "watchtogether-v2/" + codeAtStart;
-            mqttConnect(url, {
-              clientId: "wt-h-" + mqttRand(10),
-              clean: true,
-              will: { topic: base + "/presence", payload: "", retain: true }
-            }).then(function (client) {
-              tried++;
-              if (client) {
-                if (state.code !== codeAtStart || (background && !state.inRoom)) {
-                  try { client.end(true); } catch (e) {}
-                  return;
-                }
-                connected++;
-                state.mqttClients.push(client);
-                var setup = function () {
-                  try {
-                    client.subscribe(base + "/g2h");
-                    client.publish(base + "/presence", "1", { retain: true });
-                  } catch (e) {}
-                };
-                client.on("connect", setup);
-                setup();
-                client.on("message", function (topic, payload) {
-                  if (topic === base + "/g2h") onMqttHostSignal(client, base, payload);
-                });
-                if (!background && connected === 1) { enterRoom(); setLandingBusy(false); }
-              }
-              if (tried === MQTT_BROKERS.length && !connected && !background) {
-                setLandingBusy(false);
-                peerError({ type: "network" }, $("landingStatus"));
-              }
-            });
-          });
-        });
-      }
-      function onMqttHostSignal(client, base, payload) {
-        var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
-        if (!msg || !msg.sid || !msg.kind) return;
-        var session = state.mqttGuests[msg.sid];
-        if (msg.kind === "desc" && msg.desc && msg.desc.type === "offer" && !session) {
-          var sid = msg.sid;
-          session = makeRtcSession(false, function (out) {
-            out.sid = sid;
-            try { client.publish(base + "/h2g", JSON.stringify(out)); } catch (e) {}
-          });
-          session.rejectDc = !!(state.conn && state.conn.open);
-          state.mqttGuests[sid] = session;
-          session.pc.ondatachannel = function (e) { wireMqttDc(session, e.channel); };
-        }
-        if (session) session.handleSignal(msg);
-      }
-
-      function startMqttGuest() {
-        $("landingStatus").textContent = "বিকল্প সার্ভারে রুম খোঁজা হচ্ছে…";
-        ensureMqttLib().then(function (ok) {
-          if (!ok) { setLandingBusy(false); peerError({ type: "network" }, $("landingStatus")); return; }
-          scanBroker(0);
-        });
-        function scanBroker(i) {
-          if (i >= MQTT_BROKERS.length) {
-            setLandingBusy(false);
-            peerError({ type: "peer-unavailable" }, $("landingStatus"));
-            return;
-          }
-          var base = mqttBase();
-          mqttConnect(MQTT_BROKERS[i], { clientId: "wt-g-" + mqttRand(10), clean: true }).then(function (client) {
-            if (!client) { scanBroker(i + 1); return; }
-            var found = false;
-            var timer = setTimeout(function () {
-              if (!found) { try { client.end(true); } catch (e) {} scanBroker(i + 1); }
-            }, 6000);
-            client.on("message", function (topic, payload) {
-              if (!found && topic === base + "/presence" && payload.toString() === "1") {
-                found = true;
-                clearTimeout(timer);
-                beginMqttGuest(client, base);
-              }
-            });
-            try { client.subscribe(base + "/presence"); } catch (e) { clearTimeout(timer); try { client.end(true); } catch (err) {} scanBroker(i + 1); }
-          });
-        }
-      }
-      function beginMqttGuest(client, base) {
-        state.mqttClients.push(client);
-        var sid = mqttRand(8);
-        var session = makeRtcSession(true, function (out) {
-          out.sid = sid;
-          try { client.publish(base + "/g2h", JSON.stringify(out)); } catch (e) {}
-        });
-        state.mqttSession = session;
-        try { client.subscribe(base + "/h2g"); } catch (e) {}
-        client.on("message", function (topic, payload) {
-          if (topic !== base + "/h2g") return;
-          var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
-          if (msg && msg.sid === sid) session.handleSignal(msg);
-        });
-        var dc = session.pc.createDataChannel("wt");
-        wireMqttDc(session, dc);
-        $("landingStatus").textContent = "রুম পাওয়া গেছে — সংযোগ হচ্ছে…";
-        setTimeout(function () {
-          if (!state.inRoom) {
-            try { session.pc.close(); } catch (e) {}
-            try { client.end(true); } catch (e) {}
-            state.mqttClients = (state.mqttClients || []).filter(function (c) { return c !== client; });
-            if (state.mqttSession === session) state.mqttSession = null;
-            setLandingBusy(false);
-            peerError({ type: "peer-unavailable" }, $("landingStatus"));
-          }
-        }, 15000);
-      }
-      function mqttAddStream(stream, kind) {
-        var session = state.mqttSession;
-        if (!session) return false;
-        send({ t: "stream-info", id: stream.id, kind: kind });
-        stream.getTracks().forEach(function (tr) { try { session.pc.addTrack(tr, stream); } catch (e) {} });
-        return true;
-      }
-      function mqttRemoveStream(stream) {
-        var session = state.mqttSession;
-        if (!session || !stream) return;
-        var senders = session.pc.getSenders();
-        stream.getTracks().forEach(function (tr) {
-          senders.forEach(function (s) { if (s.track === tr) { try { session.pc.removeTrack(s); } catch (e) {} } });
-        });
-      }
-
-      function onIncomingConn(conn) {
-        if (state.locked) {
-          conn.on("open", function () {
-            try { conn.send({ t: "locked" }); } catch (e) {}
-            setTimeout(function () { try { conn.close(); } catch (e) {} }, 400);
-          });
-          return;
-        }
-        if (state.conn && state.conn.open) {
-          conn.on("open", function () {
-            try { conn.send({ t: "full" }); } catch (e) {}
-            setTimeout(function () { try { conn.close(); } catch (e) {} }, 400);
-          });
-          return;
-        }
-        wireConn(conn);
-      }
-
-      function wireConn(conn) {
-        state.conn = conn;
-        state.connKind = "peerjs";
-        conn.on("open", function () { onConnOpen(); });
-        conn.on("data", onData);
-        conn.on("close", function () { onPeerGone("সঙ্গী রুম ছেড়ে গেছে।"); });
-        conn.on("error", function () { onPeerGone("সঙ্গীর সংযোগ বিচ্ছিন্ন হয়ে গেছে।"); });
-      }
-
-      function onPeerGone(msg) {
-        if (!state.inRoom || !state.peerName) return;
-        state.peerName = null;
-        stopRemoteScreen();
-        setConn("wait", state.isHost ? "সঙ্গীর অপেক্ষায় — কোডটা পাঠিয়ে দাও" : "সংযোগ বিচ্ছিন্ন");
-        sysChat(msg);
-        toast(msg, 4000);
-        renderPeople();
-      }
-
-      function enterRoom() {
-        if ($("room").style.display === "block") return;
-        state.inRoom = true;
-        $("landing").style.display = "none";
-        $("room").style.display = "block";
-        $("roomCodeText").textContent = state.code;
-        $("lockBtn").style.display = state.isHost ? "" : "none";
-        setConn("wait", state.isHost ? "সঙ্গীর অপেক্ষায় — কোডটা পাঠিয়ে দাও" : "সংযোগ হচ্ছে…");
-        renderPeople();
-        sysChat(state.isHost ? "রুম তৈরি হয়েছে। কোডটা সঙ্গীকে পাঠিয়ে দাও।" : "রুমে জয়েন করছ…");
-        startHeartbeat();
-        window.scrollTo(0, 0);
-      }
-
-      function leaveRoom() {
-        stopShare(false);
-        stopMic(false);
-        stopHeartbeat();
-        try { if (state.conn) state.conn.close(); } catch (e) {}
-        try { if (state.peer) state.peer.destroy(); } catch (e) {}
-        state.peer = null; state.conn = null; state.connKind = null; state.inRoom = false; state.peerName = null; state.iAmSharing = false; state.peerIsSharing = false;
-        if (state.mqttSession) { try { state.mqttSession.pc.close(); } catch (e) {} state.mqttSession = null; }
-        state.mqttGuests = {}; state.mqttDc = null; state.streamKinds = {};
-        (state.mqttClients || []).forEach(function (c) { try { c.end(true); } catch (e) {} });
-        state.mqttClients = [];
-        $("room").style.display = "none";
-        $("landing").style.display = "block";
-        $("createBtn").disabled = false; $("joinBtn").disabled = false;
-        $("landingStatus").textContent = "";
-        resetStage();
-      }
-
-      function kickPeer() {
-        send({ t: "kicked" });
-        setTimeout(function () { try { if (state.conn) state.conn.close(); } catch (e) {} state.conn = null; onPeerGone("সঙ্গীকে রুম থেকে বের করা হয়েছে।"); }, 350);
-      }
-
-      /* ---------------- Data messages ---------------- */
-      function onData(d) {
-        if (!d || !d.t) return;
-        switch (d.t) {
-          case "hello":
-            state.peerName = d.name || "বন্ধু";
-            setConn("on", "সংযুক্ত — " + state.peerName + " রুমে আছে");
-            sysChat(state.peerName + " রুমে এসেছে।");
-            renderPeople();
-            break;
-          case "chat": addChat(d.name, d.text, "them"); break;
-          case "reaction": floatEmoji(d.emoji); break;
-          case "stream-info": state.streamKinds[d.id] = d.kind; break;
-          case "load": loadMedia(d.kind, d.src, true); break;
-          case "sync": applySync(d); break;
-          case "sync-state": applySyncState(d); break;
-          case "pointer": showPointer(d.x, d.y, d.on); break;
-          case "request": onRequest(d.kind); break;
-          case "share-stop": stopRemoteScreen(); toast("সঙ্গী screen share বন্ধ করেছে।"); break;
-          case "locked":
-            toast("এই রুমটা lock করা আছে — host-কে unlock করতে বলো।", 6000);
-            setTimeout(leaveRoom, 600);
-            break;
-          case "full":
-            toast("এই রুমে ইতিমধ্যে দুজন আছে।", 6000);
-            setTimeout(leaveRoom, 600);
-            break;
-          case "kicked":
-            toast("Host তোমাকে রুম থেকে বের করে দিয়েছে।", 5000);
-            setTimeout(leaveRoom, 600);
-            break;
-        }
-      }
-
-      function onRequest(kind) {
-        if (kind === "pause") toast("✋ " + (state.peerName || "সঙ্গী") + " বলছে: একটু থামো!", 5000, "req");
-        else if (kind === "rewind") toast("⏪ " + (state.peerName || "সঙ্গী") + " বলছে: একটু পিছনে নাও!", 5000, "req");
-        else if (kind === "play") toast("▶ " + (state.peerName || "সঙ্গী") + " বলছে: আবার চালাও!", 5000, "req");
-      }
-
-      /* ---------------- Stage management ---------------- */
-      function showStageEl(which) {
-        $("stageEmpty").style.display = which === "empty" ? "flex" : "none";
-        $("ytHolder").className = which === "yt" ? "" : "hidden-el";
-        $("ytHolder").style.position = "absolute"; $("ytHolder").style.inset = "0";
-        $("fileVideo").className = which === "file" ? "" : "hidden-el";
-        $("remoteScreen").className = which === "remoteScreen" ? "" : "hidden-el";
-        $("localScreen").className = which === "localScreen" ? "" : "hidden-el";
-        var tag = $("stageTag");
-        if (which === "remoteScreen") { tag.style.display = "inline-flex"; $("stageTagText").textContent = (state.peerName || "সঙ্গী") + "-এর screen — লাইভ"; }
-        else if (which === "localScreen") { tag.style.display = "inline-flex"; $("stageTagText").textContent = "তুমি share করছ — লাইভ"; }
-        else tag.style.display = "none";
-        $("stageFsBtn").classList.toggle("show", which !== "empty");
-        $("reqRow").className = "req-row" + (which === "remoteScreen" ? " show" : "");
-        if (which !== "remoteScreen") showPointer(0, 0, false);
-      }
-      function resetStage() {
-        showStageEl("empty");
-        state.syncKind = null; state.currentSrc = "";
-        var fv = $("fileVideo"); try { fv.pause(); fv.removeAttribute("src"); fv.load(); } catch (e) {}
-        if (state.ytPlayer && state.ytPlayer.stopVideo) { try { state.ytPlayer.stopVideo(); } catch (e) {} }
-      }
-
-      /* ---------------- Loading media (sync mode) ---------------- */
-      function parseYouTubeId(url) {
-        var m = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-        return m ? m[1] : null;
-      }
-      function loadMedia(kind, src, remote) {
-        setMode("sync");
-        state.syncKind = kind; state.currentSrc = src;
-        if (kind === "yt") {
-          showStageEl("yt");
-          ensureYtPlayer(src);
-        } else {
-          showStageEl("file");
-          var fv = $("fileVideo");
-          if (fv.getAttribute("src") !== src) { fv.src = src; }
-          fv.play().catch(function () {});
-        }
-        if (!remote) send({ t: "load", kind: kind, src: src });
-      }
-      function doLoadFromInput() {
-        var url = ($("videoUrl").value || "").trim();
-        if (!url) { toast("আগে একটা লিংক পেস্ট করো।"); return; }
-        var ytId = parseYouTubeId(url);
-        if (ytId) { loadMedia("yt", ytId, false); toast("YouTube ভিডিও চালু হয়েছে — দুজনের কাছেই sync থাকবে।"); }
-        else if (/^https?:\/\//i.test(url)) { loadMedia("file", url, false); toast("ভিডিও চালু হয়েছে — দুজনের কাছেই sync থাকবে।"); }
-        else toast("লিংকটা ঠিকমতো বোঝা যাচ্ছে না — পুরো URL-টা পেস্ট করো।", 4500);
-      }
-
-      /* ---------------- YouTube player ---------------- */
-      var ytApiLoaded = false;
-      function loadYtApi() {
-        if (ytApiLoaded) return; ytApiLoaded = true;
-        var s = document.createElement("script");
-        s.src = "https://www.youtube.com/iframe_api";
-        document.head.appendChild(s);
-      }
-      window.onYouTubeIframeAPIReady = function () {
-        state.ytReady = true;
-        if (state.pendingYtId) { ensureYtPlayer(state.pendingYtId); state.pendingYtId = null; }
-      };
-      function ensureYtPlayer(videoId) {
-        loadYtApi();
-        if (!state.ytReady || typeof YT === "undefined" || !YT.Player) { state.pendingYtId = videoId; return; }
-        if (state.ytPlayer) {
-          state.remoteApplyUntil = Date.now() + 900;
-          state.ytPlayer.loadVideoById(videoId);
-          return;
-        }
-        var holder = $("ytHolder");
-        holder.innerHTML = '<div id="ytPlayerEl" style="width:100%;height:100%"></div>';
-        state.ytPlayer = new YT.Player("ytPlayerEl", {
-          videoId: videoId,
-          playerVars: { rel: 0, playsinline: 1 },
-          events: {
-            onStateChange: function (e) {
-              if (Date.now() < state.remoteApplyUntil) return;
-              if (!state.ytPlayer) return;
-              var t = 0; try { t = state.ytPlayer.getCurrentTime(); } catch (err) {}
-              if (e.data === YT.PlayerState.PLAYING) send({ t: "sync", action: "play", time: t });
-              else if (e.data === YT.PlayerState.PAUSED) send({ t: "sync", action: "pause", time: t });
-            }
-          }
-        });
-      }
-
-      /* ---------------- Sync logic ---------------- */
-      function currentTime() {
-        if (state.syncKind === "yt" && state.ytPlayer && state.ytPlayer.getCurrentTime) {
-          try { return state.ytPlayer.getCurrentTime(); } catch (e) { return 0; }
-        }
-        if (state.syncKind === "file") return $("fileVideo").currentTime || 0;
-        return 0;
-      }
-      function isPlaying() {
-        if (state.syncKind === "yt" && state.ytPlayer && state.ytPlayer.getPlayerState) {
-          try { return state.ytPlayer.getPlayerState() === 1; } catch (e) { return false; }
-        }
-        if (state.syncKind === "file") return !$("fileVideo").paused;
-        return false;
-      }
-      function playLocal() {
-        if (state.syncKind === "yt" && state.ytPlayer && state.ytPlayer.playVideo) state.ytPlayer.playVideo();
-        else if (state.syncKind === "file") $("fileVideo").play().catch(function () {});
-      }
-      function pauseLocal() {
-        if (state.syncKind === "yt" && state.ytPlayer && state.ytPlayer.pauseVideo) state.ytPlayer.pauseVideo();
-        else if (state.syncKind === "file") $("fileVideo").pause();
-      }
-      function seekLocal(t) {
-        if (state.syncKind === "yt" && state.ytPlayer && state.ytPlayer.seekTo) state.ytPlayer.seekTo(t, true);
-        else if (state.syncKind === "file") { try { $("fileVideo").currentTime = t; } catch (e) {} }
-      }
-      function applySync(d) {
-        if (state.mode !== "sync" || !state.syncKind) return;
-        state.remoteApplyUntil = Date.now() + 900;
-        if (typeof d.time === "number" && Math.abs(currentTime() - d.time) > 1.2) seekLocal(d.time);
-        if (d.action === "play") playLocal();
-        else if (d.action === "pause") pauseLocal();
-        else if (d.action === "seek") { /* time already applied above */ }
-      }
-      function applySyncState(d) {
-        if (state.mode !== "sync" || !state.syncKind) return;
-        if (typeof d.time === "number" && Math.abs(currentTime() - d.time) > 2.5) {
-          state.remoteApplyUntil = Date.now() + 900;
-          seekLocal(d.time);
-        }
-        if (d.playing && !isPlaying()) { state.remoteApplyUntil = Date.now() + 900; playLocal(); }
-        if (d.playing === false && isPlaying()) { state.remoteApplyUntil = Date.now() + 900; pauseLocal(); }
-      }
-      function broadcastSyncState() {
-        if (state.mode === "sync" && state.syncKind) {
-          send({ t: "sync-state", playing: isPlaying(), time: currentTime() });
-        }
-      }
-      function startHeartbeat() {
-        stopHeartbeat();
-        state.heartbeat = setInterval(function () { if (state.isHost) broadcastSyncState(); }, 4000);
-      }
-      function stopHeartbeat() { if (state.heartbeat) { clearInterval(state.heartbeat); state.heartbeat = null; } }
-
-      /* File video local events -> broadcast */
-      (function () {
-        var fv = $("fileVideo");
-        fv.addEventListener("play", function () { if (Date.now() < state.remoteApplyUntil) return; send({ t: "sync", action: "play", time: fv.currentTime }); });
-        fv.addEventListener("pause", function () { if (Date.now() < state.remoteApplyUntil) return; send({ t: "sync", action: "pause", time: fv.currentTime }); });
-        fv.addEventListener("seeked", function () { if (Date.now() < state.remoteApplyUntil) return; send({ t: "sync", action: "seek", time: fv.currentTime }); });
-      })();
-
-      /* ---------------- Screen / tab share ---------------- */
-      function startShare() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-          toast("এই browser/device-এ screen share সাপোর্ট করে না — laptop/desktop-এর Chrome/Edge দিয়ে চেষ্টা করো।", 6000);
-          return;
-        }
-        navigator.mediaDevices.getDisplayMedia({ video: true, audio: true }).then(function (stream) {
-          state.screenStream = stream;
-          state.iAmSharing = true;
-          setMode("share");
-          showStageEl("localScreen");
-          $("localScreen").srcObject = stream;
-          $("startShareBtn").style.display = "none";
-          $("stopShareBtn").style.display = "";
-          var track = stream.getVideoTracks()[0];
-          if (track) track.addEventListener("ended", function () { stopShare(true); });
-          if (state.conn && state.conn.open) {
-            if (state.connKind === "mqtt") { mqttAddStream(stream, "screen"); }
-            else if (state.peer) { state.screenCall = state.peer.call(state.conn.peer, stream, { metadata: { type: "screen" } }); }
-          } else {
-            toast("সঙ্গী এখনো জয়েন করেনি — সে এলে share আবার শুরু করতে হবে।", 5000);
-          }
-          toast("Screen share শুরু হয়েছে — সাউন্ডসহ লাইভ যাচ্ছে।");
-        }).catch(function () { toast("Screen share শুরু করা যায়নি।", 4000); });
-      }
-      function stopShare(notify) {
-        if (state.screenStream) {
-          if (state.connKind === "mqtt") mqttRemoveStream(state.screenStream);
-          state.screenStream.getTracks().forEach(function (t) { t.stop(); }); state.screenStream = null;
-        }
-        if (state.screenCall) { try { state.screenCall.close(); } catch (e) {} state.screenCall = null; }
-        if (state.iAmSharing) {
-          state.iAmSharing = false;
-          $("localScreen").srcObject = null;
-          $("startShareBtn").style.display = "";
-          $("stopShareBtn").style.display = "none";
-          if (notify) send({ t: "share-stop" });
-          if (state.mode === "share") showStageEl(state.syncKind ? (state.syncKind === "yt" ? "yt" : "file") : "empty");
-        }
-      }
-      function stopRemoteScreen() {
-        if (state.peerIsSharing) {
-          state.peerIsSharing = false;
-          $("remoteScreen").srcObject = null;
-          if (state.mode === "share") showStageEl("empty");
-        }
-      }
-      function onIncomingCall(call) {
-        var type = call.metadata && call.metadata.type;
-        if (type === "screen") {
-          call.answer();
-          call.on("stream", function (stream) {
-            state.peerIsSharing = true;
-            setMode("share");
-            showStageEl("remoteScreen");
-            $("remoteScreen").srcObject = stream;
-            toast((state.peerName || "সঙ্গী") + " screen share শুরু করেছে।");
-          });
-          call.on("close", function () { stopRemoteScreen(); });
-        } else {
-          // Voice call: answer with our mic stream if we have one.
-          if (state.micStream) call.answer(state.micStream); else call.answer();
-          state.voiceCall = call;
-          call.on("stream", function (stream) { $("remoteAudio").srcObject = stream; });
-          call.on("close", function () { $("remoteAudio").srcObject = null; });
-        }
-      }
-
-      /* ---------------- Laser pointer (share mode) ---------------- */
-      var pointerThrottle = 0;
-      $("stage").addEventListener("mousemove", function (e) {
-        if (!state.peerIsSharing) return;
-        var now = Date.now();
-        if (now - pointerThrottle < 60) return;
-        pointerThrottle = now;
-        var r = $("stage").getBoundingClientRect();
-        send({ t: "pointer", x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height, on: true });
-      });
-      $("stage").addEventListener("mouseleave", function () { if (state.peerIsSharing) send({ t: "pointer", x: 0, y: 0, on: false }); });
-      var pointerTimer = null;
-      function showPointer(x, y, on) {
-        var dot = $("pointerDot");
-        if (!state.iAmSharing || !on) { dot.style.display = "none"; return; }
-        var r = $("stage").getBoundingClientRect();
-        dot.style.left = (x * r.width) + "px";
-        dot.style.top = (y * r.height) + "px";
-        dot.style.display = "block";
-        clearTimeout(pointerTimer);
-        pointerTimer = setTimeout(function () { dot.style.display = "none"; }, 2500);
-      }
-
-      /* ---------------- Voice chat ---------------- */
-      function toggleMic() {
-        if (state.micStream) { stopMic(true); return; }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast("এই browser-এ mic সাপোর্ট নেই।", 4000); return; }
-        navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
-          state.micStream = stream;
-          $("micBtn").textContent = "🔇 Voice Chat বন্ধ করো";
-          $("micBtn").classList.add("teal"); $("micBtn").classList.remove("secondary");
-          if (state.conn && state.conn.open) {
-            if (state.connKind === "mqtt") { mqttAddStream(stream, "voice"); }
-            else if (state.peer) {
-              if (state.voiceCall) { try { state.voiceCall.close(); } catch (e) {} }
-              var call = state.peer.call(state.conn.peer, stream, { metadata: { type: "voice" } });
-              state.voiceCall = call;
-              call.on("stream", function (s) { $("remoteAudio").srcObject = s; });
-              call.on("close", function () { $("remoteAudio").srcObject = null; });
-            }
-          } else {
-            toast("Mic চালু হয়েছে — সঙ্গী জয়েন করলে voice chat শুরু হবে।", 4500);
-          }
-          toast("Voice chat চালু — এখন কথা বলা যাবে।");
-        }).catch(function () { toast("Mic-এর permission পাওয়া যায়নি।", 4500); });
-      }
-      function stopMic(updateBtn) {
-        if (state.micStream) {
-          if (state.connKind === "mqtt") mqttRemoveStream(state.micStream);
-          state.micStream.getTracks().forEach(function (t) { t.stop(); }); state.micStream = null;
-        }
-        if (state.voiceCall) { try { state.voiceCall.close(); } catch (e) {} state.voiceCall = null; }
-        $("remoteAudio").srcObject = null;
-        if (updateBtn) {
-          $("micBtn").textContent = "🎙 Voice Chat চালু করো";
-          $("micBtn").classList.remove("teal"); $("micBtn").classList.add("secondary");
-        }
-      }
-
-      /* ---------------- Mode tabs ---------------- */
-      function setMode(m) {
-        state.mode = m;
-        $("tabSync").classList.toggle("active", m === "sync");
-        $("tabShare").classList.toggle("active", m === "share");
-        $("syncPane").style.display = m === "sync" ? "" : "none";
-        $("sharePane").style.display = m === "share" ? "" : "none";
-      }
-
-      /* ---------------- Wiring UI ---------------- */
-      $("createBtn").addEventListener("click", createRoom);
-      $("joinBtn").addEventListener("click", joinRoom);
-      $("joinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") joinRoom(); });
-      $("leaveBtn").addEventListener("click", leaveRoom);
-      $("copyCodeBtn").addEventListener("click", function () {
-        var code = state.code;
-        function done() { toast("রুম কোড কপি হয়েছে: " + code + " — সঙ্গীকে পাঠিয়ে দাও।"); }
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done).catch(done);
-        else done();
-      });
-      $("lockBtn").addEventListener("click", function () {
-        state.locked = !state.locked;
-        $("lockLabel").textContent = state.locked ? "রুম Lock করা" : "রুম খোলা";
-        $("lockBtn").classList.toggle("active", state.locked);
-        toast(state.locked ? "রুম lock করা হয়েছে — নতুন কেউ ঢুকতে পারবে না।" : "রুম unlock করা হয়েছে।");
-      });
-      $("tabSync").addEventListener("click", function () { setMode("sync"); });
-      $("tabShare").addEventListener("click", function () { setMode("share"); });
-      $("loadBtn").addEventListener("click", doLoadFromInput);
-      $("videoUrl").addEventListener("keydown", function (e) { if (e.key === "Enter") doLoadFromInput(); });
-      $("tpPlay").addEventListener("click", function () { playLocal(); send({ t: "sync", action: "play", time: currentTime() }); });
-      $("tpPause").addEventListener("click", function () { pauseLocal(); send({ t: "sync", action: "pause", time: currentTime() }); });
-      $("tpBack").addEventListener("click", function () { var t = Math.max(0, currentTime() - 10); seekLocal(t); send({ t: "sync", action: "seek", time: t }); });
-      $("tpFwd").addEventListener("click", function () { var t = currentTime() + 10; seekLocal(t); send({ t: "sync", action: "seek", time: t }); });
-      $("tpSync").addEventListener("click", function () { broadcastSyncState(); if (!state.isHost) send({ t: "sync", action: "seek", time: currentTime() }); toast("Sync পাঠানো হয়েছে।"); });
-      /* Fullscreen: prefer fullscreening the whole stage (video + reactions
-         + pointer stay visible). Some browsers (notably iPhone Safari) only
-         allow fullscreen on a <video> element itself, so fall back to the
-         currently visible video — that is what lets the partner watching a
-         screen share go fullscreen on any device. */
-      function visibleVideoEl() {
-        if (!$("remoteScreen").classList.contains("hidden-el")) return $("remoteScreen");
-        if (!$("localScreen").classList.contains("hidden-el")) return $("localScreen");
-        if (!$("fileVideo").classList.contains("hidden-el")) return $("fileVideo");
-        return null;
-      }
-      function videoElFullscreen() {
-        var v = visibleVideoEl();
-        if (!v) {
-          if (state.syncKind === "yt") toast("এই browser-এ এখান থেকে ফুলস্ক্রিন হচ্ছে না — YouTube প্লেয়ারের নিজের ফুলস্ক্রিন বোতামটা ব্যবহার করো।", 5000);
-          else toast("আগে একটা ভিডিও চালু করো, তারপর ফুলস্ক্রিন করা যাবে।", 4000);
-          return;
-        }
-        if (v.webkitEnterFullscreen) { try { v.webkitEnterFullscreen(); return; } catch (e) {} }
-        if (v.requestFullscreen) { v.requestFullscreen().catch(function () { toast("এই browser-এ ফুলস্ক্রিন করা যাচ্ছে না।", 4000); }); return; }
-        toast("এই browser/device-এ ফুলস্ক্রিন সাপোর্ট নেই।", 4000);
-      }
-      function toggleFullscreen() {
-        if (document.fullscreenElement || document.webkitFullscreenElement) {
-          if (document.exitFullscreen) document.exitFullscreen();
-          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-          return;
-        }
-        var st = $("stage");
-        var req = st.requestFullscreen || st.webkitRequestFullscreen;
-        if (req) {
-          try {
-            var p = req.call(st);
-            if (p && p.catch) p.catch(function () { videoElFullscreen(); });
-          } catch (e) { videoElFullscreen(); }
-        } else {
-          videoElFullscreen();
-        }
-      }
-      $("fsBtn").addEventListener("click", toggleFullscreen);
-      $("stageFsBtn").addEventListener("click", toggleFullscreen);
-      $("fsBtnShare").addEventListener("click", toggleFullscreen);
-      $("startShareBtn").addEventListener("click", startShare);
-      $("stopShareBtn").addEventListener("click", function () { stopShare(true); });
-      $("reqPause").addEventListener("click", function () { send({ t: "request", kind: "pause" }); toast("অনুরোধ পাঠানো হয়েছে: একটু থামো।"); });
-      $("reqRewind").addEventListener("click", function () { send({ t: "request", kind: "rewind" }); toast("অনুরোধ পাঠানো হয়েছে: একটু পিছনে নাও।"); });
-      $("reqPlay").addEventListener("click", function () { send({ t: "request", kind: "play" }); toast("অনুরোধ পাঠানো হয়েছে: আবার চালাও।"); });
-      $("micBtn").addEventListener("click", toggleMic);
-      $("chatForm").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var text = ($("chatInput").value || "").trim();
-        if (!text) return;
-        $("chatInput").value = "";
-        addChat(state.myName, text, "me");
-        send({ t: "chat", name: state.myName, text: text });
-      });
-      document.querySelectorAll(".rbtn").forEach(function (b) {
-        b.addEventListener("click", function () {
-          floatEmoji(b.getAttribute("data-emoji"));
-          send({ t: "reaction", emoji: b.getAttribute("data-emoji") });
-        });
-      });
-
-      /* Join via ?room=CODE in the address (when a link is shared manually) */
-      (function () {
-        try {
-          var params = new URLSearchParams(window.location.search);
-          var r = params.get("room");
-          if (r && r.trim().length === 6) $("joinInput").value = r.trim().toUpperCase();
-        } catch (e) {}
-      })();
-    </script>
+    <script>"use strict";var $=function(t){return document.getElementById(t)},state={peer:null,conn:null,connKind:null,inRoom:!1,isHost:!1,code:"",mqttClients:[],mqttGuests:{},mqttSession:null,mqttDc:null,streamKinds:{},myName:"বন্ধু",peerName:null,locked:!1,mode:"sync",syncKind:null,hlsObj:null,detectBusy:!1,lastDetect:null,currentSrc:"",ytPlayer:null,ytReady:!1,pendingYtId:null,remoteApplyUntil:0,screenStream:null,screenCall:null,iAmSharing:!1,peerIsSharing:!1,micStream:null,voiceCall:null,heartbeat:null};function toast(t,e,n){var a=document.createElement("div");a.className="toast"+(n?" "+n:""),a.textContent=t,$("toasts").appendChild(a),setTimeout(function(){a.style.opacity="0",a.style.transition="opacity .3s",setTimeout(function(){a.remove()},320)},e||3400)}function setConn(t,e){$("connPill").className="pill"+("on"===t?" on":"wait"===t?" connecting":""),$("connText").textContent=e}function sysChat(t){addChat(null,t,"sys")}function addChat(t,e,n){var a=$("chatLog"),o=document.createElement("div");if(o.className="msg "+n,"sys"!==n){var r=document.createElement("span");r.className="who",r.textContent=t||"",o.appendChild(r)}o.appendChild(document.createTextNode(e)),a.appendChild(o),a.scrollTop=a.scrollHeight}function floatEmoji(t){var e=$("reactionLayer"),n=document.createElement("span");n.className="float-emoji",n.textContent=t,n.style.left=8+84*Math.random()+"%",e.appendChild(n),setTimeout(function(){n.remove()},2500)}function renderPeople(){var t=$("peopleList");function e(e,n,a,o,r){var s=document.createElement("div");s.className="person";var i=document.createElement("div");i.className="avatar"+(a?" host":""),i.textContent=(e||"?").trim().charAt(0)||"?";var c=document.createElement("div"),l=document.createElement("div");l.className="nm",l.textContent=e+(o?" (তুমি)":"");var u=document.createElement("div");if(u.className="st",u.textContent=n,c.appendChild(l),c.appendChild(u),s.appendChild(i),s.appendChild(c),r){var d=document.createElement("button");d.className="icon-btn danger kick",d.type="button",d.textContent="বের করো",d.addEventListener("click",r),s.appendChild(d)}t.appendChild(s)}t.innerHTML="",e(state.myName,state.isHost?"Host":"Guest",state.isHost,!0,null),state.peerName?e(state.peerName,state.isHost?"Guest":"Host",!state.isHost,!1,state.isHost?kickPeer:null):e("সঙ্গীর অপেক্ষায়…",state.isHost?"কোডটা পাঠিয়ে দাও":"সংযোগ হচ্ছে",!1,!1,null)}var PEER_PREFIX="watchtogether-v1-";function makeCode(){for(var t="ABCDEFGHJKMNPQRSTUVWXYZ23456789",e="",n=0;n<6;n++)e+=t.charAt(Math.floor(31*Math.random()));return e}function send(t){if(state.conn&&state.conn.open)try{state.conn.send(t)}catch(t){}}var PEER_CDNS=["https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js","https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js","https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"],ICE_CONFIG={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},{urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}]},peerLibPromise=null;function tryLoadScript(t,e){return new Promise(function(n){var a=!1,o=document.createElement("script"),r=setTimeout(function(){s(!1)},e);function s(t){a||(a=!0,clearTimeout(r),n(!!t&&"undefined"!=typeof Peer))}o.onload=function(){s(!0)},o.onerror=function(){s(!1)},o.src=t,document.head.appendChild(o)})}function ensurePeerLib(){if("undefined"!=typeof Peer)return Promise.resolve(!0);if(!peerLibPromise){var t=Promise.resolve(!1);PEER_CDNS.forEach(function(e){t=t.then(function(t){return!!t||tryLoadScript(e,9e3)})}),peerLibPromise=t.then(function(t){return t||(peerLibPromise=null),t})}return peerLibPromise}function tryLoadScriptG(t,e,n){return new Promise(function(a){var o=!1,r=document.createElement("script"),s=setTimeout(function(){i(!1)},n);function i(t){o||(o=!0,clearTimeout(s),a(!!t&&void 0!==window[e]))}r.onload=function(){i(!0)},r.onerror=function(){i(!1)},r.src=t,document.head.appendChild(r)})}function peerError(t,e){var n="সংযোগে সমস্যা হয়েছে।";"unavailable-id"===t.type?n="এই কোডে রুম বানানো যাচ্ছে না — আরেকবার চেষ্টা করো।":"peer-unavailable"===t.type?n="এই কোডে কোনো রুম পাওয়া যায়নি। কোডটা ঠিক আছে কিনা দেখো, আর host যেন রুমটা খুলে রাখে।":"network"!==t.type&&"server-error"!==t.type&&"socket-error"!==t.type&&"socket-closed"!==t.type||(n="সার্ভারের সাথে সংযোগ হচ্ছে না — ইন্টারনেট চেক করে আবার চেষ্টা করো।"),e&&(e.textContent=n),toast(n,5e3)}function setLandingBusy(t){$("createBtn").disabled=t,$("joinBtn").disabled=t}function libLoadFailed(){setLandingBusy(!1),$("landingStatus").textContent="সংযোগের লাইব্রেরি লোড করা যাচ্ছে না — ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করো।",toast("লাইব্রেরি লোড করা যাচ্ছে না — ইন্টারনেট চেক করে আবার চেষ্টা করো।",5e3)}function isConnError(t){return!!t&&("network"===t.type||"server-error"===t.type||"socket-error"===t.type||"socket-closed"===t.type)}function createRoom(){state.myName=($("nameInput").value||"").trim()||"বন্ধু",state.isHost=!0,setLandingBusy(!0),$("landingStatus").textContent="সংযোগের লাইব্রেরি লোড হচ্ছে…",ensurePeerLib().then(function(t){t?attemptCreate(1):startMqttHost(!1)})}function attemptCreate(t){state.code=makeCode(),$("landingStatus").textContent=t>1?"সার্ভারে আবার সংযোগ হচ্ছে… (চেষ্টা "+t+" / 3)":"রুম তৈরি হচ্ছে…";var e=!1,n=new Peer(PEER_PREFIX+state.code,{config:ICE_CONFIG});state.peer=n;var a=setTimeout(function(){if(!e){e=!0;try{n.destroy()}catch(t){}retryCreate(t,{type:"network"})}},12e3);n.on("open",function(){e||(e=!0,clearTimeout(a),enterRoom(),startMqttHost(!0))}),n.on("connection",function(t){onIncomingConn(t)}),n.on("call",function(t){onIncomingCall(t)}),n.on("error",function(o){if(!e){e=!0,clearTimeout(a);try{n.destroy()}catch(t){}return"unavailable-id"===o.type&&t<3?void attemptCreate(t+1):void retryCreate(t,o)}peerError(o,null)})}function retryCreate(t,e){if(t<2&&isConnError(e))setTimeout(function(){attemptCreate(t+1)},1200*t);else if(isConnError(e)){try{state.peer&&state.peer.destroy()}catch(t){}state.peer=null,$("landingStatus").textContent="প্রথম সার্ভারে সংযোগ হচ্ছে না — বিকল্প সার্ভারে চেষ্টা হচ্ছে…",startMqttHost(!1)}else state.peer=null,setLandingBusy(!1),peerError(e,$("landingStatus"))}function joinRoom(){var t=($("joinInput").value||"").trim().toUpperCase();6===t.length?(state.myName=($("nameInput").value||"").trim()||"বন্ধু",state.isHost=!1,state.code=t,setLandingBusy(!0),$("landingStatus").textContent="সংযোগের লাইব্রেরি লোড হচ্ছে…",ensurePeerLib().then(function(t){t?attemptJoin(1):startMqttGuest()})):$("landingStatus").textContent="৬ অক্ষরের রুম কোডটা লিখো।"}function attemptJoin(t){$("landingStatus").textContent=t>1?"সার্ভারে আবার সংযোগ হচ্ছে… (চেষ্টা "+t+" / 3)":"রুমে জয়েন হচ্ছে…";var e=!1,n=0,a=new Peer({config:ICE_CONFIG});function o(t){try{state.conn&&state.conn.close()}catch(t){}try{a.destroy()}catch(t){}state.peer===a&&(state.peer=null),state.conn=null,state.connKind=null,t&&"peer-unavailable"===t.type?startMqttGuest():(setLandingBusy(!1),peerError(t,$("landingStatus")))}function r(){var t=a.connect(PEER_PREFIX+state.code,{reliable:!0}),e=!1,n=setTimeout(function(){e||state.peer!==a||state.conn&&state.conn!==t||o({type:"peer-unavailable"})},12e3);t.on("open",function(){e=!0,clearTimeout(n)}),wireConn(t)}state.peer=a;var s=setTimeout(function(){if(!e){e=!0;try{a.destroy()}catch(t){}retryJoin(t,{type:"network"})}},12e3);a.on("open",function(){e||(e=!0,clearTimeout(s),r())}),a.on("call",function(t){onIncomingCall(t)}),a.on("error",function(i){if("peer-unavailable"===i.type&&e&&state.peer===a)return state.conn&&!state.conn.open&&(state.conn=null),void(n<1?(n++,$("landingStatus").textContent="রুম খোঁজা হচ্ছে…",setTimeout(function(){state.peer!==a||state.conn||r()},2500)):state.conn||o(i));if(e)state.conn||peerError(i,null);else{e=!0,clearTimeout(s);try{a.destroy()}catch(t){}retryJoin(t,i)}})}function retryJoin(t,e){if(t<2&&isConnError(e))setTimeout(function(){attemptJoin(t+1)},1200*t);else if(isConnError(e)){try{state.peer&&state.peer.destroy()}catch(t){}state.peer=null,startMqttGuest()}else state.peer=null,setLandingBusy(!1),peerError(e,$("landingStatus"))}ensurePeerLib().then(function(t){t||$("landingStatus").textContent||($("landingStatus").textContent="সংযোগের লাইব্রেরি এখনো লোড হয়নি — রুম বানাতে বা জয়েন করতে চাপলেই আবার চেষ্টা হবে।")});var MQTT_BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://test.mosquitto.org:8081/mqtt"],MQTT_CDNS=["https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js","https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js","https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"],mqttLibPromise=null;function ensureMqttLib(){if("undefined"!=typeof mqtt)return Promise.resolve(!0);if(!mqttLibPromise){var t=Promise.resolve(!1);MQTT_CDNS.forEach(function(e){t=t.then(function(t){return!!t||tryLoadScriptG(e,"mqtt",9e3)})}),mqttLibPromise=t.then(function(t){return t||(mqttLibPromise=null),t})}return mqttLibPromise}function mqttConnect(t,e){return new Promise(function(n){var a=!1,o=null,r=setTimeout(function(){s(null)},9e3);function s(t){if(!a){if(a=!0,clearTimeout(r),!t&&o)try{o.end(!0)}catch(t){}n(t)}}try{o=mqtt.connect(t,e||{})}catch(t){return void s(null)}o.on("connect",function(){s(o)}),o.on("error",function(){s(null)})})}function mqttBase(){return"watchtogether-v2/"+state.code}function mqttRand(t){for(var e="",n="abcdefghjkmnpqrstuvwxyz23456789",a=0;a<t;a++)e+=n.charAt(Math.floor(31*Math.random()));return e}function makeRtcSession(t,e){var n=new RTCPeerConnection(ICE_CONFIG),a={pc:n,polite:t,makingOffer:!1,ignoreOffer:!1,dc:null,rejectDc:!1};return n.onicecandidate=function(t){t.candidate&&e({kind:"ice",candidate:t.candidate.toJSON()})},n.onnegotiationneeded=function(){a.makingOffer=!0,n.setLocalDescription().then(function(){e({kind:"desc",desc:n.localDescription.toJSON()})}).catch(function(){}).then(function(){a.makingOffer=!1})},n.ontrack=function(t){var e=t.streams&&t.streams[0];if(e){var n=state.streamKinds[e.id]||(e.getVideoTracks().length?"screen":"voice");"screen"===n?(state.peerIsSharing=!0,setMode("share"),showStageEl("remoteScreen"),$("remoteScreen").srcObject=e,toast((state.peerName||"সঙ্গী")+" screen share শুরু করেছে।")):$("remoteAudio").srcObject=e,e.addEventListener("removetrack",function(){setTimeout(function(){"screen"===n&&0===e.getVideoTracks().length&&stopRemoteScreen(),"voice"===n&&0===e.getAudioTracks().length&&$("remoteAudio").srcObject===e&&($("remoteAudio").srcObject=null)},300)})}},n.oniceconnectionstatechange=function(){"failed"===n.iceConnectionState&&state.mqttSession===a&&onPeerGone("সঙ্গীর সংযোগ বিচ্ছিন্ন হয়ে গেছে।")},a.handleSignal=function(t){if("desc"===t.kind&&t.desc){var o=t.desc,r="offer"===o.type&&(a.makingOffer||"stable"!==n.signalingState);if(a.ignoreOffer=!a.polite&&r,a.ignoreOffer)return;n.setRemoteDescription(o).then(function(){if("offer"===o.type)return n.setLocalDescription().then(function(){e({kind:"desc",desc:n.localDescription.toJSON()})})}).catch(function(){})}else"ice"===t.kind&&t.candidate&&n.addIceCandidate(t.candidate).catch(function(){})},a}function onConnOpen(){enterRoom(),setConn("on","সংযুক্ত — সঙ্গী এসে গেছে"),send({t:"hello",name:state.myName}),state.isHost&&(state.syncKind&&state.currentSrc&&(send({t:"load",kind:state.syncKind,src:state.currentSrc}),setTimeout(function(){broadcastSyncState()},1200)),state.iAmSharing&&toast("সঙ্গী জয়েন করেছে — screen share আবার শুরু করলে সে দেখতে পাবে।",5e3)),renderPeople()}function wireMqttDc(t,e){t.dc=e;var n={open:!1,send:function(t){if("open"===e.readyState)try{e.send(JSON.stringify(t))}catch(t){}},close:function(){try{e.close()}catch(t){}}};e.onopen=function(){if(t.rejectDc){try{e.send(JSON.stringify({t:"full"}))}catch(t){}setTimeout(function(){try{t.pc.close()}catch(t){}},400)}else state.mqttSession=t,state.mqttDc=e,state.conn=n,state.connKind="mqtt",n.open=!0,onConnOpen()},e.onmessage=function(t){var e;try{e=JSON.parse(t.data)}catch(t){return}onData(e)},e.onclose=function(){for(var a in n.open=!1,state.mqttGuests)state.mqttGuests[a]===t&&delete state.mqttGuests[a];state.mqttDc===e&&(state.mqttDc=null,state.mqttSession===t&&(state.mqttSession=null),onPeerGone("সঙ্গী রুম ছেড়ে গেছে।"))}}function startMqttHost(t){state.isHost&&!state.code&&(state.code=makeCode()),ensureMqttLib().then(function(e){if(e){if(!t||state.inRoom){var n=state.code,a=0,o=0;MQTT_BROKERS.forEach(function(e){var r="watchtogether-v2/"+n;mqttConnect(e,{clientId:"wt-h-"+mqttRand(10),clean:!0,will:{topic:r+"/presence",payload:"",retain:!0}}).then(function(e){if(a++,e){if(state.code!==n||t&&!state.inRoom){try{e.end(!0)}catch(t){}return}o++,state.mqttClients.push(e);var s=function(){try{e.subscribe(r+"/g2h"),e.publish(r+"/presence","1",{retain:!0})}catch(t){}};e.on("connect",s),s(),e.on("message",function(t,n){t===r+"/g2h"&&onMqttHostSignal(e,r,n)}),t||1!==o||(enterRoom(),setLandingBusy(!1))}a!==MQTT_BROKERS.length||o||t||(setLandingBusy(!1),peerError({type:"network"},$("landingStatus")))})})}}else t||(setLandingBusy(!1),peerError({type:"network"},$("landingStatus")))})}function onMqttHostSignal(t,e,n){var a;try{a=JSON.parse(n.toString())}catch(t){return}if(a&&a.sid&&a.kind){var o=state.mqttGuests[a.sid];if("desc"===a.kind&&a.desc&&"offer"===a.desc.type&&!o){var r=a.sid;(o=makeRtcSession(!1,function(n){n.sid=r;try{t.publish(e+"/h2g",JSON.stringify(n))}catch(t){}})).rejectDc=!(!state.conn||!state.conn.open),state.mqttGuests[r]=o,o.pc.ondatachannel=function(t){wireMqttDc(o,t.channel)}}o&&o.handleSignal(a)}}function startMqttGuest(){function t(e){if(e>=MQTT_BROKERS.length)return setLandingBusy(!1),void peerError({type:"peer-unavailable"},$("landingStatus"));var n=mqttBase();mqttConnect(MQTT_BROKERS[e],{clientId:"wt-g-"+mqttRand(10),clean:!0}).then(function(a){if(a){var o=!1,r=setTimeout(function(){if(!o){try{a.end(!0)}catch(t){}t(e+1)}},6e3);a.on("message",function(t,e){o||t!==n+"/presence"||"1"!==e.toString()||(o=!0,clearTimeout(r),beginMqttGuest(a,n))});try{a.subscribe(n+"/presence")}catch(n){clearTimeout(r);try{a.end(!0)}catch(t){}t(e+1)}}else t(e+1)})}$("landingStatus").textContent="বিকল্প সার্ভারে রুম খোঁজা হচ্ছে…",ensureMqttLib().then(function(e){if(!e)return setLandingBusy(!1),void peerError({type:"network"},$("landingStatus"));t(0)})}function beginMqttGuest(t,e){state.mqttClients.push(t);var n=mqttRand(8),a=makeRtcSession(!0,function(a){a.sid=n;try{t.publish(e+"/g2h",JSON.stringify(a))}catch(t){}});state.mqttSession=a;try{t.subscribe(e+"/h2g")}catch(t){}t.on("message",function(t,o){if(t===e+"/h2g"){var r;try{r=JSON.parse(o.toString())}catch(t){return}r&&r.sid===n&&a.handleSignal(r)}});var o=a.pc.createDataChannel("wt");wireMqttDc(a,o),$("landingStatus").textContent="রুম পাওয়া গেছে — সংযোগ হচ্ছে…",setTimeout(function(){if(!state.inRoom){try{a.pc.close()}catch(t){}try{t.end(!0)}catch(t){}state.mqttClients=(state.mqttClients||[]).filter(function(e){return e!==t}),state.mqttSession===a&&(state.mqttSession=null),setLandingBusy(!1),peerError({type:"peer-unavailable"},$("landingStatus"))}},15e3)}function mqttAddStream(t,e){var n=state.mqttSession;return!!n&&(send({t:"stream-info",id:t.id,kind:e}),t.getTracks().forEach(function(e){try{n.pc.addTrack(e,t)}catch(t){}}),!0)}function mqttRemoveStream(t){var e=state.mqttSession;if(e&&t){var n=e.pc.getSenders();t.getTracks().forEach(function(t){n.forEach(function(n){if(n.track===t)try{e.pc.removeTrack(n)}catch(t){}})})}}function onIncomingConn(t){state.locked?t.on("open",function(){try{t.send({t:"locked"})}catch(t){}setTimeout(function(){try{t.close()}catch(t){}},400)}):state.conn&&state.conn.open?t.on("open",function(){try{t.send({t:"full"})}catch(t){}setTimeout(function(){try{t.close()}catch(t){}},400)}):wireConn(t)}function wireConn(t){state.conn=t,state.connKind="peerjs",t.on("open",function(){onConnOpen()}),t.on("data",onData),t.on("close",function(){onPeerGone("সঙ্গী রুম ছেড়ে গেছে।")}),t.on("error",function(){onPeerGone("সঙ্গীর সংযোগ বিচ্ছিন্ন হয়ে গেছে।")})}function onPeerGone(t){state.inRoom&&state.peerName&&(state.peerName=null,stopRemoteScreen(),setConn("wait",state.isHost?"সঙ্গীর অপেক্ষায় — কোডটা পাঠিয়ে দাও":"সংযোগ বিচ্ছিন্ন"),sysChat(t),toast(t,4e3),renderPeople())}function enterRoom(){"block"!==$("room").style.display&&(state.inRoom=!0,$("landing").style.display="none",$("room").style.display="block",$("roomCodeText").textContent=state.code,$("lockBtn").style.display=state.isHost?"":"none",setConn("wait",state.isHost?"সঙ্গীর অপেক্ষায় — কোডটা পাঠিয়ে দাও":"সংযোগ হচ্ছে…"),renderPeople(),sysChat(state.isHost?"রুম তৈরি হয়েছে। কোডটা সঙ্গীকে পাঠিয়ে দাও।":"রুমে জয়েন করছ…"),startHeartbeat(),window.scrollTo(0,0))}function leaveRoom(){stopShare(!1),stopMic(!1),stopHeartbeat();try{state.conn&&state.conn.close()}catch(t){}try{state.peer&&state.peer.destroy()}catch(t){}if(state.peer=null,state.conn=null,state.connKind=null,state.inRoom=!1,state.peerName=null,state.iAmSharing=!1,state.peerIsSharing=!1,state.mqttSession){try{state.mqttSession.pc.close()}catch(t){}state.mqttSession=null}state.mqttGuests={},state.mqttDc=null,state.streamKinds={},(state.mqttClients||[]).forEach(function(t){try{t.end(!0)}catch(t){}}),state.mqttClients=[],$("room").style.display="none",$("landing").style.display="block",$("createBtn").disabled=!1,$("joinBtn").disabled=!1,$("landingStatus").textContent="";try{setLoadBusy(!1),showDetect(null)}catch(t){}resetStage()}function kickPeer(){send({t:"kicked"}),setTimeout(function(){try{state.conn&&state.conn.close()}catch(t){}state.conn=null,onPeerGone("সঙ্গীকে রুম থেকে বের করা হয়েছে।")},350)}function onData(t){if(t&&t.t)switch(t.t){case"hello":state.peerName=t.name||"বন্ধু",setConn("on","সংযুক্ত — "+state.peerName+" রুমে আছে"),sysChat(state.peerName+" রুমে এসেছে।"),renderPeople();break;case"chat":addChat(t.name,t.text,"them");break;case"reaction":floatEmoji(t.emoji);break;case"stream-info":state.streamKinds[t.id]=t.kind;break;case"load":loadMedia(t.kind,t.src,!0),showDetect({platform:"yt"===t.kind?"YouTube":platformOf("yt"===t.kind?"https://youtube.com":t.src),format:"yt"===t.kind?"YouTube ভিডিও":"embed"===t.kind?"Embed প্লেয়ার":formatOf(t.src)||"ভিডিও ফাইল",via:"সঙ্গী পাঠিয়েছে",control:"embed"===t.kind?"আংশিক control":"পূর্ণ control",message:"সঙ্গী একটি ভিডিও চালু করেছে — তোমার এখানেও চালু হয়ে গেছে।",foundUrl:"yt"===t.kind?"https://youtu.be/"+t.src:t.src});break;case"sync":applySync(t);break;case"sync-state":applySyncState(t);break;case"pointer":showPointer(t.x,t.y,t.on);break;case"request":onRequest(t.kind);break;case"share-stop":stopRemoteScreen(),toast("সঙ্গী screen share বন্ধ করেছে।");break;case"locked":toast("এই রুমটা lock করা আছে — host-কে unlock করতে বলো।",6e3),setTimeout(leaveRoom,600);break;case"full":toast("এই রুমে ইতিমধ্যে দুজন আছে।",6e3),setTimeout(leaveRoom,600);break;case"kicked":toast("Host তোমাকে রুম থেকে বের করে দিয়েছে।",5e3),setTimeout(leaveRoom,600)}}function onRequest(t){var e=state.peerName||"সঙ্গী";"pause"===t?toast("✋ "+e+" বলছে: একটু থামো!",6e3,"req"):"rewind"===t?toast("⏪ "+e+" বলছে: একটু পিছনে নাও!",6e3,"req"):"back10"===t?toast("⏪ "+e+" বলছে: ১০ সেকেন্ড পিছিয়ে দাও!",6e3,"req"):"fwd10"===t?toast("⏩ "+e+" বলছে: ১০ সেকেন্ড এগিয়ে দাও!",6e3,"req"):"play"===t&&toast("▶ "+e+" বলছে: আবার চালাও!",6e3,"req")}function showStageEl(t){$("stageEmpty").style.display="empty"===t?"flex":"none",$("ytHolder").className="yt"===t?"":"hidden-el",$("ytHolder").style.position="absolute",$("ytHolder").style.inset="0",$("embedFrame").className="embed"===t?"":"hidden-el",$("fileVideo").className="file"===t?"":"hidden-el",$("remoteScreen").className="remoteScreen"===t?"":"hidden-el",$("localScreen").className="localScreen"===t?"":"hidden-el";var e=$("stageTag");"remoteScreen"===t?(e.style.display="inline-flex",$("stageTagText").textContent=(state.peerName||"সঙ্গী")+"-এর screen — লাইভ"):"localScreen"===t?(e.style.display="inline-flex",$("stageTagText").textContent="তুমি share করছ — লাইভ"):e.style.display="none",$("stageFsBtn").classList.toggle("show","empty"!==t),$("reqRow").className="req-row"+("remoteScreen"===t?" show":"");var n=$("reqHint");n&&(n.style.display="remoteScreen"===t?"":"none"),"remoteScreen"!==t&&showPointer(0,0,!1)}function resetStage(){showStageEl("empty"),state.syncKind=null,state.currentSrc="",destroyHls();var t=$("fileVideo");try{t.pause(),t.removeAttribute("src"),t.load()}catch(t){}try{$("embedFrame").removeAttribute("src")}catch(t){}if(state.ytPlayer&&state.ytPlayer.stopVideo)try{state.ytPlayer.stopVideo()}catch(t){}}function parseYouTubeId(t){var e=String(t||"").match(/(?:youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/);return e?e[1]:null}function escHtml(t){return String(null==t?"":t).replace(/[&<>"']/g,function(t){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[t]})}function cleanUrl(t,e){if(!t)return"";if(!(t=String(t).trim().replace(/&amp;/g,"&").replace(/\\u002F/g,"/").replace(/\\\//g,"/").replace(/^["']|["']$/g,""))||/^(data:|javascript:|blob:)/i.test(t))return"";try{return new URL(t,e||void 0).href}catch(e){return/^https?:\/\//i.test(t)?t:""}}function extOf(t){var e=String(t||"").split(/[?#]/)[0].match(/\.([a-z0-9]{2,5})$/i);return e?e[1].toLowerCase():""}function formatOf(t){var e=extOf(t);return"m3u8"===e?"HLS (.m3u8)":"mpd"===e?"DASH (.mpd)":["mp4","webm","mov","m4v","ogv","mkv"].indexOf(e)>=0?e.toUpperCase()+" ফাইল":""}function isDirectFile(t){return["mp4","webm","mov","m4v","ogv"].indexOf(extOf(t))>=0}function isStreamManifest(t){return["m3u8","mpd"].indexOf(extOf(t))>=0}function hostOf(t){try{return new URL(t).hostname.replace(/^www\./,"")}catch(t){return""}}function platformOf(t){var e=hostOf(t),n=String(t||"");return/youtube\.|youtu\.be/.test(e)?"YouTube":/vimeo\.com/.test(e)?"Vimeo":/dailymotion\.com|dai\.ly/.test(e)?"Dailymotion":/facebook\.com|fb\.watch|fb\.com/.test(e)?"Facebook":/twitch\.tv/.test(e)?"Twitch":/instagram\.com/.test(e)?"Instagram":/tiktok\.com/.test(e)?"TikTok":/x\.com|twitter\.com/.test(e)?"X / Twitter":/archive\.org/.test(e)?"Internet Archive":isDirectFile(n)||isStreamManifest(n)?"সরাসরি ভিডিও ফাইল ("+e+")":e||"ওয়েব পেজ"}function embedUrlFor(t){var e,n=String(t||"");if(parseYouTubeId(n))return null;if(e=n.match(/vimeo\.com\/(?:video\/)?(\d+)/))return"https://player.vimeo.com/video/"+e[1]+"?autoplay=1";if(e=n.match(/dailymotion\.com\/video\/([a-z0-9]+)/i)||n.match(/dai\.ly\/([a-z0-9]+)/i))return"https://www.dailymotion.com/embed/video/"+e[1]+"?autoplay=1";if(/facebook\.com|fb\.watch/.test(n))return"https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(n)+"&show_text=false&autoplay=true";if(e=n.match(/twitch\.tv\/videos\/(\d+)/))try{return"https://player.twitch.tv/?video="+e[1]+"&parent="+location.hostname+"&autoplay=true"}catch(t){return null}if((e=n.match(/twitch\.tv\/([A-Za-z0-9_]+)\/?$/))&&!/videos|directory/.test(n))try{return"https://player.twitch.tv/?channel="+e[1]+"&parent="+location.hostname+"&autoplay=true"}catch(t){return null}return null}function showDetect(t){state.lastDetect=t;var e=$("detectBox");if(e){if(!t)return e.style.display="none",void(e.innerHTML="");e.style.display="";var n="পূর্ণ control"===t.control?"":"আংশিক control"===t.control?" warn":" low",a="";o("ওয়েবসাইট",t.platform),o("ভিডিওর ধরন",t.format),o("যেভাবে পাওয়া গেছে",t.via),o("Control",t.control),e.innerHTML='<div class="d-head">🤖 Smart Detect <span class="d-badge'+n+'">'+escHtml(t.control||"")+"</span></div><div>"+escHtml(t.message||"")+"</div>"+(a?'<div class="detect-grid">'+a+"</div>":"")+(t.foundUrl?'<div style="margin-top:8px;font-size:12.5px;word-break:break-all;opacity:.85">পাওয়া লিংক: '+escHtml(t.foundUrl)+"</div>":"")}function o(t,e){e&&(a+="<div><b>"+escHtml(t)+"</b><span>"+escHtml(e)+"</span></div>")}}var hlsLibPromise=null;function ensureHlsLib(){return"undefined"!=typeof Hls?Promise.resolve(!0):(hlsLibPromise||(hlsLibPromise=tryLoadScriptG("https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js","Hls",9e3).then(function(t){return t||tryLoadScriptG("https://unpkg.com/hls.js@1.5.13/dist/hls.min.js","Hls",9e3)}).then(function(t){return t||(hlsLibPromise=null),t})),hlsLibPromise)}function destroyHls(){if(state.hlsObj){try{state.hlsObj.destroy()}catch(t){}state.hlsObj=null}}function playFileSrc(t){var e=$("fileVideo");destroyHls();var n=extOf(t);return"m3u8"===n?e.canPlayType("application/vnd.apple.mpegurl")?(e.src=t,void e.play().catch(function(){})):void ensureHlsLib().then(function(n){if(state.currentSrc===t)if(n&&"undefined"!=typeof Hls&&Hls.isSupported()){var a=new Hls;state.hlsObj=a,a.loadSource(t),a.attachMedia(e),a.on(Hls.Events.MANIFEST_PARSED,function(){e.play().catch(function(){})})}else e.src=t,e.play().catch(function(){}),toast("এই browser-এ HLS stream চালাতে সমস্যা হতে পারে — Safari-তে সবচেয়ে ভালো চলে।",5e3)}):"mpd"===n?(e.src=t,e.play().catch(function(){}),void toast("DASH (.mpd) stream — সব browser-এ নাও চলতে পারে; চললে দুজনের কাছেই sync হবে।",5e3)):(e.getAttribute("src")!==t&&(e.src=t),void e.play().catch(function(){}))}function loadMedia(t,e,n){if(setMode("sync"),state.syncKind=t,state.currentSrc=e,"yt"===t){destroyHls();try{$("embedFrame").removeAttribute("src")}catch(t){}showStageEl("yt"),ensureYtPlayer(e)}else if("embed"===t){if(destroyHls(),state.ytPlayer&&state.ytPlayer.stopVideo)try{state.ytPlayer.stopVideo()}catch(t){}showStageEl("embed");var a=$("embedFrame");a.getAttribute("src")!==e&&(a.src=e)}else{try{$("embedFrame").removeAttribute("src")}catch(t){}if(state.ytPlayer&&state.ytPlayer.stopVideo)try{state.ytPlayer.stopVideo()}catch(t){}showStageEl("file"),playFileSrc(e)}n||send({t:"load",kind:t,src:e})}function collectCandidates(t,e){var n=[],a={};function o(t,o,r){var s=cleanUrl(t,e);s&&!a[s]&&/^https?:\/\//i.test(s)&&(a[s]=1,n.push({url:s,via:o,score:r}))}var r=null;try{r=(new DOMParser).parseFromString(t,"text/html")}catch(t){}function s(t,e){var n=[];return r?(r.querySelectorAll("meta["+t+'="'+e+'"]').forEach(function(t){var e=t.getAttribute("content");e&&n.push(e)}),n):n}var i=(function(t,e){if(!r)return"";var n=r.querySelector("meta["+t+'="'+e+'"]');return n&&n.getAttribute("content")||""}("property","og:video:type")||"").toLowerCase();["og:video:secure_url","og:video:url","og:video"].forEach(function(t){s("property",t).forEach(function(e){i.indexOf("text/html")>=0&&!isDirectFile(e)&&!isStreamManifest(e)?o(e,t+" (embed)",40):o(e,t,isStreamManifest(e)?88:95)})}),s("name","twitter:player:stream").forEach(function(t){o(t,"twitter:player:stream",isStreamManifest(t)?87:94)}),s("property","twitter:player:stream").forEach(function(t){o(t,"twitter:player:stream",94)}),s("name","twitter:player").forEach(function(t){o(t,"twitter:player (embed)",38)}),r&&r.querySelectorAll('[itemprop="contentUrl"], [itemprop="embedUrl"]').forEach(function(t){var e=t.getAttribute("content")||t.getAttribute("href")||t.getAttribute("src")||"",n="embedUrl"===(t.getAttribute("itemprop")||"");o(e,'itemprop="'+(t.getAttribute("itemprop")||"")+'"',n?42:93)}),r&&r.querySelectorAll('link[rel="video_src"]').forEach(function(t){o(t.getAttribute("href")||"",'<link rel="video_src">',60)}),r&&(r.querySelectorAll("video").forEach(function(t){t.getAttribute("src")&&o(t.getAttribute("src"),"<video src>",92),t.getAttribute("data-src")&&o(t.getAttribute("data-src"),"<video data-src>",80)}),r.querySelectorAll("video source, source").forEach(function(t){t.getAttribute("src")&&o(t.getAttribute("src"),"<source src>",91)}),r.querySelectorAll("iframe[src]").forEach(function(t){var e=t.getAttribute("src")||"";(parseYouTubeId(e)||/player\.vimeo\.com|dailymotion\.com\/embed|facebook\.com\/plugins\/video/.test(e))&&o(e,"পেজের embed iframe",45)}));try{for(var c,l=/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;null!==(c=l.exec(t));)try{for(var u=JSON.parse(c[1].trim()),d=Array.isArray(u)?u.slice():[u];d.length;){var m=d.pop();m&&"object"==typeof m&&(Array.isArray(m)?m.forEach(function(t){d.push(t)}):(Object.keys(m).forEach(function(t){m[t]&&"object"==typeof m[t]&&d.push(m[t])}),m.contentUrl&&o(m.contentUrl,"JSON-LD VideoObject → contentUrl",96),m.embedUrl&&o(m.embedUrl,"JSON-LD VideoObject → embedUrl",44),m.url&&/VideoObject/.test(String(m["@type"]||""))&&o(m.url,"JSON-LD VideoObject → url",50)))}}catch(t){}}catch(t){}for(var p,f=/"(?:contentUrl|embedUrl)"\s*:\s*"([^"]+)"/g;null!==(p=f.exec(t));)o(p[1],"JSON contentUrl/embedUrl",/embedUrl/.test(p[0])?43:90);[/["']?file["']?\s*:\s*["']([^"']+\.(?:mp4|webm|mov|m4v|m3u8|mpd)(?:\?[^"']*)?)["']/gi,/["']?source["']?\s*:\s*["']([^"']+\.(?:mp4|webm|mov|m4v|m3u8|mpd)(?:\?[^"']*)?)["']/gi,/["']?src["']?\s*:\s*["']([^"']+\.(?:mp4|webm|mov|m4v|m3u8|mpd)(?:\?[^"']*)?)["']/gi,/\bsources?\s*:\s*\[\s*\{[^}]*?["'](?:file|src)["']\s*:\s*["']([^"']+)["']/gi,/data-setup\s*=\s*["'][^"']*["']/gi].slice(0,4).forEach(function(e){for(var n;null!==(n=e.exec(t));)o(n[1],"প্লেয়ার config (JW/Video.js/Plyr/Flowplayer)",isStreamManifest(n[1])?86:93)}),r&&r.querySelectorAll("[data-setup]").forEach(function(t){try{(JSON.parse(t.getAttribute("data-setup")||"{}").sources||[]).forEach(function(t){t&&t.src&&o(t.src,"Video.js data-setup",93)})}catch(t){}}),r&&r.querySelectorAll("[data-poster], video[data-src], [data-video-src], [data-file]").forEach(function(t){["data-src","data-video-src","data-file"].forEach(function(e){var n=t.getAttribute(e);n&&/\.(mp4|webm|mov|m3u8|mpd)/i.test(n)&&o(n,e,82)})});for(var y,h=/https?:\/\/[^\s"'<>\\]+\.(?:mp4|webm|mov|m4v|ogv)(?:\?[^\s"'<>\\]*)?/gi;null!==(y=h.exec(t));)/poster|thumb|preview|sprite/i.test(y[0])||o(y[0],"পেজের ভেতরে সরাসরি ফাইল লিংক",70);for(var v=/https?:\/\/[^\s"'<>\\]+\.m3u8(?:\?[^\s"'<>\\]*)?/gi;null!==(y=v.exec(t));)o(y[0],"পেজের ভেতরে HLS (.m3u8) লিংক",68);for(var g=/https?:\/\/[^\s"'<>\\]+\.mpd(?:\?[^\s"'<>\\]*)?/gi;null!==(y=g.exec(t));)o(y[0],"পেজের ভেতরে DASH (.mpd) লিংক",60);for(var b=/https?:\/\/(?:www\.)?(?:youtube\.com\/embed\/[A-Za-z0-9_-]{11}|player\.vimeo\.com\/video\/\d+|dailymotion\.com\/embed\/video\/[a-z0-9]+|facebook\.com\/plugins\/video\.php\?[^\s"'<>]+)/gi;null!==(y=b.exec(t));)o(y[0],"পেজের embed লিংক",46);return n.sort(function(t,e){return e.score-t.score}),n}function fetchPageHtml(t){var e=[function(t){return"https://api.allorigins.win/raw?url="+encodeURIComponent(t)},function(t){return"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(t)},function(t){return"https://corsproxy.io/?url="+encodeURIComponent(t)},function(t){return t}];return function n(a){if(a>=e.length)return Promise.reject(new Error("fetch failed"));var o="AbortController"in window?new AbortController:null,r=o?setTimeout(function(){try{o.abort()}catch(t){}},9e3):null;return fetch(e[a](t),o?{signal:o.signal}:{}).then(function(t){if(!t.ok)throw new Error("http "+t.status);return t.text()}).then(function(t){if(r&&clearTimeout(r),!t||t.length<60)throw new Error("empty");return t}).catch(function(t){return r&&clearTimeout(r),n(a+1)})}(0)}function setLoadBusy(t){state.detectBusy=t;var e=$("loadBtn");e&&(e.disabled=t,e.textContent=t?"⏳ Detect হচ্ছে…":"🔍 Detect করে চালাও")}function fallbackToShare(t){showDetect({platform:"—",format:"পাওয়া যায়নি",via:"সব পদ্ধতি চেষ্টা করা হয়েছে",control:"শুধু Share",message:t+" এই সাইটের জন্য Tab / Screen Share ব্যবহার করো — সেটা সব সাইটেই কাজ করে। নিচে Share ট্যাবে গিয়ে share শুরু করলেই সঙ্গী live দেখতে পাবে, আর ±১০ সেকেন্ড request বোতামও সেখানে আছে।",foundUrl:""}),toast("এই পেজ থেকে সরাসরি ভিডিও পাওয়া যায়নি — Tab Share ব্যবহার করো।",5500),setMode("share")}function doLoadFromInput(){if(!state.detectBusy){var t=($("videoUrl").value||"").trim();if(t){/^https?:\/\//i.test(t)||(t="https://"+t);var e=platformOf(t),n=parseYouTubeId(t);if(n)return showDetect({platform:"YouTube",format:"YouTube ভিডিও",via:"URL প্যাটার্ন",control:"পূর্ণ control",message:"YouTube হিসেবে শনাক্ত হয়েছে — app-এর নিজের প্লেয়ারে চলবে, দুজনেরই play/pause/seek পুরোপুরি sync থাকবে।",foundUrl:t}),loadMedia("yt",n,!1),void toast("YouTube ভিডিও চালু হয়েছে — দুজনের কাছেই sync থাকবে।");if(isDirectFile(t))return showDetect({platform:e,format:formatOf(t),via:"URL এক্সটেনশন",control:"পূর্ণ control",message:"সরাসরি ভিডিও ফাইল হিসেবে শনাক্ত হয়েছে — দুজনের ডিভাইসেই একই ফাইল চলবে, পূর্ণ sync control থাকবে।",foundUrl:t}),loadMedia("file",t,!1),void toast("ভিডিও চালু হয়েছে — দুজনের কাছেই sync থাকবে।");if(isStreamManifest(t))return showDetect({platform:e,format:formatOf(t),via:"URL এক্সটেনশন",control:"পূর্ণ control",message:"m3u8"===extOf(t)?"HLS stream হিসেবে শনাক্ত হয়েছে — app-এর প্লেয়ারে (প্রয়োজনে HLS লাইব্রেরিসহ) চলবে।":"DASH stream হিসেবে শনাক্ত হয়েছে।",foundUrl:t}),loadMedia("file",t,!1),void toast("Stream চালু হয়েছে।");var a=embedUrlFor(t);if(a)return showDetect({platform:e,format:"Embed প্লেয়ার",via:"সাইট প্যাটার্ন",control:"আংশিক control",message:e+" পেজ হিসেবে শনাক্ত হয়েছে — ভিডিওটা app-এর ভেতরে embed প্লেয়ারে চলবে। দুজনের কাছেই একই ভিডিও চালু হবে; play/seek ঐ প্লেয়ারের নিজের বোতামে করতে হবে, অটো-sync সীমিত।",foundUrl:a}),loadMedia("embed",a,!1),void toast(e+" ভিডিও embed প্লেয়ারে চালু হয়েছে।");setLoadBusy(!0),showDetect({platform:e,format:"খোঁজা হচ্ছে…",via:"পেজ বিশ্লেষণ চলছে",control:"…",message:"পেজটা পড়ে ভেতরের ভিডিও খোঁজা হচ্ছে (og:video, JSON-LD, প্লেয়ার config, সরাসরি ফাইল লিংক — সব পদ্ধতিতে)। কয়েক সেকেন্ড লাগতে পারে…",foundUrl:t}),fetchPageHtml(t).then(function(n){setLoadBusy(!1);var a=collectCandidates(n,t);if(a.length){var o=a[0],r=parseYouTubeId(o.url);if(r)return showDetect({platform:"YouTube",format:"YouTube ভিডিও",via:o.via,control:"পূর্ণ control",message:"পেজের ভেতর থেকে YouTube ভিডিও পাওয়া গেছে — পূর্ণ sync control-সহ চলবে। মোট "+a.length+"টি candidate পাওয়া গিয়েছিল।",foundUrl:o.url}),loadMedia("yt",r,!1),void toast("ভিডিও পাওয়া গেছে ও চালু হয়েছে।");var s=embedUrlFor(o.url);if(isDirectFile(o.url)||isStreamManifest(o.url))return showDetect({platform:e,format:formatOf(o.url)||"ভিডিও ফাইল",via:o.via,control:"পূর্ণ control",message:"পেজের ভেতর থেকে সরাসরি ভিডিও পাওয়া গেছে — app-এর প্লেয়ারে চলবে, দুজনেরই পূর্ণ sync control থাকবে। মোট "+a.length+"টি candidate পাওয়া গিয়েছিল, সেরাটা বেছে নেওয়া হয়েছে।",foundUrl:o.url}),loadMedia("file",o.url,!1),void toast("ভিডিও পাওয়া গেছে ও চালু হয়েছে — পূর্ণ controlসহ।");var i=s||o.url;showDetect({platform:e,format:"Embed প্লেয়ার",via:o.via,control:"আংশিক control",message:"সরাসরি ফাইল পাওয়া যায়নি, তবে embed প্লেয়ার পাওয়া গেছে — app-এর ভেতরেই চলবে। Control ঐ প্লেয়ারের ওপর নির্ভর করবে। মোট "+a.length+"টি candidate পাওয়া গিয়েছিল।",foundUrl:i}),loadMedia("embed",i,!1),toast("Embed ভিডিও চালু হয়েছে।")}else fallbackToShare("পেজের ভেতরে কোনো চালানো-যায় এমন ভিডিও ফাইল বা embed পাওয়া যায়নি (সাইটটি ভিডিও লুকিয়ে রেখেছে, login লাগতে পারে, অথবা DRM-সুরক্ষিত)।")}).catch(function(){setLoadBusy(!1),fallbackToShare("পেজটা পড়াই যায়নি — সাইটটি বাইরে থেকে পড়া আটকে দিয়েছে (CORS/বট-সুরক্ষা), তাই ভেতরের ভিডিও বের করা সম্ভব হয়নি।")})}else toast("আগে একটা লিংক পেস্ট করো।")}}var ytApiLoaded=!1;function loadYtApi(){if(!ytApiLoaded){ytApiLoaded=!0;var t=document.createElement("script");t.src="https://www.youtube.com/iframe_api",document.head.appendChild(t)}}function ensureYtPlayer(t){if(loadYtApi(),state.ytReady&&"undefined"!=typeof YT&&YT.Player){if(state.ytPlayer)return state.remoteApplyUntil=Date.now()+900,void state.ytPlayer.loadVideoById(t);$("ytHolder").innerHTML='<div id="ytPlayerEl" style="width:100%;height:100%"></div>',state.ytPlayer=new YT.Player("ytPlayerEl",{videoId:t,playerVars:{rel:0,playsinline:1},events:{onStateChange:function(t){if(!(Date.now()<state.remoteApplyUntil)&&state.ytPlayer){var e=0;try{e=state.ytPlayer.getCurrentTime()}catch(t){}t.data===YT.PlayerState.PLAYING?send({t:"sync",action:"play",time:e}):t.data===YT.PlayerState.PAUSED&&send({t:"sync",action:"pause",time:e})}}}})}else state.pendingYtId=t}function currentTime(){if("yt"===state.syncKind&&state.ytPlayer&&state.ytPlayer.getCurrentTime)try{return state.ytPlayer.getCurrentTime()}catch(t){return 0}return"file"===state.syncKind&&$("fileVideo").currentTime||0}function isPlaying(){if("yt"===state.syncKind&&state.ytPlayer&&state.ytPlayer.getPlayerState)try{return 1===state.ytPlayer.getPlayerState()}catch(t){return!1}return"file"===state.syncKind&&!$("fileVideo").paused}function embedPost(t){try{var e=$("embedFrame");if(!e||!e.contentWindow)return;var n=state.currentSrc||"";/player\.vimeo\.com/.test(n)?e.contentWindow.postMessage(JSON.stringify({method:"play"===t?"play":"pause"}),"*"):/dailymotion/.test(n)&&e.contentWindow.postMessage("play"===t?"play":"pause","*")}catch(t){}}function playLocal(){"yt"===state.syncKind&&state.ytPlayer&&state.ytPlayer.playVideo?state.ytPlayer.playVideo():"file"===state.syncKind?$("fileVideo").play().catch(function(){}):"embed"===state.syncKind&&embedPost("play")}function pauseLocal(){"yt"===state.syncKind&&state.ytPlayer&&state.ytPlayer.pauseVideo?state.ytPlayer.pauseVideo():"file"===state.syncKind?$("fileVideo").pause():"embed"===state.syncKind&&embedPost("pause")}function seekLocal(t){if("yt"===state.syncKind&&state.ytPlayer&&state.ytPlayer.seekTo)state.ytPlayer.seekTo(t,!0);else if("file"===state.syncKind)try{$("fileVideo").currentTime=t}catch(t){}}function applySync(t){"sync"===state.mode&&state.syncKind&&"embed"!==state.syncKind?(state.remoteApplyUntil=Date.now()+900,"number"==typeof t.time&&Math.abs(currentTime()-t.time)>1.2&&seekLocal(t.time),"play"===t.action?playLocal():"pause"===t.action?pauseLocal():t.action):"embed"===state.syncKind&&t&&("play"===t.action?embedPost("play"):"pause"===t.action&&embedPost("pause"))}function applySyncState(t){"sync"===state.mode&&state.syncKind&&"embed"!==state.syncKind&&("number"==typeof t.time&&Math.abs(currentTime()-t.time)>2.5&&(state.remoteApplyUntil=Date.now()+900,seekLocal(t.time)),t.playing&&!isPlaying()&&(state.remoteApplyUntil=Date.now()+900,playLocal()),!1===t.playing&&isPlaying()&&(state.remoteApplyUntil=Date.now()+900,pauseLocal()))}function broadcastSyncState(){"sync"===state.mode&&state.syncKind&&"embed"!==state.syncKind&&send({t:"sync-state",playing:isPlaying(),time:currentTime()})}function startHeartbeat(){stopHeartbeat(),state.heartbeat=setInterval(function(){state.isHost&&broadcastSyncState()},4e3)}function stopHeartbeat(){state.heartbeat&&(clearInterval(state.heartbeat),state.heartbeat=null)}function startShare(){navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia?navigator.mediaDevices.getDisplayMedia({video:!0,audio:!0}).then(function(t){state.screenStream=t,state.iAmSharing=!0,setMode("share"),showStageEl("localScreen"),$("localScreen").srcObject=t,$("startShareBtn").style.display="none",$("stopShareBtn").style.display="";var e=t.getVideoTracks()[0];e&&e.addEventListener("ended",function(){stopShare(!0)}),state.conn&&state.conn.open?"mqtt"===state.connKind?mqttAddStream(t,"screen"):state.peer&&(state.screenCall=state.peer.call(state.conn.peer,t,{metadata:{type:"screen"}})):toast("সঙ্গী এখনো জয়েন করেনি — সে এলে share আবার শুরু করতে হবে।",5e3),toast("Screen share শুরু হয়েছে — সাউন্ডসহ লাইভ যাচ্ছে।")}).catch(function(){toast("Screen share শুরু করা যায়নি।",4e3)}):toast("এই browser/device-এ screen share সাপোর্ট করে না — laptop/desktop-এর Chrome/Edge দিয়ে চেষ্টা করো।",6e3)}function stopShare(t){if(state.screenStream&&("mqtt"===state.connKind&&mqttRemoveStream(state.screenStream),state.screenStream.getTracks().forEach(function(t){t.stop()}),state.screenStream=null),state.screenCall){try{state.screenCall.close()}catch(t){}state.screenCall=null}state.iAmSharing&&(state.iAmSharing=!1,$("localScreen").srcObject=null,$("startShareBtn").style.display="",$("stopShareBtn").style.display="none",t&&send({t:"share-stop"}),"share"===state.mode&&showStageEl(state.syncKind?state.syncKind:"empty"))}function stopRemoteScreen(){state.peerIsSharing&&(state.peerIsSharing=!1,$("remoteScreen").srcObject=null,"share"===state.mode&&showStageEl("empty"))}function onIncomingCall(t){"screen"===(t.metadata&&t.metadata.type)?(t.answer(),t.on("stream",function(t){state.peerIsSharing=!0,setMode("share"),showStageEl("remoteScreen"),$("remoteScreen").srcObject=t,toast((state.peerName||"সঙ্গী")+" screen share শুরু করেছে।")}),t.on("close",function(){stopRemoteScreen()})):(state.micStream?t.answer(state.micStream):t.answer(),state.voiceCall=t,t.on("stream",function(t){$("remoteAudio").srcObject=t}),t.on("close",function(){$("remoteAudio").srcObject=null}))}window.onYouTubeIframeAPIReady=function(){state.ytReady=!0,state.pendingYtId&&(ensureYtPlayer(state.pendingYtId),state.pendingYtId=null)},function(){var t=$("fileVideo");t.addEventListener("play",function(){Date.now()<state.remoteApplyUntil||send({t:"sync",action:"play",time:t.currentTime})}),t.addEventListener("pause",function(){Date.now()<state.remoteApplyUntil||send({t:"sync",action:"pause",time:t.currentTime})}),t.addEventListener("seeked",function(){Date.now()<state.remoteApplyUntil||send({t:"sync",action:"seek",time:t.currentTime})})}();var pointerThrottle=0;$("stage").addEventListener("mousemove",function(t){if(state.peerIsSharing){var e=Date.now();if(!(e-pointerThrottle<60)){pointerThrottle=e;var n=$("stage").getBoundingClientRect();send({t:"pointer",x:(t.clientX-n.left)/n.width,y:(t.clientY-n.top)/n.height,on:!0})}}}),$("stage").addEventListener("mouseleave",function(){state.peerIsSharing&&send({t:"pointer",x:0,y:0,on:!1})});var pointerTimer=null;function showPointer(t,e,n){var a=$("pointerDot");if(state.iAmSharing&&n){var o=$("stage").getBoundingClientRect();a.style.left=t*o.width+"px",a.style.top=e*o.height+"px",a.style.display="block",clearTimeout(pointerTimer),pointerTimer=setTimeout(function(){a.style.display="none"},2500)}else a.style.display="none"}function toggleMic(){state.micStream?stopMic(!0):navigator.mediaDevices&&navigator.mediaDevices.getUserMedia?navigator.mediaDevices.getUserMedia({audio:!0}).then(function(t){if(state.micStream=t,$("micBtn").textContent="🔇 Voice Chat বন্ধ করো",$("micBtn").classList.add("teal"),$("micBtn").classList.remove("secondary"),state.conn&&state.conn.open){if("mqtt"===state.connKind)mqttAddStream(t,"voice");else if(state.peer){if(state.voiceCall)try{state.voiceCall.close()}catch(t){}var e=state.peer.call(state.conn.peer,t,{metadata:{type:"voice"}});state.voiceCall=e,e.on("stream",function(t){$("remoteAudio").srcObject=t}),e.on("close",function(){$("remoteAudio").srcObject=null})}}else toast("Mic চালু হয়েছে — সঙ্গী জয়েন করলে voice chat শুরু হবে।",4500);toast("Voice chat চালু — এখন কথা বলা যাবে।")}).catch(function(){toast("Mic-এর permission পাওয়া যায়নি।",4500)}):toast("এই browser-এ mic সাপোর্ট নেই।",4e3)}function stopMic(t){if(state.micStream&&("mqtt"===state.connKind&&mqttRemoveStream(state.micStream),state.micStream.getTracks().forEach(function(t){t.stop()}),state.micStream=null),state.voiceCall){try{state.voiceCall.close()}catch(t){}state.voiceCall=null}$("remoteAudio").srcObject=null,t&&($("micBtn").textContent="🎙 Voice Chat চালু করো",$("micBtn").classList.remove("teal"),$("micBtn").classList.add("secondary"))}function setMode(t){state.mode=t,$("tabSync").classList.toggle("active","sync"===t),$("tabShare").classList.toggle("active","share"===t),$("syncPane").style.display="sync"===t?"":"none",$("sharePane").style.display="share"===t?"":"none"}function visibleVideoEl(){return $("remoteScreen").classList.contains("hidden-el")?$("localScreen").classList.contains("hidden-el")?$("fileVideo").classList.contains("hidden-el")?null:$("fileVideo"):$("localScreen"):$("remoteScreen")}function videoElFullscreen(){var t=visibleVideoEl();if(t){if(t.webkitEnterFullscreen)try{return void t.webkitEnterFullscreen()}catch(t){}t.requestFullscreen?t.requestFullscreen().catch(function(){toast("এই browser-এ ফুলস্ক্রিন করা যাচ্ছে না।",4e3)}):toast("এই browser/device-এ ফুলস্ক্রিন সাপোর্ট নেই।",4e3)}else"yt"===state.syncKind?toast("এই browser-এ এখান থেকে ফুলস্ক্রিন হচ্ছে না — YouTube প্লেয়ারের নিজের ফুলস্ক্রিন বোতামটা ব্যবহার করো।",5e3):toast("আগে একটা ভিডিও চালু করো, তারপর ফুলস্ক্রিন করা যাবে।",4e3)}function toggleFullscreen(){if(document.fullscreenElement||document.webkitFullscreenElement)document.exitFullscreen?document.exitFullscreen():document.webkitExitFullscreen&&document.webkitExitFullscreen();else{var t=$("stage"),e=t.requestFullscreen||t.webkitRequestFullscreen;if(e)try{var n=e.call(t);n&&n.catch&&n.catch(function(){videoElFullscreen()})}catch(t){videoElFullscreen()}else videoElFullscreen()}}$("createBtn").addEventListener("click",createRoom),$("joinBtn").addEventListener("click",joinRoom),$("joinInput").addEventListener("keydown",function(t){"Enter"===t.key&&joinRoom()}),$("leaveBtn").addEventListener("click",leaveRoom),$("copyCodeBtn").addEventListener("click",function(){var t=state.code;function e(){toast("রুম কোড কপি হয়েছে: "+t+" — সঙ্গীকে পাঠিয়ে দাও।")}navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(e).catch(e):e()}),$("lockBtn").addEventListener("click",function(){state.locked=!state.locked,$("lockLabel").textContent=state.locked?"রুম Lock করা":"রুম খোলা",$("lockBtn").classList.toggle("active",state.locked),toast(state.locked?"রুম lock করা হয়েছে — নতুন কেউ ঢুকতে পারবে না।":"রুম unlock করা হয়েছে।")}),$("tabSync").addEventListener("click",function(){setMode("sync")}),$("tabShare").addEventListener("click",function(){setMode("share")}),$("loadBtn").addEventListener("click",doLoadFromInput),$("videoUrl").addEventListener("keydown",function(t){"Enter"===t.key&&doLoadFromInput()}),$("tpPlay").addEventListener("click",function(){playLocal(),send({t:"sync",action:"play",time:currentTime()})}),$("tpPause").addEventListener("click",function(){pauseLocal(),send({t:"sync",action:"pause",time:currentTime()})}),$("tpBack").addEventListener("click",function(){var t=Math.max(0,currentTime()-10);seekLocal(t),send({t:"sync",action:"seek",time:t})}),$("tpFwd").addEventListener("click",function(){var t=currentTime()+10;seekLocal(t),send({t:"sync",action:"seek",time:t})}),$("tpSync").addEventListener("click",function(){broadcastSyncState(),state.isHost||send({t:"sync",action:"seek",time:currentTime()}),toast("Sync পাঠানো হয়েছে।")}),$("fsBtn").addEventListener("click",toggleFullscreen),$("stageFsBtn").addEventListener("click",toggleFullscreen),$("fsBtnShare").addEventListener("click",toggleFullscreen),$("startShareBtn").addEventListener("click",startShare),$("stopShareBtn").addEventListener("click",function(){stopShare(!0)}),$("reqPause").addEventListener("click",function(){send({t:"request",kind:"pause"}),toast("অনুরোধ পাঠানো হয়েছে: একটু থামো।")});var rb=$("reqBack10");rb&&rb.addEventListener("click",function(){send({t:"request",kind:"back10"}),toast("অনুরোধ পাঠানো হয়েছে: ১০ সেকেন্ড পিছিয়ে দাও।")});var rf=$("reqFwd10");rf&&rf.addEventListener("click",function(){send({t:"request",kind:"fwd10"}),toast("অনুরোধ পাঠানো হয়েছে: ১০ সেকেন্ড এগিয়ে দাও।")}),$("reqRewind").addEventListener("click",function(){send({t:"request",kind:"rewind"}),toast("অনুরোধ পাঠানো হয়েছে: একটু পিছনে নাও।")}),$("reqPlay").addEventListener("click",function(){send({t:"request",kind:"play"}),toast("অনুরোধ পাঠানো হয়েছে: আবার চালাও।")}),$("micBtn").addEventListener("click",toggleMic),$("chatForm").addEventListener("submit",function(t){t.preventDefault();var e=($("chatInput").value||"").trim();e&&($("chatInput").value="",addChat(state.myName,e,"me"),send({t:"chat",name:state.myName,text:e}))}),document.querySelectorAll(".rbtn").forEach(function(t){t.addEventListener("click",function(){floatEmoji(t.getAttribute("data-emoji")),send({t:"reaction",emoji:t.getAttribute("data-emoji")})})}),function(){try{var t=new URLSearchParams(window.location.search).get("room");t&&6===t.trim().length&&($("joinInput").value=t.trim().toUpperCase())}catch(t){}}();
+</script>
   </body>
 </html>
