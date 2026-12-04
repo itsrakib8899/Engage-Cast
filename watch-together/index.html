@@ -141,6 +141,14 @@
         font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;display:none;align-items:center;gap:6px;
       }
       .stage-tag .rec{width:8px;height:8px;border-radius:50%;background:#ff4545;animation:blink 1.2s infinite}
+      .stage-fs{
+        position:absolute;top:10px;right:10px;z-index:8;display:none;align-items:center;gap:7px;
+        background:rgba(0,0,0,.68);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:999px;
+        font-size:13.5px;font-weight:600;padding:8px 14px;min-height:40px;
+      }
+      .stage-fs.show{display:inline-flex}
+      .stage-fs:active{transform:scale(.96)}
+      .stage-fs svg{width:16px;height:16px;flex:none}
 
       /* Controls under stage */
       .controls{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px;margin-top:14px;box-shadow:var(--shadow)}
@@ -287,6 +295,10 @@
             <div class="stage-card">
               <div class="stage" id="stage">
                 <div class="stage-tag" id="stageTag"><span class="rec"></span><span id="stageTagText">লাইভ</span></div>
+                <button class="stage-fs" id="stageFsBtn" type="button" title="Fullscreen">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+                  <span>ফুলস্ক্রিন</span>
+                </button>
                 <div class="stage-empty" id="stageEmpty">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
                   <div class="big">এখনো কিছু চলছে না</div>
@@ -339,8 +351,12 @@
                 <div class="share-actions">
                   <button class="btn teal" id="startShareBtn" type="button" style="width:auto">🖥 আমার Tab / Screen Share করো</button>
                   <button class="btn secondary" id="stopShareBtn" type="button" style="width:auto;display:none">Share বন্ধ করো</button>
+                  <button class="btn ghost" id="fsBtnShare" type="button" style="width:auto">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+                    ফুলস্ক্রিনে দেখো
+                  </button>
                 </div>
-                <p class="hint">Share শুরু করলে browser জিজ্ঞেস করবে কোন tab/window share করবে — ভিডিওর সাউন্ড পাঠাতে হলে tab বেছে নিয়ে “Share tab audio” অপশনটা চালু রেখো। Share মোডে ভিডিওর control থাকে যিনি share করছেন তার হাতে; অন্যজন নিচের বোতাম দিয়ে pause/rewind-এর অনুরোধ পাঠাতে পারবে, আর ভিডিওর ওপর mouse ঘোরালে তার pointer shareকারীর screen-এ দেখা যাবে। (Screen share সবচেয়ে ভালো চলে laptop/desktop-এ।)</p>
+                <p class="hint">Share শুরু করলে browser জিজ্ঞেস করবে কোন tab/window share করবে — ভিডিওর সাউন্ড পাঠাতে হলে tab বেছে নিয়ে “Share tab audio” অপশনটা চালু রেখো। Share মোডে ভিডিওর control থাকে যিনি share করছেন তার হাতে; অন্যজন নিচের বোতাম দিয়ে pause/rewind-এর অনুরোধ পাঠাতে পারবে, আর ভিডিওর ওপর mouse ঘোরালে তার pointer shareকারীর screen-এ দেখা যাবে। (Screen share সবচেয়ে ভালো চলে laptop/desktop-এ।) <b>ফুলস্ক্রিন:</b> যিনি share দেখছেন, তিনি ভিডিওর ওপরের ডানদিকের “ফুলস্ক্রিন” বোতামটা (বা এই প্যানেলের ফুলস্ক্রিন বোতামটা) চাপলেই পুরো স্ক্রিন জুড়ে ভিডিও দেখতে পারবেন — shareকারী নিজেও নিজের preview ফুলস্ক্রিন করতে পারবেন।</p>
                 <div class="req-row" id="reqRow">
                   <button class="tbtn" id="reqPause" type="button">✋ একটু থামো</button>
                   <button class="tbtn" id="reqRewind" type="button">⏪ একটু পিছনে নাও</button>
@@ -1142,6 +1158,7 @@
         if (which === "remoteScreen") { tag.style.display = "inline-flex"; $("stageTagText").textContent = (state.peerName || "সঙ্গী") + "-এর screen — লাইভ"; }
         else if (which === "localScreen") { tag.style.display = "inline-flex"; $("stageTagText").textContent = "তুমি share করছ — লাইভ"; }
         else tag.style.display = "none";
+        $("stageFsBtn").classList.toggle("show", which !== "empty");
         $("reqRow").className = "req-row" + (which === "remoteScreen" ? " show" : "");
         if (which !== "remoteScreen") showPointer(0, 0, false);
       }
@@ -1442,11 +1459,48 @@
       $("tpBack").addEventListener("click", function () { var t = Math.max(0, currentTime() - 10); seekLocal(t); send({ t: "sync", action: "seek", time: t }); });
       $("tpFwd").addEventListener("click", function () { var t = currentTime() + 10; seekLocal(t); send({ t: "sync", action: "seek", time: t }); });
       $("tpSync").addEventListener("click", function () { broadcastSyncState(); if (!state.isHost) send({ t: "sync", action: "seek", time: currentTime() }); toast("Sync পাঠানো হয়েছে।"); });
-      $("fsBtn").addEventListener("click", function () {
+      /* Fullscreen: prefer fullscreening the whole stage (video + reactions
+         + pointer stay visible). Some browsers (notably iPhone Safari) only
+         allow fullscreen on a <video> element itself, so fall back to the
+         currently visible video — that is what lets the partner watching a
+         screen share go fullscreen on any device. */
+      function visibleVideoEl() {
+        if (!$("remoteScreen").classList.contains("hidden-el")) return $("remoteScreen");
+        if (!$("localScreen").classList.contains("hidden-el")) return $("localScreen");
+        if (!$("fileVideo").classList.contains("hidden-el")) return $("fileVideo");
+        return null;
+      }
+      function videoElFullscreen() {
+        var v = visibleVideoEl();
+        if (!v) {
+          if (state.syncKind === "yt") toast("এই browser-এ এখান থেকে ফুলস্ক্রিন হচ্ছে না — YouTube প্লেয়ারের নিজের ফুলস্ক্রিন বোতামটা ব্যবহার করো।", 5000);
+          else toast("আগে একটা ভিডিও চালু করো, তারপর ফুলস্ক্রিন করা যাবে।", 4000);
+          return;
+        }
+        if (v.webkitEnterFullscreen) { try { v.webkitEnterFullscreen(); return; } catch (e) {} }
+        if (v.requestFullscreen) { v.requestFullscreen().catch(function () { toast("এই browser-এ ফুলস্ক্রিন করা যাচ্ছে না।", 4000); }); return; }
+        toast("এই browser/device-এ ফুলস্ক্রিন সাপোর্ট নেই।", 4000);
+      }
+      function toggleFullscreen() {
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
         var st = $("stage");
-        if (document.fullscreenElement) document.exitFullscreen();
-        else if (st.requestFullscreen) st.requestFullscreen();
-      });
+        var req = st.requestFullscreen || st.webkitRequestFullscreen;
+        if (req) {
+          try {
+            var p = req.call(st);
+            if (p && p.catch) p.catch(function () { videoElFullscreen(); });
+          } catch (e) { videoElFullscreen(); }
+        } else {
+          videoElFullscreen();
+        }
+      }
+      $("fsBtn").addEventListener("click", toggleFullscreen);
+      $("stageFsBtn").addEventListener("click", toggleFullscreen);
+      $("fsBtnShare").addEventListener("click", toggleFullscreen);
       $("startShareBtn").addEventListener("click", startShare);
       $("stopShareBtn").addEventListener("click", function () { stopShare(true); });
       $("reqPause").addEventListener("click", function () { send({ t: "request", kind: "pause" }); toast("অনুরোধ পাঠানো হয়েছে: একটু থামো।"); });
