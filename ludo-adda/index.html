@@ -120,7 +120,7 @@
   .board{position:relative;width:100%;aspect-ratio:1/1;background:#fff;border-radius:8px;overflow:hidden;
     box-shadow:inset 0 0 0 2px #111}
   .cell{position:absolute;border:1px solid #141414;background:#fff;display:grid;place-items:center}
-  .cell .star{font-size:clamp(11px,2.6vw,19px);color:#111;line-height:1}
+  .cell .star{font-size:clamp(17px,4.2vw,28px);color:#111;line-height:1}
   .cell .chev{font-weight:900;font-size:clamp(11px,2.6vw,19px);line-height:1}
   .yard{position:absolute;width:40%;height:40%}
   .yard .inner{position:absolute;inset:15.5%;background:#fff;border-radius:16%/16%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
@@ -137,6 +137,12 @@
   .token.finished{opacity:.92}
   .token.hop{animation:hop .18s ease-out}
   @keyframes hop{0%{transform:translate(-50%,-58%) scale(1)}45%{transform:translate(-50%,-108%) scale(1.18)}100%{transform:translate(-50%,-58%) scale(1)}}
+  .token.shake{animation:shakeAnim .5s ease}
+  @keyframes shakeAnim{0%,100%{transform:translate(-50%,-58%) rotate(0)}18%{transform:translate(-64%,-58%) rotate(-10deg)}38%{transform:translate(-36%,-58%) rotate(10deg)}58%{transform:translate(-61%,-58%) rotate(-7deg)}78%{transform:translate(-39%,-58%) rotate(6deg)}}
+  .yard-name{position:absolute;z-index:4;pointer-events:none;color:#fff;font-weight:800;font-size:clamp(10px,2.4vw,14px);
+    text-shadow:0 1px 3px rgba(0,0,0,.75),0 0 6px rgba(0,0,0,.45);white-space:nowrap;max-width:38%;overflow:hidden;text-overflow:ellipsis}
+  .yard-name .yteam{display:inline-block;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.65);border-radius:99px;
+    padding:0 6px;margin-left:5px;font-size:.82em;vertical-align:1px}
   @media (prefers-reduced-motion:reduce){ .token{transition:none} .token.movable{animation:none;outline:3px solid var(--accent)} }
 
   /* ---------- per-player dice pods (one at each corner) ---------- */
@@ -145,7 +151,9 @@
   .pod{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#263869,#1b2a52);border:2px solid #6d5a1e;border-radius:14px;
     padding:6px 10px 6px 8px;box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:.55;transition:opacity .2s,border-color .2s,box-shadow .2s;max-width:49%;color:var(--ink)}
   .pod.seated{opacity:.88}
-  .pod.active{opacity:1;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,180,28,.35),0 10px 22px rgba(0,0,0,.45)}
+  .pod.active{opacity:1;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,180,28,.4),0 10px 22px rgba(0,0,0,.45);animation:podPulse 1.15s ease-in-out infinite}
+  @keyframes podPulse{0%,100%{box-shadow:0 0 0 3px rgba(246,180,28,.4),0 10px 22px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 8px rgba(246,180,28,.6),0 12px 28px rgba(0,0,0,.5)}}
+  @media (prefers-reduced-motion:reduce){ .pod.active{animation:none} .token.shake{animation:none} }
   .pod.rolling{z-index:40}
   .pod-pin{width:21px;flex:none;display:block}
   .pod-pin svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
@@ -268,6 +276,15 @@
   dialog ul{padding-left:20px}
   .winner-banner{display:none;background:linear-gradient(90deg,rgba(246,180,28,.22),rgba(246,180,28,.06));
     border:1px solid var(--gold);color:#ffe9a8;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;text-align:center;width:min(100%,600px)}
+  .winner-banner button{margin-left:12px;background:linear-gradient(180deg,#14bd68,var(--accent));color:#fff;border:none;
+    border-radius:10px;padding:9px 18px;font-size:14.5px;font-weight:800;box-shadow:0 6px 14px rgba(0,166,81,.35)}
+  .resume-block{display:none;margin-top:14px;background:#18264a;border:1.5px solid var(--gold);border-radius:12px;padding:12px 13px}
+  .resume-block b{font-size:14.5px;display:block}
+  .resume-block span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+  .resume-block .resume-actions{display:flex;gap:8px;margin-top:10px}
+  .resume-block .resume-actions button{flex:1;border-radius:10px;padding:10px 8px;font-size:14px;font-weight:800}
+  .resume-block .btn-resume{background:linear-gradient(180deg,#14bd68,var(--accent));color:#fff;border:none}
+  .resume-block .btn-discard{background:transparent;border:1.5px solid var(--line);color:var(--muted)}
 </style>
 </head>
 <body>
@@ -328,6 +345,7 @@
           <div class="room-row">
             <input type="text" id="roomCode" value="" maxlength="6" placeholder="CODE" aria-label="Room code" autocomplete="off" />
             <button type="button" id="copyRoomBtn" aria-label="Copy room code" title="Copy room code"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+            <button type="button" id="shareRoomBtn" aria-label="Share invite" title="Invite friends"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
           </div>
           <div class="room-actions">
             <button type="button" class="btn-room" id="createRoomBtn">Create Room</button>
@@ -347,6 +365,14 @@
         </div>
 
         <button class="btn-gold" id="startBtn" type="button">Start Game</button>
+        <div class="resume-block" id="resumeBlock">
+          <b>Continue a saved game?</b>
+          <span id="resumeInfo"></span>
+          <div class="resume-actions">
+            <button type="button" class="btn-resume" id="resumeBtn">Resume Game</button>
+            <button type="button" class="btn-discard" id="discardSaveBtn">Discard</button>
+          </div>
+        </div>
         <button class="btn-ghost" id="rulesBtn2" type="button">How to Play</button>
       </section>
 
@@ -357,17 +383,14 @@
       <div class="game-bar">
         <button class="gb-btn" id="exitBtn" type="button" aria-label="Back to Setup" title="Back to Setup" style="font-size:17px;line-height:1;padding:8px 12px">←</button>
       </div>
-      <div class="turn-banner"><span class="pill" id="turnBanner">Choose a mode and press <b>Start Game</b></span></div>
-      <div class="winner-banner" id="winnerBanner"></div>
+      <div class="winner-banner" id="winnerBanner"><span id="winnerText"></span><button type="button" id="rematchBtn">Rematch</button></div>
       <div class="board-stage">
         <div class="pod-row" id="podRowTop"></div>
         <div class="board-frame">
           <div class="board" id="board" aria-label="Ludo board"></div>
-          <div class="big-dice" id="bigDice" aria-hidden="true"><div class="big-dice-shadow" id="bigDiceShadow"></div><div class="big-dice-scene" id="bigDiceScene"><div class="big-dice-cube" id="bigDiceCube"></div></div></div>
         </div>
         <div class="pod-row" id="podRowBottom"></div>
       </div>
-      <p class="hint" style="width:min(100%,600px);margin:0">Tap the dice at your corner of the board to roll, then tap a glowing token to move it.</p>
     </div>
 
     <!-- RIGHT: chat -->
@@ -411,6 +434,8 @@
     <li>Land on an opponent's token to <b>capture</b> it and send it back to base.</li>
     <li>Star squares and start squares are <b>safe</b> — tokens there cannot be captured.</li>
     <li>First player to bring all 4 tokens home wins. In Team Up, the first team to bring all 8 tokens home wins.</li>
+    <li><b>Team Up:</b> teammates can never capture each other. When a player has brought all 4 of their tokens home, their turns are played for their partner's tokens.</li>
+    <li><b>Resume:</b> the game saves itself in your browser after every move. Leave mid-game and use Resume Game on the setup page — or, in an online room, recreate the room with the same code — to continue from exactly where you stopped.</li>
     <li><b>Turn timer:</b> Single Player has no timer — take your time. In online games (Multiplayer and Team Up) each turn has a <b>10-second timer</b> — watch the ring around the current player's dice. If time runs out, a bot plays that turn automatically.</li>
     <li>Every player has their <b>own dice in their panel</b> at their corner of the board, so you always see what your opponents rolled and where they move.</li>
   </ul>
@@ -476,6 +501,12 @@ function buildBoard(){
       var lx = ((b[0]-cfg.yard.left)/40*100), ly = ((b[1]-cfg.yard.top)/40*100);
       inner += '<div class="slot" style="left:'+lx+'%;top:'+ly+'%;background:'+cfg.hex+'"></div>';
     });
+    /* Player name at their court, on the side towards their dice pod:
+       top courts (red/green) label along the top edge, bottom courts along
+       the bottom edge, aligned to their own corner. */
+    var topSide = cfg.yard.top === 0, leftSide = cfg.yard.left === 0;
+    var pos = (topSide ? "top:4.5%;" : "bottom:4.5%;") + (leftSide ? "left:5%;text-align:left;" : "right:5%;text-align:right;");
+    inner += '<div class="yard-name" id="yardName-'+k+'" style="'+pos+'"></div>';
     y.innerHTML = inner;
     board.appendChild(y);
   });
@@ -525,9 +556,11 @@ function activeColors(){
   if (mode === "team") return ORDER.slice();
   var n = parseInt(document.getElementById("countSel").value,10);
   if (mode === "single"){
-    /* You are Blue (bottom-left, like the video); bots fill the other seats */
+    /* You are Blue (bottom-left, like the video); bots fill the other seats.
+       With just one opponent the two courts sit diagonally opposite
+       (Blue bottom-left vs Green top-right) automatically. */
     var seats = ["blue"];
-    var pool = ["red","green","yellow"];
+    var pool = ["green","yellow","red"];
     for (var i=0;i<n;i++) seats.push(pool[i]);
     return ORDER.filter(function(k){ return seats.indexOf(k)>=0; });
   }
@@ -575,6 +608,7 @@ function newGame(){
   renderPlayers(); renderTokens(); clearLog(); clearChatSys();
   logMsg("Game started — <b>"+escapeHtml(current().name)+"</b> ("+COLORS[current().key].name+") goes first.");
   sysChat("Game started. Good luck, everyone!");
+  saveGame(); saveProfile();
   updateTurnUI();
   startTurnTimer("roll");
   maybeBotTurn();
@@ -612,9 +646,49 @@ function tokenPos(p, ti){
   var idx = (cfg.start + t) % 52, cell = PATH[idx];
   return {x:(cell[1]+0.5)*CELL, y:(cell[0]+0.5)*CELL};
 }
+/* Token-integrity guard: every seated player must always have exactly four
+   valid tokens (-1 base … 56 home). Any corrupted value is repaired to base
+   instead of silently vanishing from the board. */
+function validateTokens(){
+  if (!state || !state.players || !state.order) return;
+  state.order.forEach(function(k){
+    var p = state.players[k];
+    if (!p){ state.players[k] = { key:k, name:COLORS[k].name, tokens:[-1,-1,-1,-1], finished:false }; return; }
+    if (!Array.isArray(p.tokens) || p.tokens.length !== 4) p.tokens = [-1,-1,-1,-1];
+    for (var i=0;i<4;i++){
+      var t = p.tokens[i];
+      if (typeof t !== "number" || isNaN(t) || Math.floor(t) !== t || t < -1 || t > 56) p.tokens[i] = -1;
+    }
+  });
+}
+function updateYardLabels(){
+  ORDER.forEach(function(k){
+    var el = document.getElementById("yardName-" + k);
+    if (!el) return;
+    el.innerHTML = "";
+    var name = (state && state.players && state.players[k]) ? state.players[k].name : COLORS[k].name;
+    el.appendChild(document.createTextNode(name));
+    if (mode === "team" && state && state.started){
+      var badge = document.createElement("span");
+      badge.className = "yteam"; badge.textContent = "Team " + teamOf(k);
+      el.appendChild(badge);
+    }
+  });
+}
 function renderTokens(){
+  validateTokens();
   board.querySelectorAll(".token").forEach(function(el){ el.remove(); });
-  if (!state) return;
+  if (!state) { updateYardLabels(); return; }
+  updateYardLabels();
+  /* Only the tokens that can legally move with the rolled dice glow — and
+     only the acting player's (in Team Up, a finished player acts for their
+     partner, so the partner's tokens are the ones that glow). */
+  var moveKey = state.moveFor || (state.started && !state.over ? current().key : null);
+  var actingHuman = false;
+  if (state.started && !state.over && !state.moving && state.movable && state.movable.length){
+    if (typeof NET !== "undefined" && NET.active) actingHuman = (current().key === NET.myColor) || (NET.isHost && !!NET.botSeats[current().key]);
+    else actingHuman = !isBot(current().key);
+  }
   /* count stacks for offset */
   var stacks = {};
   state.order.forEach(function(k){
@@ -638,7 +712,7 @@ function renderTokens(){
       el.innerHTML = pawnSVG(cfg.hex);
       el.dataset.color = k; el.dataset.token = ti;
       el.title = p.name + " token " + (ti+1);
-      if (state.movable.indexOf(ti)>=0 && !state.moving && !state.over && (NET.active ? (k===NET.myColor || (NET.isHost && NET.botSeats[k])) : !isBot(k))) el.classList.add("movable");
+      if (actingHuman && k === moveKey && state.movable.indexOf(ti)>=0) el.classList.add("movable");
       el.addEventListener("click", function(){ onTokenClick(k, ti); });
       board.appendChild(el);
     });
@@ -678,11 +752,14 @@ function buildPods(){
     var k = pair[0], cfg = COLORS[k];
     var pod = document.createElement("div");
     pod.className = "pod"; pod.style.setProperty("--pc", cfg.hex);
+    /* Just the dice, on a background in that player's own court colour —
+       no pin/token symbol beside it. */
+    pod.style.background = "linear-gradient(180deg," + lighten(cfg.hex) + "," + cfg.hex + ")";
+    pod.style.borderColor = "rgba(0,0,0,.35)";
     pod.setAttribute("role","button"); pod.setAttribute("aria-label", cfg.name + " dice");
     var faces = FACE_ORDER.map(function(v){ return '<div class="dice-face f'+v+'">'+faceHTML(v)+'</div>'; }).join("");
     pod.innerHTML =
-      '<span class="pod-pin">'+pawnSVG(cfg.hex)+'</span>'
-      + '<div class="dice-wrap">'
+      '<div class="dice-wrap">'
       + '<svg class="timer-ring" viewBox="0 0 62 62" aria-hidden="true"><circle class="ring-bg" cx="31" cy="31" r="26"/><circle class="ring-fg" cx="31" cy="31" r="26"/></svg>'
       + '<div class="dice-scene"><div class="dice-cube">'+faces+'</div></div>'
       + '<span class="timer-num">10</span>'
@@ -705,22 +782,15 @@ function drawDice(v, colorKey){
   var k = colorKey || (state && state.started ? current().key : "red");
   setCube(k, v, true);
 }
-/* Realistic tumble: the cube spins through random faces with a bounce, then settles */
-function buildBigDice(){
-  var cube = document.getElementById("bigDiceCube");
-  if (!cube || cube.children.length) return;
-  cube.innerHTML = FACE_ORDER.map(function(v){ return '<div class="big-dice-face f'+v+'">'+faceHTML(v)+'</div>'; }).join("");
-}
-/* The roll, made unmistakable: a big 3D dice tumbles over the centre of the
-   board — three full turns on both axes with a Z wobble, a real bounce and a
-   moving shadow — while the player's own corner dice spins in sync, then
-   both settle on the rolled face. */
+/* The roll animation lives ONLY on the rolling player's own corner dice —
+   no big dice appears in the centre of the board. The corner cube tumbles
+   through three full turns on both axes with a Z wobble and a bounce, then
+   settles on the rolled face. */
 function animateDiceRoll(k, finalV, done){
   var P = pods[k];
   if (!P){ if (done) done(); return; }
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced){ setCube(k, finalV, true); if (done) setTimeout(done, 60); return; }
-  buildBigDice();
   var target = FACE_ROT[finalV] || [0,0];
   var dirY = Math.random() < 0.5 ? 1 : -1;
   var dirX = Math.random() < 0.5 ? 1 : -1;
@@ -728,48 +798,20 @@ function animateDiceRoll(k, finalV, done){
   var endY = target[1] + dirY * 360 * 3;
   var DUR = 1250;
   var i, t;
-  /* corner dice spins in sync */
   var podFrames = [];
-  for (i=0;i<=8;i++){
-    t = i/8;
-    podFrames.push({ transform:"rotateX("+(endX*t)+"deg) rotateY("+(endY*t)+"deg) rotateZ("+(Math.sin(t*Math.PI*2)*38)+"deg)", offset:t });
+  for (i=0;i<=10;i++){
+    t = i/10;
+    podFrames.push({ transform:"rotateX("+(endX*t)+"deg) rotateY("+(endY*t)+"deg) rotateZ("+(Math.sin(t*Math.PI*2)*38*(1-t*0.5))+"deg) scale("+(1+Math.sin(t*Math.PI)*0.22)+")", offset:t });
   }
   var podAnim = P.cube.animate(podFrames, {duration:DUR, easing:"cubic-bezier(.22,.75,.3,1)", fill:"forwards"});
-  /* big dice over the board */
-  var overlay = document.getElementById("bigDice");
-  var bigCube = document.getElementById("bigDiceCube");
-  var bigScene = document.getElementById("bigDiceScene");
-  var shadow = document.getElementById("bigDiceShadow");
-  if (overlay && bigCube && bigScene){
-    overlay.classList.add("show");
-    var frames = [];
-    var steps = 12;
-    for (i=0;i<=steps;i++){
-      t = i/steps;
-      frames.push({ transform:"rotateX("+(endX*t)+"deg) rotateY("+(endY*t)+"deg) rotateZ("+(Math.sin(t*Math.PI*3)*55*(1-t))+"deg)", offset:t });
-    }
-    var bigAnim = bigCube.animate(frames, {duration:DUR, easing:"cubic-bezier(.22,.75,.3,1)", fill:"forwards"});
-    bigScene.animate([
-      {transform:"translateY(26px) scale(.55) rotate(-8deg)", opacity:.35},
-      {transform:"translateY(-64px) scale(1.12) rotate(5deg)", offset:.3, opacity:1},
-      {transform:"translateY(6px) scale(1)", offset:.55},
-      {transform:"translateY(-30px) scale(1.05)", offset:.74},
-      {transform:"translateY(0) scale(1)", offset:.88},
-      {transform:"translateY(0) scale(1)"}
-    ], {duration:DUR, easing:"ease-out", fill:"forwards"});
-    if (shadow) shadow.animate([
-      {transform:"translateX(-50%) scale(.6)", opacity:.3},
-      {transform:"translateX(-50%) scale(1.25)", offset:.3, opacity:.8},
-      {transform:"translateX(-50%) scale(.95)", offset:.55, opacity:.55},
-      {transform:"translateX(-50%) scale(1.1)", offset:.74, opacity:.7},
-      {transform:"translateX(-50%) scale(1)", opacity:.6}
-    ], {duration:DUR, easing:"ease-out", fill:"forwards"});
-    bigAnim.onfinish = function(){
-      bigCube.style.transform = "rotateX("+target[0]+"deg) rotateY("+target[1]+"deg)";
-      try{ bigAnim.cancel(); }catch(e){}
-      setTimeout(function(){ overlay.classList.remove("show"); }, 260);
-    };
-  }
+  var scene = P.pod.querySelector(".dice-scene");
+  if (scene) scene.animate([
+    {transform:"translateY(0)"},
+    {transform:"translateY(-9px)", offset:.3},
+    {transform:"translateY(1px)", offset:.55},
+    {transform:"translateY(-5px)", offset:.74},
+    {transform:"translateY(0)"}
+  ], {duration:DUR, easing:"ease-out"});
   P.pod.classList.add("rolling");
   var ticks = 0;
   var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 11) clearInterval(tickIv); }, 95);
@@ -797,8 +839,8 @@ function refreshPods(){
       else mine = !isBot(k);
     }
     P.pod.classList.toggle("mine", !!mine);
-    /* No text beside the pin — the coloured pin + dice say it all. The name
-       stays available to screen readers / long-press via aria-label + title. */
+    /* No pin and no text in the pod — just the dice on the court colour.
+       The player's name sits at their court on the board, towards the dice. */
     P.pod.setAttribute("aria-label", COLORS[k].name + " dice" + (seated && state ? " — " + state.players[k].name : "") + (isTurn ? " — playing now" : ""));
     P.pod.title = seated && state ? state.players[k].name : COLORS[k].name;
     if (!isTurn){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); P.pod.classList.remove("timed"); }
@@ -814,7 +856,6 @@ function onPodClick(k){
   if (!isBot(k)) rollDice();
 }
 buildPods();
-var turnBanner = document.getElementById("turnBanner");
 
 /* ================= Turn timer — 10s ring, online games only =================
    Single Player has NO timer at all. Multiplayer and Team Up rooms run a
@@ -874,31 +915,55 @@ function onTurnTimeout(){
 /* ================= Setup-first flow (no fullscreen anywhere) =================
    The page opens on the Game Setup screen only. Pressing Start Game swaps
    to the board view in the normal page; Back to Setup returns to setup. */
+/* Keep the phone screen awake while a game is in progress, so waiting for
+   a turn never lets the screen sleep and drop the connection. */
+var wakeLock = null;
+function keepAwake(){
+  if (!navigator.wakeLock || wakeLock) return;
+  navigator.wakeLock.request("screen").then(function(w){
+    wakeLock = w;
+    w.addEventListener("release", function(){ wakeLock = null; });
+  }).catch(function(){});
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible" && document.body.classList.contains("in-game")) keepAwake();
+});
 function enterPlayMode(){
   document.body.classList.add("in-game");
   window.scrollTo(0,0);
+  keepAwake();
 }
 function exitPlayMode(){
   document.body.classList.remove("in-game");
   window.scrollTo(0,0);
+  if (wakeLock){ try{ wakeLock.release(); }catch(e){} wakeLock = null; }
   document.getElementById("setupPanel").scrollIntoView({behavior:"smooth", block:"center"});
 }
 document.getElementById("exitBtn").addEventListener("click", exitPlayMode);
 
 function updateTurnUI(){
-  if (!state || !state.started){ refreshPods(); return; }
-  if (state.over){ turnBanner.innerHTML = "Game over"; refreshPods(); return; }
-  if (NET.active){
-    var pp = current(), cc = COLORS[pp.key], mine = pp.key === NET.myColor;
-    turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cc.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(pp.name)+'</b>&nbsp;to play' + (mine ? ' — your turn, tap your dice (' + TURN_SECONDS + 's)' : '');
-    renderPlayers(); refreshPods();
-    return;
-  }
-  var p = current(), cfg = COLORS[p.key];
-  turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cfg.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(p.name)+'</b>&nbsp;to play' + (isBot(p.key) ? '' : ' — tap your dice');
-  renderPlayers(); refreshPods();
+  /* No turn banner text anymore — whose turn it is shows from the glowing,
+     pulsing dice pod at that player's corner, plus their name at their court. */
+  renderPlayers(); refreshPods(); updateYardLabels();
 }
 
+/* Team Up: teammates can never capture each other (enforced in doMove and
+   botMove), and once a player's own four tokens are all home, that player's
+   rolls are played for their partner's tokens instead. */
+function partnerOf(k){
+  if (mode !== "team" || !state) return null;
+  var t = teamOf(k), found = null;
+  state.order.forEach(function(x){ if (x !== k && teamOf(x) === t) found = state.players[x]; });
+  return found;
+}
+function playerDone(k){ return state.players[k].tokens.every(function(t){ return t === 56; }); }
+function movePlayerFor(p){
+  if (mode === "team" && playerDone(p.key)){
+    var par = partnerOf(p.key);
+    if (par && !playerDone(par.key)) return par;
+  }
+  return p;
+}
 function rollDice(){
   if (!state || state.over || state.rolling || state.moving || state.dice) return;
   if (NET.active && !NET.isHost){ netSendAction({type:"roll"}); return; }
@@ -919,14 +984,17 @@ function rollDice(){
       state.sixChain = 0; state.dice = 0;
       setTimeout(nextTurn, 650); return;
     }
-    state.movable = movableTokens(p, v);
+    /* In Team Up, a player whose tokens are all home rolls for their partner */
+    var mp = movePlayerFor(p);
+    state.moveFor = mp.key;
+    if (mp.key !== p.key) logMsg("<b>"+escapeHtml(p.name)+"</b> has all tokens home — this roll plays for partner <b>"+escapeHtml(mp.name)+"</b>.");
+    state.movable = movableTokens(mp, v);
     if (state.movable.length === 0){
-      turnBanner.innerHTML = '<b>'+escapeHtml(p.name)+'</b>&nbsp;rolled '+v+' — no move possible';
       logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+v+" — no move possible.");
+      state.moveFor = null;
       if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
       setTimeout(nextTurn, 800); return;
     }
-    if (!isBot(p.key)) turnBanner.innerHTML = '<b>'+escapeHtml(p.name)+'</b>&nbsp;rolled '+v+' — tap a glowing token';
     renderTokens();
     if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
     updateTurnUI();
@@ -946,19 +1014,22 @@ function movableTokens(p, v){
 function onTokenClick(k, ti){
   if (!state || state.over || state.moving || state.rolling) return;
   var p = current();
+  /* The token that may move belongs to the roller — or, in Team Up, to the
+     partner when the roller has already brought all their tokens home. */
+  var targetKey = state.moveFor || p.key;
+  if (k !== targetKey || state.movable.indexOf(ti) < 0) return;
+  var owner = state.players[k];
   if (NET.active){
-    if (p.key !== k || state.movable.indexOf(ti) < 0) return;
-    if (k === NET.myColor){
-      if (NET.isHost) doMove(p, ti);
+    if (p.key === NET.myColor){
+      if (NET.isHost) doMove(owner, ti);
       else netSendAction({type:"move", token:ti});
-    } else if (NET.isHost && NET.botSeats[k]){
-      doMove(p, ti);
+    } else if (NET.isHost && NET.botSeats[p.key]){
+      doMove(owner, ti);
     }
     return;
   }
-  if (p.key !== k || isBot(k)) return;
-  if (state.movable.indexOf(ti) < 0) return;
-  doMove(p, ti);
+  if (isBot(p.key)) return;
+  doMove(owner, ti);
 }
 function doMove(p, ti){
   stopTurnTimer();
@@ -967,7 +1038,7 @@ function doMove(p, ti){
   var extra = false;
   function finishMove(){
     state.moving = false;
-    var captured = false, homed = false;
+    var captured = false, homed = false, capturedEls = [];
     var nt = p.tokens[ti];
     if (nt === 56){ homed = true; sfx.home(); logMsg("<b>"+escapeHtml(p.name)+"</b> brought a token home."); }
     else if (nt >= 0 && nt <= 50){
@@ -975,11 +1046,12 @@ function doMove(p, ti){
       if (!SAFE[absIdx]){
         state.order.forEach(function(ok){
           if (ok === p.key) return;
-          if (mode==="team" && teamOf(ok)===teamOf(p.key)) return;
+          if (mode==="team" && teamOf(ok)===teamOf(p.key)) return; /* teammates can never capture each other */
           var op = state.players[ok];
           op.tokens.forEach(function(ot, oti){
             if (ot>=0 && ot<=50 && ((COLORS[ok].start + ot)%52) === absIdx){
               op.tokens[oti] = -1; captured = true;
+              capturedEls.push({color:ok, token:oti});
               logMsg("<b>"+escapeHtml(p.name)+"</b> captured <b>"+escapeHtml(op.name)+"</b>'s token!");
               sysChat(p.name + " captured " + op.name + "'s token.");
               botSay(op, "captured");
@@ -990,6 +1062,12 @@ function doMove(p, ti){
       }
     }
     renderTokens(); renderPlayers();
+    /* A captured token does a small shake (with the capture sound above) */
+    capturedEls.forEach(function(c){
+      var el = board.querySelector('.token[data-color="'+c.color+'"][data-token="'+c.token+'"]');
+      if (el) el.classList.add("shake");
+    });
+    saveGame();
     if (NET.active && NET.isHost) netBroadcast();
     if (checkWin(p)) return;
     extra = (v === 6) || captured || homed;
@@ -1017,12 +1095,24 @@ function doMove(p, ti){
 }
 function nextTurn(){
   if (!state || state.over) return;
-  state.dice = 0; state.movable = [];
-  do { state.turnIdx = (state.turnIdx + 1) % state.order.length; }
-  while (state.players[state.order[state.turnIdx]].finished);
+  state.dice = 0; state.movable = []; state.moveFor = null;
+  /* Skip players who are fully finished — except in Team Up, where a
+     finished player keeps taking turns to move their partner's tokens. */
+  var guard = 0;
+  do {
+    state.turnIdx = (state.turnIdx + 1) % state.order.length;
+    var kk = state.order[state.turnIdx];
+    if (!state.players[kk].finished) break;
+    if (mode === "team"){
+      var par = partnerOf(kk);
+      if (par && !playerDone(par.key)) break;
+    }
+    guard++;
+  } while (guard <= state.order.length);
   sfx.turn();
   renderTokens(); updateTurnUI();
   if (NET.active && NET.isHost) netBroadcast();
+  saveGame();
   startTurnTimer("roll");
   maybeBotTurn();
 }
@@ -1048,15 +1138,16 @@ function checkWin(p){
 }
 function endGame(text){
   stopTurnTimer();
-  state.over = true; state.movable = [];
+  state.over = true; state.movable = []; state.moveFor = null;
   if (NET.active && NET.isHost){ NET.winnerText = text; netBroadcast(); }
   var wb = document.getElementById("winnerBanner");
-  wb.style.display = "block"; wb.textContent = "🏆 " + text;
-  turnBanner.innerHTML = "<b>Game over</b>";
+  wb.style.display = "block";
+  document.getElementById("winnerText").textContent = "🏆 " + text;
   logMsg("<b>"+escapeHtml(text)+"</b>");
   sysChat(text);
   sfx.win(); confetti();
   renderPlayers(); renderTokens();
+  saveGame();
 }
 function confetti(){
   var cols = ["#00a651","#f7c600","#ed1c24","#1b9bf0"];
@@ -1082,7 +1173,9 @@ function maybeBotTurn(extra){
 }
 function botMove(){
   if (!state || state.over) return;
-  var p = current(), v = state.dice;
+  /* The bot moves the roller's tokens — or the partner's, in Team Up when
+     the roller has already brought all their own tokens home. */
+  var p = state.players[state.moveFor || current().key] || current(), v = state.dice;
   var options = state.movable.slice();
   if (!options.length) return;
   /* Score each option: finish > capture > leave base > enter home column > safe > advance far token > random */
@@ -1322,6 +1415,12 @@ var NET = {
   seq:0, lastRollSeq:0, peer:null, peerCalls:{},
   presenceTimer:null, hostTimer:null, brokerIdx:0, connectTries:0
 };
+/* Keep this browser's online identity stable across refreshes, so a player
+   who reloads mid-game reclaims the exact same seat (auto-rejoin). */
+try{
+  var _savedSess = JSON.parse(localStorage.getItem("ludoadda_session_v1") || "null");
+  if (_savedSess && _savedSess.clientId) NET.clientId = _savedSess.clientId;
+}catch(e){}
 var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
 function topic(suffix){ return "ludoadda/v1/" + NET.code + "/" + suffix; }
 function myDisplayName(){ return (document.getElementById("nameInput").value||"You").trim() || "You"; }
@@ -1388,7 +1487,7 @@ function netPublishLobby(){
 function netBroadcast(){
   if (!NET.active || !NET.isHost || !state) return;
   var snap = { started:true, seq:++NET.seq, rollSeq: state.rollSeq||0, mode: NET.roomMode || mode,
-    teams: state.teams || null,
+    teams: state.teams || null, moveFor: state.moveFor || null,
     order: state.order.slice(), turnIdx: state.turnIdx, dice: state.dice||0,
     timerEndsAt: state.timerEndsAt||0, timerPhase: state.timerPhase||"roll",
     over: !!state.over, winner: NET.winnerText||"", botSeats: NET.botSeats, players:{} };
@@ -1431,7 +1530,9 @@ function netConnect(asHost){
         netPublishLobby();
         if (NET.hostTimer) clearInterval(NET.hostTimer);
         NET.hostTimer = setInterval(hostWatch, 3000);
+        if (typeof pendingResume !== "undefined" && pendingResume) restoreOnlineResume();
       }
+      saveSession();
     });
   });
   client.on("message", function(t, payload){
@@ -1482,7 +1583,9 @@ function hostOnPresence(m){
   if (!NET.started){
     if (g.online && !seat && NET.seats.length < 4){
       var used = NET.seats.map(function(s){ return s.color; });
-      var next = ["green","yellow","blue"].filter(function(c){ return used.indexOf(c) < 0; })[0];
+      /* Second player sits diagonally opposite the host (Red ↔ Yellow);
+         later seats fill Green, then Blue. */
+      var next = ["yellow","green","blue"].filter(function(c){ return used.indexOf(c) < 0; })[0];
       if (next){
         NET.seats.push({color:next, name:g.name, clientId:m.clientId, team: g.team || ""});
         netPublishLobby();
@@ -1522,14 +1625,16 @@ function hostWatch(){
   if (changed){ netPublishLobby(); }
 }
 function hostOnAction(a){
-  if (!state || state.over || state.rolling || state.moving) return;
+  if (!state) return;
   var seat = null;
   NET.seats.forEach(function(s){ if (s.clientId === a.from) seat = s; });
   if (!seat || seat.color !== a.color) return;
+  if (a.type === "rematch"){ if (state.over) startOnlineGame(); return; }
+  if (state.over || state.rolling || state.moving) return;
   var p = current();
   if (!p || p.key !== a.color) return;
   if (a.type === "roll"){ if (!state.dice) rollDice(); }
-  else if (a.type === "move"){ if (state.movable.indexOf(a.token) >= 0) doMove(p, a.token); }
+  else if (a.type === "move"){ if (state.movable.indexOf(a.token) >= 0) doMove(state.players[state.moveFor || p.key] || p, a.token); }
 }
 function guestOnLobby(m){
   NET.seats = (m.seats || []).filter(function(s){ return s && COLORS[s.color]; });
@@ -1574,8 +1679,10 @@ function applySnapshot(s){
   state.order = s.order.slice();
   if (s.teams) state.teams = s.teams;
   s.order.forEach(function(k){
-    state.players[k] = { key:k, name:s.players[k].name, tokens:s.players[k].tokens.slice(), finished:!!s.players[k].finished };
+    if (!s.players[k] || !Array.isArray(s.players[k].tokens)) return;
+    state.players[k] = { key:k, name:s.players[k].name, tokens:s.players[k].tokens.slice(0,4), finished:!!s.players[k].finished };
   });
+  validateTokens();
   state.turnIdx = s.turnIdx;
   state.dice = s.dice || 0;
   state.over = !!s.over;
@@ -1594,13 +1701,19 @@ function applySnapshot(s){
     tickTimer();
   } else if (state.over) stopTurnTimer();
   var p = current();
-  state.movable = (!state.over && p && p.key === NET.myColor && state.dice) ? movableTokens(p, state.dice) : [];
+  if (!state.over && p && state.dice){
+    var mp2 = movePlayerFor(p);
+    state.moveFor = s.moveFor || mp2.key;
+    state.movable = (p.key === NET.myColor) ? movableTokens(state.players[state.moveFor] || mp2, state.dice) : [];
+  } else { state.movable = []; state.moveFor = s.moveFor || null; }
   renderPlayers(); renderTokens(); updateTurnUI(); renderLobby();
   var wb = document.getElementById("winnerBanner");
   if (state.over && s.winner){
     if (wb.style.display !== "block"){ sfx.win(); confetti(); }
-    wb.style.display = "block"; wb.textContent = "🏆 " + s.winner;
+    wb.style.display = "block";
+    document.getElementById("winnerText").textContent = "🏆 " + s.winner;
   }
+  saveGame(); saveSession();
   if (!wasStarted){
     sysChat("The online game started. Good luck, everyone!");
     enterPlayMode();
@@ -1666,6 +1779,7 @@ function startOnlineGame(){
   sysChat("Online game started. Good luck, everyone!");
   netPublishLobby();
   netBroadcast();
+  saveGame(); saveSession(); saveProfile();
   updateTurnUI();
   startTurnTimer("roll");
   renderLobby();
@@ -1698,6 +1812,7 @@ function refreshTeamPick(){
 function pickMyTeam(t){
   NET.myTeam = t;
   refreshTeamPick();
+  saveProfile();
   var mine = null;
   NET.seats.forEach(function(s){ if (s.clientId === NET.clientId) mine = s; });
   if (mine && !NET.started){ mine.team = t; if (NET.isHost) netPublishLobby(); else renderLobby(); }
@@ -1769,6 +1884,188 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   document.getElementById("soundOffIcon").style.display = soundOn ? "none" : "";
   if (soundOn) beep(660, 0.08, "sine", 0.06);
 });
+
+/* ================= Persistence: profile, auto-rejoin, resume =================
+   The full game state is auto-saved in this browser after every move, and
+   the online session (room code + seat identity) is remembered too. That is
+   what powers Resume, auto-rejoin after a refresh, and the remembered name. */
+var SAVE_KEY = "ludoadda_save_v1", PROFILE_KEY = "ludoadda_profile_v1", SESSION_KEY = "ludoadda_session_v1";
+var pendingResume = null;
+function saveGame(){
+  if (!state || !state.started) return;
+  try{
+    var data = { v:1, ts:Date.now(), mode:(typeof NET !== "undefined" && NET.active) ? (NET.roomMode || mode) : mode,
+      net:(typeof NET !== "undefined" && NET.active) ? { code:NET.code, myColor:NET.myColor, myTeam:NET.myTeam, clientId:NET.clientId,
+        seats:NET.seats.map(function(s){ return {color:s.color, name:s.name, clientId:s.clientId, team:s.team||""}; }), botSeats:NET.botSeats } : null,
+      order:state.order.slice(), turnIdx:state.turnIdx, dice:state.dice||0, moveFor:state.moveFor||null,
+      teams:state.teams||null, over:!!state.over, finishedOrder:(state.finishedOrder||[]).slice(), players:{} };
+    state.order.forEach(function(k){
+      var p = state.players[k];
+      data.players[k] = { name:p.name, tokens:p.tokens.slice(), finished:!!p.finished };
+    });
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  }catch(e){}
+}
+function loadSave(){ try{ var s = localStorage.getItem(SAVE_KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function clearSave(){ try{ localStorage.removeItem(SAVE_KEY); }catch(e){} refreshResumeUI(); }
+function saveProfile(){
+  try{
+    localStorage.setItem(PROFILE_KEY, JSON.stringify({
+      name: myDisplayName(),
+      team: (typeof NET !== "undefined" ? NET.myTeam : null) || "",
+      color: (typeof NET !== "undefined" && NET.myColor) || (mode === "single" ? "blue" : "red")
+    }));
+  }catch(e){}
+}
+function saveSession(){
+  if (typeof NET === "undefined" || !NET.active) return;
+  try{
+    localStorage.setItem(SESSION_KEY, JSON.stringify({ clientId:NET.clientId, code:NET.code, isHost:!!NET.isHost,
+      roomMode:NET.roomMode || mode, myTeam:NET.myTeam || "", started:!!NET.started, ts:Date.now() }));
+  }catch(e){}
+}
+function loadSession(){ try{ var s = localStorage.getItem(SESSION_KEY); return s ? JSON.parse(s) : null; }catch(e){ return null; } }
+function refreshResumeUI(){
+  var blk = document.getElementById("resumeBlock"); if (!blk) return;
+  var sv = loadSave();
+  if (!sv || sv.over || !sv.order || !sv.order.length){ blk.style.display = "none"; return; }
+  var modeName = sv.mode === "team" ? "Team Up" : sv.mode === "multi" ? "Multiplayer" : "Single Player";
+  var turnP = sv.players[sv.order[sv.turnIdx]];
+  var info = modeName + (sv.net && sv.net.code ? " · Room " + sv.net.code : "") +
+    (turnP ? " · " + turnP.name + " to play" : "") + " · saved " + new Date(sv.ts).toLocaleString();
+  document.getElementById("resumeInfo").textContent = info;
+  blk.style.display = "block";
+}
+function restoreLocalState(sv){
+  state = { players:{}, turnIdx:sv.turnIdx||0, dice:sv.dice||0, sixChain:0, rolling:false, moving:false,
+    finishedOrder:sv.finishedOrder||[], over:false, started:true, movable:[], rollSeq:0 };
+  state.order = sv.order.slice();
+  if (sv.teams) state.teams = sv.teams;
+  sv.order.forEach(function(k){
+    state.players[k] = { key:k, name:sv.players[k].name, tokens:sv.players[k].tokens.slice(0,4), finished:!!sv.players[k].finished };
+  });
+  validateTokens();
+  if (state.dice){
+    var mp = movePlayerFor(current());
+    state.moveFor = sv.moveFor || mp.key;
+    state.movable = movableTokens(state.players[state.moveFor] || mp, state.dice);
+  }
+  document.getElementById("winnerBanner").style.display = "none";
+  renderPlayers(); renderTokens(); updateTurnUI();
+}
+function restoreFromSave(sv){
+  mode = sv.mode || "single";
+  restoreLocalState(sv);
+  enterPlayMode();
+  sysChat("Saved game restored — play continues from where it stopped.");
+  if (state.dice) startTurnTimer("move");
+  maybeBotTurn();
+}
+/* Online resume: any returning player recreates the room with the same code
+   and restores the saved state as host; everyone else rejoins with the same
+   code and reclaims their own seat by their saved browser identity. */
+function restoreOnlineResume(){
+  var sv = pendingResume; pendingResume = null;
+  if (!sv || !sv.net) return;
+  NET.started = true;
+  NET.roomMode = sv.mode || NET.roomMode || mode; mode = NET.roomMode;
+  if (sv.net.seats && sv.net.seats.length){
+    NET.seats = sv.net.seats.map(function(s){ return {color:s.color, name:s.name, clientId:s.clientId, team:s.team||""}; });
+  } else {
+    NET.seats = sv.order.map(function(k){ return {color:k, name:sv.players[k].name, clientId:(sv.net.myColor === k ? NET.clientId : "bot-"+k), team:(sv.teams ? sv.teams[k] : "")||""}; });
+  }
+  if (sv.net.myColor) NET.myColor = sv.net.myColor;
+  if (sv.net.myTeam){ NET.myTeam = sv.net.myTeam; refreshTeamPick(); }
+  NET.botSeats = {};
+  NET.seats.forEach(function(s){ if (s.clientId !== NET.clientId) NET.botSeats[s.color] = true; });
+  restoreLocalState(sv);
+  NET.winnerText = "";
+  renderLobby();
+  netPublishLobby();
+  netBroadcast();
+  saveSession();
+  enterPlayMode();
+  sysChat("Saved game restored — everyone rejoin with the same room code to reclaim your seats.");
+  startTurnTimer("roll");
+  maybeBotTurn();
+}
+document.getElementById("resumeBtn").addEventListener("click", function(){
+  var sv = loadSave();
+  if (!sv) return;
+  saveProfile();
+  if (sv.net && sv.net.code){
+    /* Recreate the room with the same code and restore as host */
+    document.querySelectorAll(".mode-card").forEach(function(c){
+      if (c.dataset.mode === (sv.mode || "multi")) c.click();
+    });
+    document.getElementById("roomCode").value = sv.net.code;
+    pendingResume = sv;
+    netConnect(true);
+    netSetStatus("Recreating room " + sv.net.code + " with your saved game — friends rejoin with the same code to reclaim their seats.");
+  } else {
+    restoreFromSave(sv);
+  }
+  refreshResumeUI();
+});
+document.getElementById("discardSaveBtn").addEventListener("click", function(){ clearSave(); });
+document.getElementById("nameInput").addEventListener("input", saveProfile);
+/* Share invite — sends the room code through the phone's share sheet
+   (WhatsApp / Messenger / …); falls back to copying the invite text. */
+document.getElementById("shareRoomBtn").addEventListener("click", function(){
+  var code = document.getElementById("roomCode").value.trim().toUpperCase();
+  if (!code){ netSetStatus("Create a room first — then tap the share icon to invite friends with the code."); return; }
+  var text = "Join my Ludo Adda room! Open the Ludo Adda link, choose " + (mode === "team" ? "Team Up" : "Multiplayer") + ", enter room code " + code + " and tap Join Room.";
+  if (navigator.share){ navigator.share({ title:"Ludo Adda", text:text }).catch(function(){}); }
+  else if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ netSetStatus("Invite copied — paste it into WhatsApp or Messenger to send it."); }, function(){});
+  }
+});
+/* One-tap Rematch on the winner banner */
+document.getElementById("rematchBtn").addEventListener("click", function(){
+  if (!state || !state.over) return;
+  document.getElementById("winnerBanner").style.display = "none";
+  if (typeof NET !== "undefined" && NET.active){
+    if (NET.isHost){ startOnlineGame(); }
+    else {
+      netSendAction({type:"rematch"});
+      sysChat("Rematch requested — waiting for the host to restart.");
+    }
+    return;
+  }
+  newGame();
+});
+/* Token watchdog: if the board ever shows anything other than exactly four
+   tokens per seated player, rebuild the tokens from the game state. */
+setInterval(function(){
+  if (!state || !state.started || state.over) return;
+  var expected = state.order.length * 4;
+  if (board.querySelectorAll(".token").length !== expected) renderTokens();
+}, 1500);
+/* Restore the remembered profile (name + team), show Resume if a saved game
+   exists, and auto-rejoin a live online room after a refresh. */
+(function initPersistence(){
+  try{
+    var prof = JSON.parse(localStorage.getItem(PROFILE_KEY) || "null");
+    if (prof){
+      if (prof.name) document.getElementById("nameInput").value = prof.name;
+      if (prof.team === "A" || prof.team === "B"){ NET.myTeam = prof.team; refreshTeamPick(); }
+    }
+  }catch(e){}
+  refreshResumeUI();
+  var sess = loadSession();
+  if (sess && sess.started && sess.code && (Date.now() - (sess.ts||0)) < 6*3600*1000){
+    document.querySelectorAll(".mode-card").forEach(function(c){
+      if (c.dataset.mode === (sess.roomMode || "multi")) c.click();
+    });
+    document.getElementById("roomCode").value = sess.code;
+    if (sess.isHost){
+      var sv = loadSave();
+      if (sv && sv.net && sv.net.code === sess.code && !sv.over) pendingResume = sv;
+    }
+    netConnect(!!sess.isHost);
+    netSetStatus("Welcome back — rejoining room " + sess.code + " and reclaiming your seat…");
+  }
+})();
 
 renderPlayers();
 </script>
