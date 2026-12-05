@@ -453,7 +453,13 @@
 <script>
 "use strict";
 /* ================= Board geometry (matches the classic board) ================= */
-var PATH = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0]];
+/* The main track has 52 cells, indices 0–51. The last cell, [6,0] — the
+   top-left corner of the left arm, one step before Red's start — must be
+   here: Blue reaches it at relative 12, Green at 38, Yellow at 25, and
+   every captured token's glide home crosses it. When it was missing,
+   rendering any token standing on it threw, the move died mid-hop, and
+   the turn could never advance again. */
+var PATH = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0],[6,0]];
 var SAFE = {0:1, 8:1, 13:1, 21:1, 26:1, 34:1, 39:1, 47:1};
 var STAR_CELLS = {"2,6":1, "6,12":1, "12,8":1, "8,2":1};
 var COLORS = {
@@ -649,7 +655,7 @@ function tokenPos(p, ti){
   if (t === -1){ var b = cfg.base[ti]; return {x:b[0], y:b[1]}; }
   if (t === 56){ var f = cfg.finish; return {x:(f[1]+0.5)*CELL, y:(f[0]+0.5)*CELL}; }
   if (t >= 51){ var h = cfg.home[t-51]; return {x:(h[1]+0.5)*CELL, y:(h[0]+0.5)*CELL}; }
-  var idx = (cfg.start + t) % 52, cell = PATH[idx];
+  var idx = (cfg.start + t) % 52, cell = PATH[idx] || PATH[cfg.start]; /* never throw on a track lookup — a render must not be able to kill a move */
   return {x:(cell[1]+0.5)*CELL, y:(cell[0]+0.5)*CELL};
 }
 /* Token-integrity guard: every seated player must always have exactly four
@@ -1259,9 +1265,12 @@ function doMove(p, ti){
         /* the completion died before clearing the dice / advancing the
            turn — settle it here so the game can always continue (but a
            capture return journey still in flight is NOT an incompletion:
-           it settles the turn itself when the tokens arrive home) */
+           it settles the turn itself when the tokens arrive home). The
+           re-render runs in its own try: if rendering is what died, it
+           must not take nextTurn down with it a second time. */
         state.dice = 0; state.movable = []; state.moveFor = null;
-        renderTokens(); updateTurnUI(); nextTurn();
+        try { renderTokens(); updateTurnUI(); } catch(e){}
+        nextTurn();
       }
     }
   }
@@ -1408,6 +1417,7 @@ function doMove(p, ti){
       if (!isNaN(sx) && !isNaN(sy)) pts.push({x:sx, y:sy});
       for (var s = t; s >= 0; s--){
         idx = (cfg.start + s) % 52; cell = PATH[idx];
+        if (!cell) continue; /* a missing waypoint shortens the glide — it must never throw and strand the return */
         pts.push({x:(cell[1]+0.5)*CELL, y:(cell[0]+0.5)*CELL});
       }
       pts.push({x:cfg.base[it.token][0], y:cfg.base[it.token][1]});
@@ -2576,6 +2586,48 @@ setInterval(function(){
         logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+state.dice+" — no move possible.");
         state.dice = 0; state.moveFor = null; state.movable = [];
         nextTurn();
+      }
+    }
+  }
+  if (!state.rolling && !state.moving && !state.returning && state.phase === "move" && !isBot(p.key) && p.key === humanColor()){
+    /* The local human's turn must always resolve too. Two resting states
+       are impossible in healthy play, and either one wedges the game for
+       good — the dice tap is refused while a dice is showing or the
+       phase is not "roll", and token taps are refused while the movable
+       list is empty: (a) a "move" phase whose movable list is empty or
+       stale while the dice is still up, and (b) a "move" phase with no
+       dice at all — the residue of a move completion that died before
+       nextTurn could reopen the roll. Recompute the position from the
+       tokens themselves: restore the move if one exists (a home-column
+       token that overshoots is simply not in it), pass the turn if none
+       does, and reopen the roll phase if the dice is gone. A player who
+       is simply choosing a token holds a valid, matching movable list
+       and is never touched, however long they take. (Online guests
+       returned earlier — only the host runs recovery, and only for its
+       own seat, never for a remote human who may just be thinking.) */
+    if (!state.turnStartedAt){ state.turnStartedAt = now; }
+    else if (now - state.turnStartedAt > 4000){
+      if (state.dice){
+        var mpH = movePlayerFor(p);
+        var mvH = movableTokens(mpH, state.dice);
+        if (mvH.length){
+          var staleH = !state.movable || state.movable.length !== mvH.length ||
+            state.movable.some(function(ti){ return mvH.indexOf(ti) < 0; });
+          if (staleH){
+            state.moveFor = mpH.key; state.movable = mvH;
+            state.turnStartedAt = now; /* a fresh, full choice window */
+            renderTokens(); updateTurnUI();
+            if (typeof NET !== "undefined" && NET.active && NET.isHost) netBroadcast();
+          }
+        } else {
+          logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+state.dice+" — no move possible.");
+          state.dice = 0; state.moveFor = null; state.movable = [];
+          nextTurn();
+        }
+      } else {
+        state.phase = "roll"; state.moveFor = null; state.movable = [];
+        renderTokens(); updateTurnUI();
+        if (typeof NET !== "undefined" && NET.active && NET.isHost) netBroadcast();
       }
     }
   }
