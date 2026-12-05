@@ -433,9 +433,14 @@
     <li>Rolling a 6, capturing an opponent, or bringing a token home earns an <b>extra turn</b>.</li>
     <li>Three 6s in a row cancel the turn — no move is made.</li>
     <li>Land on an opponent's token to <b>capture</b> it and send it back to base.</li>
+    <li><b>Bid (block):</b> two or more of your tokens on the same square form a <b>bid</b> — in Team Up, one token from each partner on the same square forms a bid too. A single opponent token landing on your bid <b>cannot capture it</b> — it just shares the square, and nothing is captured either way.</li>
+    <li>A bid is captured <b>only by a bid</b>: land so that your side also has two tokens on that square, and <b>all</b> of the bid's tokens are sent back to base. Like any active capture, this earns an <b>extra turn</b>.</li>
+    <li>If your single token is sharing an enemy bid's square and the bid's owner brings <b>another</b> of their tokens onto that square, your token <b>is captured</b> — and the owner earns an extra turn.</li>
+    <li>But if the bid's owner instead moves a token <b>away</b> and breaks the bid down to a single token while your token shares the square, that last token is captured by yours. This passive capture earns <b>no extra turn</b>.</li>
+    <li>A bid never blocks the path — any token may <b>pass over</b> it, and a bid's two tokens may be moved <b>one at a time</b>.</li>
     <li>Star squares and start squares are <b>safe</b> — tokens there cannot be captured.</li>
     <li>First player to bring all 4 tokens home wins. In Team Up, the first team to bring all 8 tokens home wins.</li>
-    <li><b>Team Up:</b> teammates can never capture each other. When a player has brought all 4 of their tokens home, their turns are played for their partner's tokens.</li>
+    <li><b>Team Up:</b> teammates can never capture each other, and their tokens can form a bid together. When a player has brought all 4 of their tokens home, their turns are played for their partner's tokens.</li>
     <li><b>Resume:</b> the game saves itself in your browser after every move. Leave mid-game and use Resume Game on the setup page — or, in an online room, recreate the room with the same code — to continue from exactly where you stopped.</li>
     <li><b>Turn timer:</b> Single Player has no timer — take your time. In online games (Multiplayer and Team Up) each turn has a <b>10-second timer</b> — watch the ring around the current player's dice. If time runs out, a bot plays that turn automatically.</li>
     <li>Every player has their <b>own dice in their panel</b> at their corner of the board, so you always see what your opponents rolled and where they move.</li>
@@ -994,6 +999,31 @@ function movePlayerFor(p){
   }
   return p;
 }
+
+/* ================= Bid (block) rules =================
+   Two or more tokens of one side sharing a track cell form a bid (block) —
+   in Team Up the two partners' tokens together form one too. A bid is
+   captured only by a bid: a single opposing token landing on it captures
+   nothing and simply coexists on the cell. A bid never blocks the path
+   (tokens pass over it), and its tokens may be moved one at a time. */
+function sideOf(k){
+  /* the player keys allied with k: just k, or both teammates in Team Up */
+  if (mode === "team"){
+    var t = teamOf(k);
+    return state.order.filter(function(x){ return teamOf(x) === t; });
+  }
+  return [k];
+}
+function tokensOnCell(sideKeys, absIdx){
+  var out = [];
+  sideKeys.forEach(function(k){
+    var pl = state.players[k]; if (!pl) return;
+    pl.tokens.forEach(function(t, ti){
+      if (t >= 0 && t <= 50 && ((COLORS[k].start + t) % 52) === absIdx) out.push({color:k, token:ti});
+    });
+  });
+  return out;
+}
 function rollDice(){
   if (!state || state.over || state.rolling || state.moving || state.dice) return;
   if (NET.active && !NET.isHost){ netSendAction({type:"roll"}); return; }
@@ -1078,6 +1108,27 @@ function doMove(p, ti){
   state.moving = true; state.movable = [];
   var v = state.dice, t = p.tokens[ti];
   var extra = false;
+  /* If this token is leaving a cell where its own side holds a bid (2+)
+     that an opponent token is sharing, remember it: if the move leaves
+     exactly one allied token behind on that cell, the waiting opponent
+     token captures it passively (resolved in finishMove) — and nobody
+     earns an extra turn for that capture. */
+  var blockBreak = null;
+  if (t >= 0 && t <= 50){
+    var fromAbs = (COLORS[p.key].start + t) % 52;
+    if (!SAFE[fromAbs]){
+      var mySide0 = sideOf(p.key);
+      if (tokensOnCell(mySide0, fromAbs).length >= 2){
+        state.order.forEach(function(ok){
+          if (blockBreak || mySide0.indexOf(ok) >= 0) return;
+          state.players[ok].tokens.forEach(function(ot){
+            if (!blockBreak && ot >= 0 && ot <= 50 && ((COLORS[ok].start + ot) % 52) === fromAbs)
+              blockBreak = { abs: fromAbs, oppName: state.players[ok].name };
+          });
+        });
+      }
+    }
+  }
   function finishMove(){
     state.moving = false;
     var captured = false, homed = false, capturedEls = [];
@@ -1086,21 +1137,54 @@ function doMove(p, ti){
     else if (nt >= 0 && nt <= 50){
       var absIdx = (COLORS[p.key].start + nt) % 52;
       if (!SAFE[absIdx]){
+        /* Bid rules on landing: group the tokens on this cell by side.
+           A lone mover token captures only a lone opposing token. If the
+           mover's side now holds a bid here (2+ allied tokens), EVERY
+           opposing token on the cell is captured — a bid is beaten only
+           by a bid. A lone token landing on an opposing bid captures
+           nothing: it coexists with the bid on the same cell. */
+        var mySide = sideOf(p.key);
+        var myCount = tokensOnCell(mySide, absIdx).length;
+        var oppGroups = {};
         state.order.forEach(function(ok){
-          if (ok === p.key) return;
-          if (mode==="team" && teamOf(ok)===teamOf(p.key)) return; /* teammates can never capture each other */
-          var op = state.players[ok];
-          op.tokens.forEach(function(ot, oti){
-            if (ot>=0 && ot<=50 && ((COLORS[ok].start + ot)%52) === absIdx){
-              op.tokens[oti] = -1; captured = true;
-              capturedEls.push({color:ok, token:oti});
-              logMsg("<b>"+escapeHtml(p.name)+"</b> captured <b>"+escapeHtml(op.name)+"</b>'s token!");
-              sysChat(p.name + " captured " + op.name + "'s token.");
-              botSay(op, "captured");
+          if (mySide.indexOf(ok) >= 0) return; /* own side — teammates never capture each other */
+          var sk = mode === "team" ? ("team:" + teamOf(ok)) : ok;
+          state.players[ok].tokens.forEach(function(ot, oti){
+            if (ot>=0 && ot<=50 && ((COLORS[ok].start + ot) % 52) === absIdx){
+              (oppGroups[sk] = oppGroups[sk] || []).push({color:ok, token:oti});
             }
           });
         });
+        Object.keys(oppGroups).forEach(function(sk){
+          var grp = oppGroups[sk];
+          if (myCount < 2 && grp.length > 1) return; /* an opposing bid stands — coexist, no capture */
+          grp.forEach(function(c){
+            var op = state.players[c.color];
+            op.tokens[c.token] = -1; captured = true;
+            capturedEls.push(c);
+            logMsg("<b>"+escapeHtml(p.name)+"</b> captured <b>"+escapeHtml(op.name)+"</b>'s token!");
+            sysChat(p.name + " captured " + op.name + "'s token.");
+            botSay(op, "captured");
+          });
+        });
         if (captured) sfx.capture();
+      }
+    }
+    /* Passive capture when a bid breaks: the departing token left exactly
+       one allied token behind on a cell an opponent token was sharing, so
+       that token is captured by the waiting opponent token. This capture
+       earns NO extra turn — it does not set `captured` and does not
+       change whose turn comes next. */
+    if (blockBreak){
+      var leftBehind = tokensOnCell(sideOf(p.key), blockBreak.abs);
+      if (leftBehind.length === 1){
+        var victim = state.players[leftBehind[0].color];
+        victim.tokens[leftBehind[0].token] = -1;
+        capturedEls.push(leftBehind[0]);
+        sfx.capture();
+        logMsg("<b>"+escapeHtml(victim.name)+"</b>'s token was captured by <b>"+escapeHtml(blockBreak.oppName)+"</b>'s waiting token as the bid broke — no extra turn for it.");
+        sysChat(victim.name + "'s token was captured as the bid broke.");
+        botSay(victim, "captured");
       }
     }
     renderTokens(); renderPlayers();
@@ -1224,6 +1308,19 @@ function botMove(){
   var best = options[0], bestScore = -1e9;
   options.forEach(function(ti){
     var t = p.tokens[ti], score = Math.random()*4;
+    var mySideB = sideOf(p.key);
+    /* Breaking a bid that an enemy token is sharing loses the token left
+       behind (passive capture) — avoid it unless the move is worth it. */
+    if (t >= 0 && t <= 50){
+      var fromAbsB = (COLORS[p.key].start + t) % 52;
+      if (!SAFE[fromAbsB] && tokensOnCell(mySideB, fromAbsB).length === 2){
+        var enemySharing = state.order.some(function(ok){
+          if (mySideB.indexOf(ok) >= 0) return false;
+          return state.players[ok].tokens.some(function(ot){ return ot>=0 && ot<=50 && ((COLORS[ok].start+ot)%52)===fromAbsB; });
+        });
+        if (enemySharing) score -= 70;
+      }
+    }
     if (t === -1) score += 60;
     else {
       var nt = t + v;
@@ -1232,13 +1329,25 @@ function botMove(){
       else {
         var absIdx = (COLORS[p.key].start + nt) % 52;
         if (SAFE[absIdx]) score += 25;
-        state.order.forEach(function(ok){
-          if (ok===p.key) return;
-          if (mode==="team" && teamOf(ok)===teamOf(p.key)) return;
-          state.players[ok].tokens.forEach(function(ot){
-            if (ot>=0 && ot<=50 && ((COLORS[ok].start+ot)%52)===absIdx && !SAFE[absIdx]) score += 80;
+        if (!SAFE[absIdx]){
+          /* Bid-aware capture value: the capture only happens if this move
+             gives our side a bid on the cell, or the enemy group there is a
+             lone token. A single token landing on an enemy bid captures
+             nothing — but forming a bid of our own is still worth having. */
+          var alliedAfter = tokensOnCell(mySideB, absIdx).length + 1;
+          var oppCounts = {}, oppTotal = 0;
+          state.order.forEach(function(ok){
+            if (mySideB.indexOf(ok) >= 0) return;
+            var sk = mode === "team" ? ("team:" + teamOf(ok)) : ok;
+            state.players[ok].tokens.forEach(function(ot){
+              if (ot>=0 && ot<=50 && ((COLORS[ok].start+ot)%52)===absIdx){ oppCounts[sk] = (oppCounts[sk]||0)+1; oppTotal++; }
+            });
           });
-        });
+          Object.keys(oppCounts).forEach(function(sk){
+            if (alliedAfter >= 2 || oppCounts[sk] === 1) score += 80 * oppCounts[sk];
+          });
+          if (alliedAfter >= 2 && oppTotal === 0) score += 12; /* forming a bid protects the pair */
+        }
         /* avoid landing where an enemy can capture next (within 6 behind) */
         state.order.forEach(function(ok){
           if (ok===p.key) return;
