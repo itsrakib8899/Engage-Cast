@@ -599,7 +599,7 @@ function newGame(){
   var cols = activeColors();
   state = {
     players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
-    finishedOrder:[], over:false, started:true, movable:[]
+    finishedOrder:[], over:false, started:true, movable:[], phase:"roll"
   };
   cols.forEach(function(k){
     var name;
@@ -688,6 +688,7 @@ function updateYardLabels(){
    every hop step of every move, so any hiccup mid-render — or a render
    racing a move timer — left some or all tokens missing from the board.) */
 var tokenEls = {};   /* colorKey -> [el, el, el, el] */
+var glideGuard = {}; /* "color:token" -> true while that token is gliding home after a capture: renderTokens must not reposition it mid-glide */
 function ensureTokenEls(){
   var seated = {};
   if (state && state.order) state.order.forEach(function(k){ seated[k] = 1; });
@@ -746,7 +747,7 @@ function renderTokens(){
       var el = tokenEls[k] && tokenEls[k][ti];
       if (!el) return;
       if (!board.contains(el)) board.appendChild(el); /* re-attach if ever detached */
-      el.style.left = (pos.x+ox)+"%"; el.style.top = (pos.y+oy)+"%";
+      if (!glideGuard[k+":"+ti]){ el.style.left = (pos.x+ox)+"%"; el.style.top = (pos.y+oy)+"%"; } /* a gliding token owns its own position until it lands in the yard */
       el.title = p.name + " token " + (ti+1);
       el.classList.toggle("finished", t===56);
       el.classList.toggle("movable", !!(actingHuman && k === moveKey && state.movable.indexOf(ti)>=0));
@@ -895,6 +896,7 @@ function refreshPods(){
 }
 function onPodClick(k){
   if (!state || state.over || state.rolling || state.moving || state.dice) return;
+  if (state.phase && state.phase !== "roll") return; /* locked outside the roll phase — rapid re-taps earn nothing */
   if (current().key !== k) return;
   if (NET.active){
     if (k === NET.myColor || (NET.isHost && NET.botSeats[k])) rollDice();
@@ -1038,9 +1040,15 @@ function tokensOnCell(sideKeys, absIdx){
 }
 function rollDice(){
   if (!state || state.over || state.rolling || state.moving || state.dice) return;
+  /* A roll is accepted ONLY in the current player's roll phase: never
+     while a roll is pending, never while a move is in progress, and
+     never in the locked window after a move or a no-move roll — the
+     dice reopens only once the turn has actually passed, or when a
+     legitimate extra turn (6 / capture / token home) begins. */
+  if (state.phase && state.phase !== "roll") return;
   if (NET.active && !NET.isHost){ netSendAction({type:"roll"}); return; }
   stopTurnTimer();
-  state.rolling = true; state.rollStartedAt = Date.now(); updateTurnUI();
+  state.rolling = true; state.phase = "rolling"; state.rollStartedAt = Date.now(); updateTurnUI();
   var p0 = current();
   var v = 1 + Math.floor(Math.random()*6);
   /* The roll settles EXACTLY ONCE, whichever path gets there first: the
@@ -1049,6 +1057,21 @@ function rollDice(){
      state.rolling can therefore never stay stuck on — that stuck guard was
      what froze the game with the dice showing a roll no tap could act on. */
   var rollSettled = false;
+  /* A roll that ends the turn without a move (no movable token, or a
+     cancelled third 6) enters a locked "pass" phase: the rolled value
+     stays on the dice, state.phase stays "pass", and the turn is handed
+     over ~half a second later by a timer that re-checks the phase and
+     the turn before firing — so no tap in between, however fast, can be
+     accepted as a fresh roll, and a stale timer can never pass a later
+     turn. The dice reopens only when nextTurn opens the next roll phase
+     (or an extra turn does, after a move). */
+  function schedulePass(pKey){
+    var ti0 = state.turnIdx;
+    state.phase = "pass"; state.passStartedAt = Date.now();
+    setTimeout(function(){
+      if (state && !state.over && state.phase === "pass" && state.turnIdx === ti0 && current().key === pKey) nextTurn();
+    }, 500);
+  }
   function settleRoll(){
     if (rollSettled) return; rollSettled = true;
     clearTimeout(rollFailsafe);
@@ -1061,9 +1084,10 @@ function rollDice(){
     if (state.sixChain >= 3){
       logMsg("<b>"+escapeHtml(p.name)+"</b> rolled three 6s in a row — turn cancelled.");
       botSay(p, "three6");
+      state.sixChain = 0;
+      schedulePass(p.key);
       if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
-      state.sixChain = 0; state.dice = 0;
-      setTimeout(nextTurn, 400); return;
+      return;
     }
     /* In Team Up, a player whose tokens are all home rolls for their partner */
     var mp = movePlayerFor(p);
@@ -1073,9 +1097,11 @@ function rollDice(){
     if (state.movable.length === 0){
       logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+v+" — no move possible.");
       state.moveFor = null;
+      schedulePass(p.key);
       if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
-      setTimeout(nextTurn, 400); return;
+      return;
     }
+    state.phase = "move";
     renderTokens();
     if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
     updateTurnUI();
@@ -1102,9 +1128,10 @@ function rollDice(){
         state.moveFor = mpR.key;
         state.movable = movableTokens(mpR, state.dice);
         if (!state.movable.length){
-          state.dice = 0; state.moveFor = null;
-          setTimeout(nextTurn, 300);
+          state.moveFor = null;
+          schedulePass(current().key);
         } else {
+          state.phase = "move";
           renderTokens(); updateTurnUI();
           if (isBot(current().key)) setTimeout(botMove, 300);
           else startTurnTimer("move");
@@ -1157,7 +1184,7 @@ function onTokenClick(k, ti, retried){
 function doMove(p, ti){
   if (!state || state.over || state.moving || state.rolling) return; /* one roll/move at a time, ever */
   stopTurnTimer();
-  state.moving = true; state.movable = [];
+  state.moving = true; state.phase = "move"; state.movable = [];
   state.moveStartedAt = Date.now();
   var v = state.dice, t = p.tokens[ti];
   var extra = false;
@@ -1197,9 +1224,11 @@ function doMove(p, ti){
     finally {
       state.moving = false;
       if (state._finishMove === finishMove) state._finishMove = null;
-      if (state && !state.over && state.dice){
+      if (state && !state.over && !state.returning && (state.dice || state.phase === "pass")){
         /* the completion died before clearing the dice / advancing the
-           turn — settle it here so the game can always continue */
+           turn — settle it here so the game can always continue (but a
+           capture return journey still in flight is NOT an incompletion:
+           it settles the turn itself when the tokens arrive home) */
         state.dice = 0; state.movable = []; state.moveFor = null;
         renderTokens(); updateTurnUI(); nextTurn();
       }
@@ -1236,7 +1265,7 @@ function doMove(p, ti){
           if (myCount < 2 && grp.length > 1) return; /* an opposing bid stands — coexist, no capture */
           grp.forEach(function(c){
             var op = state.players[c.color];
-            op.tokens[c.token] = -1; captured = true;
+            captured = true; /* the token itself stays on the cell for now — it travels home in animateReturns, never a teleport */
             capturedEls.push(c);
             logMsg("<b>"+escapeHtml(p.name)+"</b> captured <b>"+escapeHtml(op.name)+"</b>'s token!");
             sysChat(p.name + " captured " + op.name + "'s token.");
@@ -1255,8 +1284,7 @@ function doMove(p, ti){
       var leftBehind = tokensOnCell(sideOf(p.key), blockBreak.abs);
       if (leftBehind.length === 1){
         var victim = state.players[leftBehind[0].color];
-        victim.tokens[leftBehind[0].token] = -1;
-        capturedEls.push(leftBehind[0]);
+        capturedEls.push(leftBehind[0]); /* travels home in animateReturns, like any capture */
         sfx.capture();
         logMsg("<b>"+escapeHtml(victim.name)+"</b>'s token was captured by <b>"+escapeHtml(blockBreak.oppName)+"</b>'s waiting token as the bid broke — no extra turn for it.");
         sysChat(victim.name + "'s token was captured as the bid broke.");
@@ -1269,22 +1297,133 @@ function doMove(p, ti){
       var el = board.querySelector('.token[data-color="'+c.color+'"][data-token="'+c.token+'"]');
       if (el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
     });
-    saveGame();
-    if (NET.active && NET.isHost) netBroadcast();
-    if (checkWin(p)) return;
-    extra = (v === 6) || captured || homed;
-    state.dice = 0;
-    if (extra){
-      logMsg("<b>"+escapeHtml(p.name)+"</b> earns an extra turn.");
-      updateTurnUI(); startTurnTimer("roll"); maybeBotTurn(true);
-    } else {
-      nextTurn();
+    /* The turn settles once any captured tokens have travelled home:
+       they glide back along their own route (see animateReturns below),
+       and the save / win check / extra turn / pass happens only when
+       they arrive. With no capture, it settles immediately. */
+    function settleTurn(){
+      saveGame();
+      if (NET.active && NET.isHost) netBroadcast();
+      if (checkWin(p)) return;
+      extra = (v === 6) || captured || homed;
+      state.dice = 0;
+      /* The move is complete: from here the dice stays locked until the
+         turn has actually passed (nextTurn) or a legitimate extra turn
+         opens a fresh roll phase below — no in-between window accepts a
+         tap as a new roll for the player who just moved. */
+      state.phase = "pass"; state.passStartedAt = Date.now();
+      if (extra){
+        state.phase = "roll";
+        logMsg("<b>"+escapeHtml(p.name)+"</b> earns an extra turn.");
+        updateTurnUI(); startTurnTimer("roll"); maybeBotTurn(true);
+      } else {
+        nextTurn();
+      }
     }
+    if (capturedEls.length) animateReturns(capturedEls, settleTurn);
+    else settleTurn();
+  }
+  /* Captured tokens travel home the way they came — but SMOOTHLY: each
+     one glides back along its own route in ONE continuous sliding motion
+     (a Web Animations interpolation through every cell of the reverse
+     route, keyframe offsets proportional to distance so it never pauses
+     or hops at a cell), from the capture cell back along the track to its
+     start cell, then settles into its yard. No step-by-step hopping on
+     the way back — that style is only for forward moves. Every captured
+     token (bid captures and the passive bid-break capture included)
+     glides at the same time, each along its own path. While a token
+     glides, its logical position stays on the capture cell and
+     glideGuard keeps renderTokens from repositioning its element; when
+     the glide lands, the token is set home and rendered in the yard.
+     Input stays locked throughout (the dice is still spent and the
+     phase is still "move"), and the turn settles only when every glide
+     has finished. A failsafe timer — and the turn watchdog, via
+     state._finishReturn — force-completes the journeys if an animation
+     callback is ever lost. */
+  function animateReturns(list, done){
+    state.returning = true; state.returnStartedAt = Date.now();
+    var items = list.map(function(c){ return { color:c.color, token:c.token, pl:state.players[c.color] }; });
+    var retDone = false;
+    function finishReturns(){
+      if (retDone) return; retDone = true;
+      clearTimeout(rFailsafe);
+      if (state._finishReturn === finishReturns) state._finishReturn = null;
+      items.forEach(function(it){
+        delete glideGuard[it.color+":"+it.token];
+        var el = tokenEls[it.color] && tokenEls[it.color][it.token];
+        if (el) el.style.zIndex = "";
+        if (it.pl.tokens[it.token] >= 0) it.pl.tokens[it.token] = -1;
+      });
+      renderTokens();
+      state.returning = false;
+      try { done(); }
+      catch(e){
+        state.dice = 0; state.movable = []; state.moveFor = null;
+        if (state && !state.over) nextTurn();
+      }
+    }
+    state._finishReturn = finishReturns;
+    /* Start one glide per captured token; returns its duration (0 when
+       the token snaps home instantly — no element, or reduced motion). */
+    function startGlide(it, cb){
+      var cfg = COLORS[it.color], el = tokenEls[it.color] && tokenEls[it.color][it.token];
+      var t = it.pl.tokens[it.token];
+      if (!el || t < 0 || !el.animate) return 0;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+      /* Waypoints: the element's current spot, then every cell of its
+         own route in reverse down to the start cell, then its yard slot. */
+      var pts = [], cum = [0], dist = 0, i, cell, idx;
+      var sx = parseFloat(el.style.left), sy = parseFloat(el.style.top);
+      if (!isNaN(sx) && !isNaN(sy)) pts.push({x:sx, y:sy});
+      for (var s = t; s >= 0; s--){
+        idx = (cfg.start + s) % 52; cell = PATH[idx];
+        pts.push({x:(cell[1]+0.5)*CELL, y:(cell[0]+0.5)*CELL});
+      }
+      pts.push({x:cfg.base[it.token][0], y:cfg.base[it.token][1]});
+      if (pts.length < 2) return 0;
+      for (i = 1; i < pts.length; i++){
+        var dx = pts[i].x - pts[i-1].x, dy = pts[i].y - pts[i-1].y;
+        dist += Math.sqrt(dx*dx + dy*dy); cum.push(dist);
+      }
+      if (!dist) return 0;
+      /* Quick but readable: ~55ms per cell of route, clamped. */
+      var dur = Math.max(350, Math.min(3000, dist / CELL * 55));
+      var frames = pts.map(function(pt, j){
+        return { left: pt.x + "%", top: pt.y + "%", offset: cum[j] / dist };
+      });
+      glideGuard[it.color+":"+it.token] = true;
+      el.style.zIndex = 9;
+      var anim;
+      try { anim = el.animate(frames, { duration: dur, easing: "linear", fill: "forwards" }); }
+      catch(e){ delete glideGuard[it.color+":"+it.token]; el.style.zIndex = ""; return 0; }
+      var called = false;
+      function glideDone(){
+        if (called) return; called = true;
+        /* Rest the element exactly on its yard slot BEFORE cancelling,
+           so dropping the animation's fill doesn't snap it back to the
+           capture cell for the moment before the final render. */
+        el.style.left = pts[pts.length-1].x + "%"; el.style.top = pts[pts.length-1].y + "%";
+        try { anim.cancel(); } catch(e){}
+        cb();
+      }
+      anim.onfinish = glideDone;
+      anim.oncancel = glideDone;
+      return dur;
+    }
+    var pending = 0, maxDur = 0;
+    items.forEach(function(it){
+      var dur = startGlide(it, function(){
+        if (--pending <= 0) setTimeout(finishReturns, 60);
+      });
+      if (dur > 0){ pending++; if (dur > maxDur) maxDur = dur; }
+    });
+    if (!pending){ setTimeout(finishReturns, 60); return; }
+    var rFailsafe = setTimeout(finishReturns, maxDur + 2500);
   }
   state._finishMove = finishMove;
   /* Failsafe: if neither the base-exit timer nor the hop interval ever
      delivers finishMove, this does — a move can never outlive it. */
-  var moveFailsafe = setTimeout(function(){ finishMove(); }, t === -1 ? 2200 : v * 120 + 2600);
+  var moveFailsafe = setTimeout(function(){ finishMove(); }, t === -1 ? 2200 : v * 180 + 2600);
   if (t === -1){
     p.tokens[ti] = 0; sfx.out(); renderTokens();
     setTimeout(finishMove, 150);
@@ -1299,7 +1438,7 @@ function doMove(p, ti){
       var el = board.querySelector('.token[data-color="'+p.key+'"][data-token="'+ti+'"]');
       if (el){ el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); }
     } catch(e){ clearInterval(iv); finishMove(); }
-  }, 120);
+  }, 180); /* step pace — eased a little slower than before so the hops read nicely, while the game stays quick */
 }
 function nextTurn(){
   if (!state || state.over) return;
@@ -1317,6 +1456,7 @@ function nextTurn(){
     }
     guard++;
   } while (guard <= state.order.length);
+  state.phase = "roll"; /* the next player's roll phase opens here — and not a moment before */
   sfx.turn();
   renderTokens(); updateTurnUI();
   if (NET.active && NET.isHost) netBroadcast();
@@ -1721,7 +1861,7 @@ function netBroadcast(){
   if (!NET.active || !NET.isHost || !state) return;
   var snap = { started:true, seq:++NET.seq, rollSeq: state.rollSeq||0, mode: NET.roomMode || mode,
     teams: state.teams || null, moveFor: state.moveFor || null,
-    order: state.order.slice(), turnIdx: state.turnIdx, dice: state.dice||0,
+    order: state.order.slice(), turnIdx: state.turnIdx, dice: state.dice||0, phase: state.phase || "roll",
     timerEndsAt: state.timerEndsAt||0, timerPhase: state.timerPhase||"roll",
     over: !!state.over, winner: NET.winnerText||"", botSeats: NET.botSeats, players:{} };
   state.order.forEach(function(k){
@@ -1907,7 +2047,7 @@ function applySnapshot(s){
   var wasStarted = !!(state && state.started);
   if (!state || !state.started){
     state = { players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
-      finishedOrder:[], over:false, started:true, movable:[], rollSeq:0 };
+      finishedOrder:[], over:false, started:true, movable:[], rollSeq:0, phase:"roll" };
   }
   state.order = s.order.slice();
   if (s.teams) state.teams = s.teams;
@@ -1918,6 +2058,7 @@ function applySnapshot(s){
   validateTokens();
   state.turnIdx = s.turnIdx;
   state.dice = s.dice || 0;
+  state.phase = s.phase || (state.dice ? "move" : "roll");
   state.over = !!s.over;
   state.timerEndsAt = s.timerEndsAt || 0;
   state.timerPhase = s.timerPhase || "roll";
@@ -1994,7 +2135,7 @@ function startOnlineGame(){
   }
   var cols = ORDER.filter(function(k){ return NET.seats.some(function(s){ return s.color === k; }); });
   state = { players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
-    finishedOrder:[], over:false, started:true, movable:[], rollSeq:0 };
+    finishedOrder:[], over:false, started:true, movable:[], rollSeq:0, phase:"roll" };
   NET.seats.forEach(function(s){
     state.players[s.color] = { key:s.color, name:s.name, tokens:[-1,-1,-1,-1], finished:false };
   });
@@ -2184,7 +2325,7 @@ function refreshResumeUI(){
 }
 function restoreLocalState(sv){
   state = { players:{}, turnIdx:sv.turnIdx||0, dice:sv.dice||0, sixChain:0, rolling:false, moving:false,
-    finishedOrder:sv.finishedOrder||[], over:false, started:true, movable:[], rollSeq:0 };
+    finishedOrder:sv.finishedOrder||[], over:false, started:true, movable:[], rollSeq:0, phase:"roll" };
   state.order = sv.order.slice();
   if (sv.teams) state.teams = sv.teams;
   sv.order.forEach(function(k){
@@ -2196,6 +2337,13 @@ function restoreLocalState(sv){
     state.moveFor = sv.moveFor || mp.key;
     state.movable = movableTokens(state.players[state.moveFor] || mp, state.dice);
   }
+  if (state.dice && state.movable.length === 0){
+    /* The save caught the locked pass window after a no-move roll —
+       reopen the saved player's roll phase rather than restoring a
+       turn that can neither move nor pass. */
+    state.dice = 0; state.moveFor = null;
+  }
+  state.phase = state.dice ? "move" : "roll";
   document.getElementById("winnerBanner").style.display = "none";
   renderPlayers(); renderTokens(); updateTurnUI();
 }
@@ -2309,6 +2457,17 @@ setInterval(function(){
   if (state.moving && state.moveStartedAt && now - state.moveStartedAt > 4000){
     if (state._finishMove) state._finishMove();
     else { state.moving = false; state.dice = 0; state.movable = []; state.moveFor = null; renderTokens(); nextTurn(); }
+    return;
+  }
+  if (state.returning && state.returnStartedAt && now - state.returnStartedAt > 7000){
+    /* a captured token's journey home lost its interval — finish it now */
+    if (state._finishReturn) state._finishReturn();
+    else state.returning = false;
+    return;
+  }
+  if (state.phase === "pass" && (!state.passStartedAt || now - state.passStartedAt > 2500)){
+    /* the guarded pass timer was lost — hand the turn over now */
+    nextTurn();
     return;
   }
   if (typeof NET !== "undefined" && NET.active && !NET.isHost) return;
