@@ -1,0 +1,1583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Ludo Adda</title>
+<style>
+  :root{
+    --bg:#edf0f4; --panel:#ffffff;
+    --ink:#171a21; --muted:#5c6572;
+    --green:#00a651; --yellow:#f7c600; --red:#ed1c24; --blue:#1b9bf0;
+    --accent:#00a651; --accent-dark:#00703a;
+    --line:#d9dee6;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:linear-gradient(180deg,#f8fafc,#e7ecf2);
+    color:var(--ink); min-height:100vh;
+  }
+  button,[role="button"],select,input{min-height:2.25rem}
+  button{font-family:inherit;cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 34px}
+
+  /* ---------- header ---------- */
+  header.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:6px 2px 14px}
+  .logo{display:flex;align-items:center;gap:11px}
+  .logo-dice{width:42px;height:42px;border-radius:11px;background:linear-gradient(145deg,#fff,#e8e4ff);
+    display:grid;grid-template-columns:1fr 1fr;place-items:center;padding:8px;gap:2px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  .logo-dice i{width:9px;height:9px;border-radius:50%;background:var(--red)}
+  .logo-dice i:nth-child(2){background:var(--green)} .logo-dice i:nth-child(3){background:var(--yellow)} .logo-dice i:nth-child(4){background:var(--blue)}
+  .logo h1{font-size:26px;margin:0;letter-spacing:.4px;font-weight:800}
+  .logo h1 span{color:var(--accent)}
+  .logo small{display:block;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.2px}
+  .top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .chip-btn{background:#fff;border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;
+    box-shadow:0 2px 6px rgba(23,32,54,.06)}
+  .chip-btn:hover{background:#eef2f6}
+  .chip-btn svg{width:16px;height:16px;flex:none}
+
+  /* ---------- layout ---------- */
+  .layout{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:16px;align-items:start}
+  @media (max-width:1020px){ .layout{grid-template-columns:minmax(0,1fr) 290px} .col-left{grid-column:1/-1;order:3} }
+  @media (max-width:700px){ .layout{grid-template-columns:minmax(0,1fr)} .col-right{order:4} .col-left{order:3} }
+  .panel{background:var(--panel);border:1px solid var(--line);
+    border-radius:14px;padding:16px;box-shadow:0 8px 22px rgba(23,32,54,.08)}
+  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:1.6px;color:var(--accent-dark);margin:0 0 12px;font-weight:700}
+  .panel h3{font-size:15px;margin:14px 0 8px}
+
+  /* ---------- setup ---------- */
+  .mode-grid{display:grid;gap:10px}
+  .mode-card{text-align:left;background:#f7f9fb;border:1.5px solid var(--line);border-radius:12px;
+    padding:12px 13px;color:var(--ink);display:flex;gap:11px;align-items:flex-start;width:100%}
+  .mode-card:hover{background:#eef2f6}
+  .mode-card.sel{border-color:var(--accent);background:#e7f6ee}
+  .mode-card .ic{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;background:#e9edf2}
+  .mode-card .ic svg{width:20px;height:20px}
+  .mode-card b{font-size:15px;display:block}
+  .mode-card span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
+  label.f{display:block;font-size:12.5px;color:var(--muted);margin:13px 0 6px;font-weight:600}
+  select,input[type=text]{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:9px 11px;font-size:14.5px;font-family:inherit}
+  .btn-gold{width:100%;margin-top:16px;background:linear-gradient(180deg,#14bd68,var(--accent));color:#fff;
+    border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:800;letter-spacing:.3px;
+    box-shadow:0 8px 20px rgba(0,166,81,.3)}
+  .btn-gold:hover{filter:brightness(1.06)}
+  .btn-ghost{width:100%;margin-top:9px;background:#fff;color:var(--ink);border:1px solid var(--line);
+    border-radius:12px;padding:11px;font-size:14px;font-weight:700}
+  .room-row{display:flex;gap:8px}
+  .room-row input{flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:700;text-align:center}
+  .room-row button{background:#f0f3f6;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:0 13px;font-weight:700}
+  .room-actions{display:flex;gap:8px;margin-top:10px}
+  .btn-room{flex:1;background:linear-gradient(180deg,#14bd68,var(--accent));color:#fff;border:none;border-radius:10px;
+    padding:11px 8px;font-size:14px;font-weight:800}
+  .btn-room.alt{background:#fff;color:var(--ink);border:1.5px solid var(--accent);color:var(--accent-dark)}
+  .net-status{font-size:12.5px;color:var(--muted);line-height:1.5;margin:11px 0 0;background:#f7f9fb;
+    border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .lobby{display:grid;gap:7px;margin-top:10px}
+  .lobby .seat{display:flex;align-items:center;gap:8px;background:#f7f9fb;border:1px solid var(--line);
+    border-radius:10px;padding:8px 11px;font-size:13.5px}
+  .lobby .seat .dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.18)}
+  .lobby .seat-tag{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
+  .hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:8px}
+
+  /* ---------- players ---------- */
+  .players{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .pcard{background:#f7f9fb;border:1.5px solid var(--line);border-radius:12px;padding:10px 11px;position:relative;transition:border-color .2s, box-shadow .2s}
+  .pcard .dot{width:13px;height:13px;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:6px;border:2px solid rgba(0,0,0,.2)}
+  .pcard b{font-size:13.5px}
+  .pcard .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
+  .pcard .home-count{font-size:11.5px;color:var(--accent-dark);font-weight:700}
+  .pcard.turn{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,166,81,.3),0 8px 18px rgba(23,32,54,.12)}
+  .pcard.done{opacity:.75}
+  .pcard .crown{position:absolute;top:7px;right:9px;font-size:14px}
+  .team-tag{font-size:10px;font-weight:800;letter-spacing:.6px;padding:1px 6px;border-radius:99px;background:#e3e9f0;margin-left:5px;vertical-align:1px}
+
+  /* ---------- board ---------- */
+  .board-zone{display:flex;flex-direction:column;align-items:center;gap:12px}
+  .turn-banner{min-height:30px;font-size:16.5px;font-weight:700;text-align:center}
+  .turn-banner .pill{display:inline-block;padding:5px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(23,32,54,.06)}
+  .turn-banner .pill b{color:var(--accent-dark)}
+  .board-frame{background:#fff;padding:10px;border-radius:10px;
+    border:2px solid #141414;box-shadow:0 20px 44px rgba(23,32,54,.2);width:min(100%,600px)}
+  .board{position:relative;width:100%;aspect-ratio:1/1;background:#fff;border-radius:8px;overflow:hidden;
+    box-shadow:inset 0 0 0 2px #111}
+  .cell{position:absolute;border:1px solid #141414;background:#fff;display:grid;place-items:center}
+  .cell .star{font-size:clamp(11px,2.6vw,19px);color:#111;line-height:1}
+  .cell .chev{font-weight:900;font-size:clamp(11px,2.6vw,19px);line-height:1}
+  .yard{position:absolute;width:40%;height:40%}
+  .yard .inner{position:absolute;inset:15.5%;background:#fff;border-radius:16%/16%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+  .yard .slot{position:absolute;width:23%;height:23%;border-radius:50%;transform:translate(-50%,-50%)}
+  .center-tri{position:absolute;width:20%;height:20%;left:40%;top:40%}
+  .center-tri i{position:absolute;inset:0}
+  .token{position:absolute;width:7.4%;aspect-ratio:44/52;transform:translate(-50%,-58%);
+    display:grid;place-items:center;z-index:5;transition:left .16s ease, top .16s ease;
+    filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
+  .token svg{width:100%;height:100%;display:block;pointer-events:none}
+  .token.movable{cursor:pointer;animation:pulse 0.85s ease-in-out infinite;z-index:8}
+  @keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(0,166,81,0)) drop-shadow(0 3px 3px rgba(0,0,0,.45));transform:translate(-50%,-58%) scale(1)}
+    50%{filter:drop-shadow(0 0 6px rgba(0,166,81,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.45));transform:translate(-50%,-66%) scale(1.13)}}
+  .token.finished{opacity:.92}
+  @media (prefers-reduced-motion:reduce){ .token{transition:none} .token.movable{animation:none;outline:3px solid var(--accent)} }
+
+  /* ---------- per-player dice pods (one at each corner) ---------- */
+  .board-stage{display:flex;flex-direction:column;align-items:stretch;width:min(100%,600px)}
+  .pod-row{display:flex;justify-content:space-between;align-items:center;padding:2px 2px}
+  .pod{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid var(--line);border-radius:14px;
+    padding:6px 12px 6px 7px;box-shadow:0 4px 12px rgba(23,32,54,.1);opacity:.55;transition:opacity .2s,border-color .2s,box-shadow .2s;max-width:49%}
+  .pod.seated{opacity:.85}
+  .pod.active{opacity:1;border-color:var(--pc,#00a651);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#00a651) 30%,transparent),0 8px 18px rgba(23,32,54,.16)}
+  .pod .pod-info{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+  .pod .pod-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px}
+  .pod .pod-sub{font-size:11px;color:var(--muted);font-weight:600}
+  .pod.mine{cursor:pointer}
+  .pod.mine .dice-scene{animation:podNudge 1s ease-in-out infinite}
+  @keyframes podNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+  .dice-wrap{position:relative;width:62px;height:62px;flex:none;display:grid;place-items:center}
+  .timer-ring{position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none}
+  .timer-ring .ring-bg{fill:none;stroke:#e6ebf1;stroke-width:4}
+  .timer-ring .ring-fg{fill:none;stroke:var(--pc,#00a651);stroke-width:4;stroke-linecap:round;
+    stroke-dasharray:163.4;stroke-dashoffset:0;transition:stroke .3s}
+  .timer-ring.low .ring-fg{stroke:#ed1c24}
+  .timer-num{position:absolute;right:-3px;bottom:-3px;background:#171a21;color:#fff;font-size:10.5px;font-weight:800;
+    min-width:19px;height:19px;border-radius:99px;display:none;place-items:center;padding:0 4px;z-index:3}
+  .pod.active .timer-num{display:grid}
+  .dice-scene{width:44px;height:44px;perspective:340px;flex:none}
+  .dice-cube{position:relative;width:44px;height:44px;transform-style:preserve-3d}
+  .dice-face{position:absolute;inset:0;background:linear-gradient(145deg,#ffffff,#e9edf2);border-radius:10px;
+    box-shadow:inset 0 0 0 1.5px rgba(20,20,20,.14), inset 0 -6px 10px rgba(0,0,0,.07), inset 0 5px 8px rgba(255,255,255,.9);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:7px;gap:1px;backface-visibility:hidden}
+  .dice-face i{border-radius:50%;background:transparent}
+  .dice-face i.on{background:radial-gradient(circle at 35% 32%,#4a5058,#101216 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+  .dice-face.f1{transform:rotateY(0deg) translateZ(22px)}
+  .dice-face.f6{transform:rotateY(180deg) translateZ(22px)}
+  .dice-face.f3{transform:rotateY(90deg) translateZ(22px)}
+  .dice-face.f4{transform:rotateY(-90deg) translateZ(22px)}
+  .dice-face.f2{transform:rotateX(90deg) translateZ(22px)}
+  .dice-face.f5{transform:rotateX(-90deg) translateZ(22px)}
+  .dice-bar{display:flex;align-items:center;gap:14px;background:#fff;
+    border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:min(100%,600px);box-shadow:0 8px 22px rgba(23,32,54,.08)}
+  .roll-btn{flex:1;background:linear-gradient(180deg,#14bd68,var(--accent));border:none;color:#fff;
+    font-size:17px;font-weight:800;border-radius:12px;padding:14px 10px;box-shadow:0 8px 18px rgba(0,166,81,.3)}
+  .roll-btn:disabled{opacity:.45;box-shadow:none;cursor:default}
+  .dice-msg{font-size:13px;color:var(--muted);flex:1;line-height:1.45}
+  @media (prefers-reduced-motion:reduce){ .pod.mine .dice-scene{animation:none} }
+
+  /* ---------- fullscreen play mode (phone-first) ---------- */
+  .play-bar{display:none;width:min(100%,600px);align-items:center;gap:8px}
+  .play-bar .pb-btn{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(23,32,54,.07)}
+  body.playing{background:#101623}
+  body.playing .wrap{max-width:none;padding:0;margin:0}
+  body.playing header.top,body.playing .col-left{display:none}
+  body.playing .layout{display:block}
+  body.playing .board-zone{min-height:100dvh;justify-content:center;padding:10px 8px calc(10px + env(safe-area-inset-bottom));gap:9px;
+    background:radial-gradient(120% 90% at 50% 0%,#1d2a44,#101623 70%)}
+  body.playing .play-bar{display:flex}
+  body.playing .turn-banner{color:#fff;font-size:15px;min-height:0;flex:1;text-align:left}
+  body.playing .turn-banner .pill{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:none}
+  body.playing .board-stage{width:min(98vw,600px,calc(100dvh - 305px))}
+  body.playing .board-frame{width:100%}
+  body.playing .dice-bar,body.playing .quick-actions,body.playing .winner-banner{width:min(98vw,600px)}
+  body.playing .col-right{position:fixed;left:0;right:0;bottom:0;z-index:80;transform:translateY(106%);transition:transform .28s ease;padding:0 8px 8px}
+  body.playing.chat-open .col-right{transform:none}
+  body.playing .col-right .panel{max-height:72dvh;display:flex;flex-direction:column;border-radius:18px 18px 12px 12px}
+  body.playing .col-right .chat-box{height:auto;flex:1;min-height:120px}
+  @media (max-height:560px){ body.playing .board-stage{width:min(98vw,calc(100dvh - 250px))} }
+  .quick-actions{display:flex;gap:9px;width:min(100%,600px)}
+  .qa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;
+    border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 6px;font-size:13.5px;font-weight:700;min-height:3rem;
+    box-shadow:0 2px 6px rgba(23,32,54,.06)}
+  .qa-btn svg{width:18px;height:18px}
+  .qa-btn.live{border-color:var(--accent);color:var(--accent-dark)}
+  .qa-btn.live .rec{background:#ff5252 !important}
+  .meter{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;width:64px;display:none}
+  .meter i{display:block;height:100%;width:0%;background:var(--accent);transition:width .08s}
+
+  /* ---------- log / chat ---------- */
+  .log{max-height:150px;overflow-y:auto;font-size:12.8px;line-height:1.55;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+  .log b{color:var(--ink)}
+  .chat-box{height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
+  .msg{max-width:88%;padding:8px 11px;border-radius:13px;font-size:13.5px;line-height:1.45;background:#eef1f5;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg .who{font-size:11px;font-weight:800;margin-bottom:2px}
+  .msg.me{align-self:flex-end;background:#d9f2e4;border-bottom-left-radius:13px;border-bottom-right-radius:4px}
+  .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12px;text-align:center;padding:2px}
+  .chat-form{display:flex;gap:8px;margin-top:11px}
+  .chat-form input{flex:1}
+  .chat-form button{background:linear-gradient(180deg,#14bd68,var(--accent));border:none;border-radius:10px;
+    color:#fff;font-weight:800;padding:0 16px}
+  .reactions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+  .reactions button{flex:1;font-size:19px;background:#f7f9fb;border:1px solid var(--line);border-radius:11px;padding:7px 0;min-height:2.6rem}
+  .reactions button:hover{background:#eef2f6}
+  .float-emoji{position:fixed;font-size:34px;z-index:60;pointer-events:none;animation:floatUp 1.6s ease-out forwards}
+  @keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-130px) scale(1.35)}}
+  .confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:70;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(105vh) rotate(560deg)}}
+
+  dialog{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:520px;width:calc(100% - 32px);padding:24px}
+  dialog::backdrop{background:rgba(15,20,30,.55)}
+  dialog h2{margin:0 0 10px;font-size:20px}
+  dialog li{margin:7px 0;line-height:1.55;font-size:14.5px;color:#39404c}
+  dialog ul{padding-left:20px}
+  .winner-banner{display:none;background:linear-gradient(90deg,rgba(0,166,81,.16),rgba(0,166,81,.05));
+    border:1px solid var(--accent);border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;text-align:center;width:min(100%,600px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="logo">
+      <div class="logo-dice" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <h1>Ludo <span>Adda</span><small>Play together, anywhere</small></h1>
+    </div>
+    <div class="top-actions">
+      <button class="chip-btn" id="rulesBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg>
+        Rules
+      </button>
+      <button class="chip-btn" id="soundBtn" type="button" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a9 9 0 0 1 0 12"/></svg>
+        <span id="soundLbl">Sound On</span>
+      </button>
+      <button class="chip-btn" id="newBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>
+        New Game
+      </button>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <!-- LEFT: setup + players -->
+    <div class="col-left" style="display:flex;flex-direction:column;gap:16px">
+      <section class="panel" id="setupPanel">
+        <h2>Game Setup</h2>
+        <div class="mode-grid" role="radiogroup" aria-label="Game mode">
+          <button class="mode-card sel" type="button" data-mode="single" role="radio" aria-checked="true">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#ed1c24" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg></span>
+            <span><b>Single Player</b><span>Play against smart computer bots. Pick 1–3 opponents.</span></span>
+          </button>
+          <button class="mode-card" type="button" data-mode="multi" role="radio" aria-checked="false">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#00a651" stroke-width="2"><circle cx="9" cy="8" r="3.4"/><circle cx="17" cy="9" r="2.8"/><path d="M2.5 20c0-3.4 2.9-5.4 6.5-5.4s6.5 2 6.5 5.4M16 14.7c2.9.3 5 2 5 4.8"/></svg></span>
+            <span><b>Multiplayer · Online</b><span>Play live with 2–4 friends, each on their own phone. Create a room, share the code, and play in real time with voice and chat.</span></span>
+          </button>
+          <button class="mode-card" type="button" data-mode="team" role="radio" aria-checked="false">
+            <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1b9bf0" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg></span>
+            <span><b>Team Up · 2 vs 2</b><span>Red + Yellow vs Green + Blue. First team to bring all 8 tokens home wins.</span></span>
+          </button>
+        </div>
+
+        <label class="f" for="nameInput">Your name</label>
+        <input type="text" id="nameInput" value="Rakib" maxlength="14" autocomplete="off" />
+
+        <label class="f" for="countSel" id="countLbl">Bot opponents</label>
+        <select id="countSel">
+          <option value="1">1 opponent (2 players)</option>
+          <option value="2">2 opponents (3 players)</option>
+          <option value="3" selected>3 opponents (4 players)</option>
+        </select>
+
+        <div id="roomBlock" style="display:none">
+          <label class="f" for="roomCode">Room code</label>
+          <div class="room-row">
+            <input type="text" id="roomCode" value="" maxlength="6" placeholder="CODE" aria-label="Room code" autocomplete="off" />
+            <button type="button" id="copyRoomBtn">Copy</button>
+          </div>
+          <div class="room-actions">
+            <button type="button" class="btn-room" id="createRoomBtn">Create Room</button>
+            <button type="button" class="btn-room alt" id="joinRoomBtn">Join Room</button>
+          </div>
+          <p class="net-status" id="netStatus">Create a room and share the code with your friends, or enter a friend's code and tap Join Room. Everyone needs an internet connection.</p>
+          <div class="lobby" id="lobbyList"></div>
+          <p class="hint">The host presses Start Game once everyone has joined. If a player disconnects mid-game, a bot takes over their seat so the match can finish.</p>
+        </div>
+
+        <button class="btn-gold" id="startBtn" type="button">Start Game</button>
+        <button class="btn-ghost" id="rulesBtn2" type="button">How to Play</button>
+      </section>
+
+      <section class="panel">
+        <h2>Players</h2>
+        <div class="players" id="players"></div>
+        <h3>Game Log</h3>
+        <div class="log" id="log"></div>
+      </section>
+    </div>
+
+    <!-- CENTER: board -->
+    <div class="board-zone">
+      <div class="play-bar">
+        <button class="pb-btn" id="exitBtn" type="button">← Exit</button>
+        <button class="pb-btn" id="fsBtn" type="button">⛶ Fullscreen</button>
+        <button class="pb-btn" id="chatToggleBtn" type="button" style="margin-left:auto">Chat</button>
+      </div>
+      <div class="turn-banner"><span class="pill" id="turnBanner">Choose a mode and press <b>Start Game</b></span></div>
+      <div class="winner-banner" id="winnerBanner"></div>
+      <div class="board-stage">
+        <div class="pod-row" id="podRowTop"></div>
+        <div class="board-frame">
+          <div class="board" id="board" aria-label="Ludo board"></div>
+        </div>
+        <div class="pod-row" id="podRowBottom"></div>
+      </div>
+      <div class="dice-bar">
+        <button class="roll-btn" id="rollBtn" type="button" disabled>Roll Dice</button>
+        <div class="dice-msg" id="diceMsg">Start a game to roll. Each player's dice sits at their corner of the board.</div>
+      </div>
+      <div class="quick-actions">
+        <button class="qa-btn" id="voiceBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+          <span id="voiceLbl">Voice Chat</span>
+          <span class="meter" id="meter"><i></i></span>
+        </button>
+        <button class="qa-btn" id="chatJumpBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg>
+          Chat
+          <span class="rec" style="width:8px;height:8px;border-radius:50%;background:transparent"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT: chat -->
+    <div class="col-right">
+      <section class="panel" id="chatPanel">
+        <h2>Messages</h2>
+        <div class="chat-box" id="chatBox">
+          <div class="msg sys">Welcome to Ludo Adda. Messages from this game appear here.</div>
+        </div>
+        <div class="reactions" aria-label="Quick reactions">
+          <button type="button" data-emoji="😄" aria-label="Laugh">😄</button>
+          <button type="button" data-emoji="🔥" aria-label="Fire">🔥</button>
+          <button type="button" data-emoji="👏" aria-label="Clap">👏</button>
+          <button type="button" data-emoji="😱" aria-label="Shocked">😱</button>
+          <button type="button" data-emoji="🎉" aria-label="Celebrate">🎉</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off" aria-label="Message" />
+          <button type="submit">Send</button>
+        </form>
+        <p class="hint" id="voiceNote">Voice chat uses your microphone in this browser. Tap Voice Chat, allow the microphone, and talk — the meter shows your voice level.</p>
+      </section>
+    </div>
+
+  </div>
+</div>
+
+<dialog id="rulesDlg">
+  <h2>Standard Ludo Rules</h2>
+  <ul>
+    <li>Roll a <b>6</b> to move a token out of your base onto your start square.</li>
+    <li>Move clockwise around the board, then up your coloured home column. You need the <b>exact roll</b> to enter the centre home.</li>
+    <li>Rolling a 6, capturing an opponent, or bringing a token home earns an <b>extra turn</b>.</li>
+    <li>Three 6s in a row cancel the turn — no move is made.</li>
+    <li>Land on an opponent's token to <b>capture</b> it and send it back to base.</li>
+    <li>Star squares and start squares are <b>safe</b> — tokens there cannot be captured.</li>
+    <li>First player to bring all 4 tokens home wins. In Team Up, the first team to bring all 8 tokens home wins.</li>
+    <li>Each turn has a <b>20-second timer</b> — watch the ring around the current player's dice. If time runs out, a bot plays that turn automatically.</li>
+    <li>Every player has their <b>own dice at their corner</b> of the board, so you always see what your opponents rolled and where they move.</li>
+  </ul>
+  <button class="btn-gold" id="rulesClose" type="button">Got It</button>
+</dialog>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+/* ================= Board geometry (matches the classic board) ================= */
+var PATH = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,7],[0,8],[1,8],[2,8],[3,8],[4,8],[5,8],[6,9],[6,10],[6,11],[6,12],[6,13],[6,14],[7,14],[8,14],[8,13],[8,12],[8,11],[8,10],[8,9],[9,8],[10,8],[11,8],[12,8],[13,8],[14,8],[14,7],[14,6],[13,6],[12,6],[11,6],[10,6],[9,6],[8,5],[8,4],[8,3],[8,2],[8,1],[8,0],[7,0]];
+var SAFE = {0:1, 8:1, 13:1, 21:1, 26:1, 34:1, 39:1, 47:1};
+var STAR_CELLS = {"2,6":1, "6,12":1, "12,8":1, "8,2":1};
+var COLORS = {
+  green:  {name:"Green",  hex:"#00a651", start:0,  home:[[7,1],[7,2],[7,3],[7,4],[7,5]], finish:[7,6], yard:{left:0,  top:0},  base:[[13.3,13.3],[26.7,13.3],[13.3,26.7],[26.7,26.7]]},
+  yellow: {name:"Yellow", hex:"#f7c600", start:13, home:[[1,7],[2,7],[3,7],[4,7],[5,7]], finish:[6,7], yard:{left:60, top:0},  base:[[73.3,13.3],[86.7,13.3],[73.3,26.7],[86.7,26.7]]},
+  blue:   {name:"Blue",   hex:"#1b9bf0", start:26, home:[[7,13],[7,12],[7,11],[7,10],[7,9]], finish:[7,8], yard:{left:60, top:60}, base:[[73.3,73.3],[86.7,73.3],[73.3,86.7],[86.7,86.7]]},
+  red:    {name:"Red",    hex:"#ed1c24", start:39, home:[[13,7],[12,7],[11,7],[10,7],[9,7]], finish:[8,7], yard:{left:0,  top:60}, base:[[13.3,73.3],[26.7,73.3],[13.3,86.7],[26.7,86.7]]}
+};
+var ORDER = ["green","yellow","blue","red"]; /* turn order clockwise from green start */
+var CELL_COLOR = {};
+(function(){
+  ORDER.forEach(function(k){
+    var c = COLORS[k];
+    var s = PATH[c.start]; CELL_COLOR[s[0]+","+s[1]] = c.hex;
+    c.home.forEach(function(h){ CELL_COLOR[h[0]+","+h[1]] = c.hex; });
+  });
+  /* start cells are already coloured above; nothing extra needed */
+})();
+
+/* ================= Build the board ================= */
+var board = document.getElementById("board");
+var CELL = 100/15;
+function buildBoard(){
+  board.innerHTML = "";
+  for (var r=0;r<15;r++) for (var c=0;c<15;c++){
+    var inYard = (r<6&&c<6)||(r<6&&c>8)||(r>8&&c<6)||(r>8&&c>8);
+    var inCenter = r>=6&&r<=8&&c>=6&&c<=8;
+    if (inYard || inCenter) continue;
+    var d = document.createElement("div");
+    d.className = "cell";
+    d.style.left = (c*CELL)+"%"; d.style.top = (r*CELL)+"%";
+    d.style.width = CELL+"%"; d.style.height = CELL+"%";
+    var col = CELL_COLOR[r+","+c];
+    if (col) d.style.background = col;
+    if (STAR_CELLS[r+","+c]) d.innerHTML = '<span class="star">★</span>';
+    if (r===0&&c===7) d.innerHTML = '<span class="chev" style="color:#f7c600">⌄</span>';
+    if (r===7&&c===0) d.innerHTML = '<span class="chev" style="color:#00a651">›</span>';
+    if (r===7&&c===14) d.innerHTML = '<span class="chev" style="color:#1b9bf0">‹</span>';
+    if (r===14&&c===7) d.innerHTML = '<span class="chev" style="color:#ed1c24">⌃</span>';
+    board.appendChild(d);
+  }
+  /* yards */
+  ORDER.forEach(function(k){
+    var cfg = COLORS[k];
+    var y = document.createElement("div");
+    y.className = "yard";
+    y.style.left = cfg.yard.left+"%"; y.style.top = cfg.yard.top+"%";
+    y.style.background = cfg.hex;
+    var inner = '<div class="inner"></div>';
+    cfg.base.forEach(function(b){
+      var lx = ((b[0]-cfg.yard.left)/40*100), ly = ((b[1]-cfg.yard.top)/40*100);
+      inner += '<div class="slot" style="left:'+lx+'%;top:'+ly+'%;background:'+cfg.hex+'"></div>';
+    });
+    y.innerHTML = inner;
+    board.appendChild(y);
+  });
+  /* centre triangles: top yellow, right blue, bottom red, left green */
+  var ct = document.createElement("div");
+  ct.className = "center-tri";
+  ct.innerHTML =
+    '<i style="background:#f7c600;clip-path:polygon(0 0,100% 0,50% 50%)"></i>'+
+    '<i style="background:#1b9bf0;clip-path:polygon(100% 0,100% 100%,50% 50%)"></i>'+
+    '<i style="background:#ed1c24;clip-path:polygon(0 100%,100% 100%,50% 50%)"></i>'+
+    '<i style="background:#00a651;clip-path:polygon(0 0,0 100%,50% 50%)"></i>';
+  board.appendChild(ct);
+}
+buildBoard();
+
+/* ================= Sound (WebAudio, no files) ================= */
+var soundOn = true, actx = null;
+function beep(freq, dur, type, gain){
+  if (!soundOn) return;
+  try{
+    if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type||"sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(gain||0.08, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + (dur||0.12));
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + (dur||0.12));
+  }catch(e){}
+}
+var sfx = {
+  dice:function(){ beep(220,0.07,"square",0.05); setTimeout(function(){beep(330,0.07,"square",0.05);},70); },
+  hop:function(){ beep(520,0.06,"sine",0.06); },
+  out:function(){ beep(440,0.1,"triangle",0.09); setTimeout(function(){beep(660,0.12,"triangle",0.09);},90); },
+  capture:function(){ beep(180,0.18,"sawtooth",0.08); },
+  home:function(){ [523,659,784].forEach(function(f,i){ setTimeout(function(){beep(f,0.14,"triangle",0.09);}, i*95); }); },
+  win:function(){ [523,659,784,1046,784,1046].forEach(function(f,i){ setTimeout(function(){beep(f,0.2,"triangle",0.1);}, i*130); }); },
+  turn:function(){ beep(740,0.06,"sine",0.04); }
+};
+
+/* ================= Game state ================= */
+var BOT_NAMES = {green:"Arif (Bot)", yellow:"Nabil (Bot)", blue:"Tanvir (Bot)", red:"Rafi (Bot)"};
+var state = null;
+var mode = "single";
+
+function activeColors(){
+  if (mode === "team") return ORDER.slice();
+  var n = parseInt(document.getElementById("countSel").value,10);
+  if (mode === "single"){
+    /* You are Red; bots fill clockwise seats before you */
+    var seats = ["red"];
+    var pool = ["green","yellow","blue"];
+    for (var i=0;i<n;i++) seats.push(pool[i]);
+    return ORDER.filter(function(k){ return seats.indexOf(k)>=0; });
+  }
+  var all = ["red","green","yellow","blue"];
+  return ORDER.filter(function(k){ return all.slice(0, n+1).indexOf(k)>=0; });
+}
+function isBot(colorKey){
+  if (!state) return false;
+  if (typeof NET !== "undefined" && NET.active) return !!NET.botSeats[colorKey];
+  if (mode === "single") return colorKey !== "red";
+  if (mode === "team") return colorKey === "yellow" || colorKey === "blue";
+  return false;
+}
+function teamOf(k){ return (k==="red"||k==="yellow") ? "A" : "B"; }
+
+function newGame(){
+  var myName = (document.getElementById("nameInput").value||"You").trim() || "You";
+  var cols = activeColors();
+  state = {
+    players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
+    finishedOrder:[], over:false, started:true, movable:[]
+  };
+  cols.forEach(function(k){
+    var name;
+    if (mode==="single") name = k==="red" ? myName : BOT_NAMES[k];
+    else if (mode==="team") name = k==="red" ? myName : (k==="green" ? "Partner Seat · Green" : BOT_NAMES[k]);
+    else name = k==="red" ? myName : COLORS[k].name + " Player";
+    if (mode==="multi" && k!=="red") name = COLORS[k].name + " Player";
+    if (mode==="team" && k==="green") name = "Green Player";
+    state.players[k] = { key:k, name:name, tokens:[-1,-1,-1,-1], finished:false };
+  });
+  /* start with Red if present, else first seat */
+  state.turnIdx = Math.max(0, cols.indexOf("red")>=0 ? cols.indexOf("red") : 0);
+  state.order = cols;
+  renderPlayers(); renderTokens(); clearLog(); clearChatSys();
+  logMsg("Game started — <b>"+escapeHtml(current().name)+"</b> ("+COLORS[current().key].name+") goes first.");
+  sysChat("Game started. Good luck, everyone!");
+  updateTurnUI();
+  startTurnTimer("roll");
+  maybeBotTurn();
+}
+function current(){ return state.players[state.order[state.turnIdx]]; }
+
+/* ================= Rendering ================= */
+var playersEl = document.getElementById("players");
+function renderPlayers(){
+  playersEl.innerHTML = "";
+  if (!state) {
+    playersEl.innerHTML = '<div class="pcard"><b>No game yet</b><div class="sub">Press Start Game to seat the players.</div></div>';
+    return;
+  }
+  state.order.forEach(function(k, i){
+    var p = state.players[k], cfg = COLORS[k];
+    var home = p.tokens.filter(function(t){return t===56;}).length;
+    var d = document.createElement("div");
+    d.className = "pcard" + (i===state.turnIdx && !state.over ? " turn":"") + (p.finished ? " done":"");
+    var team = mode==="team" ? '<span class="team-tag">TEAM '+teamOf(k)+'</span>' : "";
+    var kind = isBot(k) ? "Bot" : "Human";
+    d.innerHTML = '<span class="dot" style="background:'+cfg.hex+'"></span><b>'+escapeHtml(p.name)+'</b>'+team+
+      (p.finished ? '<span class="crown">👑</span>' : '')+
+      '<div class="sub">'+cfg.name+' · '+kind+'</div>'+
+      '<div class="home-count">'+home+' / 4 home</div>';
+    playersEl.appendChild(d);
+  });
+}
+function tokenPos(p, ti){
+  var cfg = COLORS[p.key], t = p.tokens[ti];
+  if (t === -1){ var b = cfg.base[ti]; return {x:b[0], y:b[1]}; }
+  if (t === 56){ var f = cfg.finish; return {x:(f[1]+0.5)*CELL, y:(f[0]+0.5)*CELL}; }
+  if (t >= 51){ var h = cfg.home[t-51]; return {x:(h[1]+0.5)*CELL, y:(h[0]+0.5)*CELL}; }
+  var idx = (cfg.start + t) % 52, cell = PATH[idx];
+  return {x:(cell[1]+0.5)*CELL, y:(cell[0]+0.5)*CELL};
+}
+function renderTokens(){
+  board.querySelectorAll(".token").forEach(function(el){ el.remove(); });
+  if (!state) return;
+  /* count stacks for offset */
+  var stacks = {};
+  state.order.forEach(function(k){
+    var p = state.players[k];
+    p.tokens.forEach(function(t, ti){
+      var pos = tokenPos(p, ti), key = pos.x.toFixed(1)+","+pos.y.toFixed(1);
+      stacks[key] = (stacks[key]||0)+1;
+    });
+  });
+  var seen = {};
+  state.order.forEach(function(k){
+    var p = state.players[k], cfg = COLORS[k];
+    p.tokens.forEach(function(t, ti){
+      var pos = tokenPos(p, ti), key = pos.x.toFixed(1)+","+pos.y.toFixed(1);
+      var n = stacks[key], j = (seen[key]=(seen[key]||0)+1)-1;
+      var ox = 0, oy = 0;
+      if (n>1){ var offs=[[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4],[1.4,1.4]]; ox=offs[j%4][0]; oy=offs[j%4][1]; }
+      var el = document.createElement("div");
+      el.className = "token" + (t===56 ? " finished":"");
+      el.style.left = (pos.x+ox)+"%"; el.style.top = (pos.y+oy)+"%";
+      el.innerHTML = pawnSVG(cfg.hex);
+      el.dataset.color = k; el.dataset.token = ti;
+      el.title = p.name + " token " + (ti+1);
+      if (state.movable.indexOf(ti)>=0 && !state.moving && !state.over && (NET.active ? (k===NET.myColor || (NET.isHost && NET.botSeats[k])) : !isBot(k))) el.classList.add("movable");
+      el.addEventListener("click", function(){ onTokenClick(k, ti); });
+      board.appendChild(el);
+    });
+  });
+}
+function lighten(hex){
+  var n = parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  r=Math.min(255,r+70); g=Math.min(255,g+70); b=Math.min(255,b+70);
+  return "rgb("+r+","+g+","+b+")";
+}
+/* Pawn token — ball head, tapered body and round base, like a real ludo piece */
+function pawnSVG(hex){
+  var hi = lighten(hex);
+  return '<svg viewBox="0 0 44 52" aria-hidden="true">'
+    + '<ellipse cx="22" cy="47.5" rx="13" ry="3.6" fill="rgba(0,0,0,.28)"/>'
+    + '<path d="M14.5 44 L18.6 22.5 Q22 18.5 25.4 22.5 L29.5 44 Z" fill="'+hex+'" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<path d="M17.5 40 L19.8 25 Q21 22.5 22.6 22.2 L21.4 40 Z" fill="rgba(255,255,255,.28)"/>'
+    + '<rect x="10.5" y="42.5" width="23" height="6.5" rx="3.2" fill="'+hex+'" stroke="#ffffff" stroke-width="2.4"/>'
+    + '<circle cx="22" cy="12" r="9" fill="'+hex+'" stroke="#ffffff" stroke-width="2.4"/>'
+    + '<ellipse cx="18.6" cy="8.6" rx="3.4" ry="2.5" fill="'+hi+'" opacity=".85"/>'
+    + '</svg>';
+}
+
+/* ================= Dice pods — one 3D dice per player, at their board corner ================= */
+var PIPS = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+var FACE_ROT = {1:[0,0], 6:[0,180], 3:[0,-90], 4:[0,90], 2:[-90,0], 5:[90,0]};
+var FACE_ORDER = [1,6,3,4,2,5];
+var pods = {};       /* colorKey -> {pod, cube, ring, num} */
+var lastRoll = {};   /* colorKey -> last value shown */
+var RING_C = 163.4;  /* 2πr for r=26 */
+function faceHTML(v){
+  var s = "";
+  for (var i=0;i<9;i++) s += '<i class="'+((PIPS[v]||[]).indexOf(i)>=0 ? "on":"")+'"></i>';
+  return s;
+}
+function buildPods(){
+  var top = document.getElementById("podRowTop"), bottom = document.getElementById("podRowBottom");
+  top.innerHTML = ""; bottom.innerHTML = ""; pods = {};
+  [["green",top],["yellow",top],["red",bottom],["blue",bottom]].forEach(function(pair){
+    var k = pair[0], cfg = COLORS[k];
+    var pod = document.createElement("div");
+    pod.className = "pod"; pod.style.setProperty("--pc", cfg.hex);
+    pod.setAttribute("role","button"); pod.setAttribute("aria-label", cfg.name + " dice");
+    var faces = FACE_ORDER.map(function(v){ return '<div class="dice-face f'+v+'">'+faceHTML(v)+'</div>'; }).join("");
+    pod.innerHTML =
+      '<div class="dice-wrap">'
+      + '<svg class="timer-ring" viewBox="0 0 62 62" aria-hidden="true"><circle class="ring-bg" cx="31" cy="31" r="26"/><circle class="ring-fg" cx="31" cy="31" r="26"/></svg>'
+      + '<div class="dice-scene"><div class="dice-cube">'+faces+'</div></div>'
+      + '<span class="timer-num">20</span>'
+      + '</div>'
+      + '<div class="pod-info"><span class="pod-name">'+cfg.name+'</span><span class="pod-sub">Dice</span></div>';
+    pod.addEventListener("click", function(){ onPodClick(k); });
+    pair[1].appendChild(pod);
+    pods[k] = { pod:pod, cube:pod.querySelector(".dice-cube"), ring:pod.querySelector(".timer-ring"),
+      ringFg:pod.querySelector(".ring-fg"), num:pod.querySelector(".timer-num"),
+      name:pod.querySelector(".pod-name"), sub:pod.querySelector(".pod-sub") };
+    setCube(k, 6, true);
+  });
+  lastRoll = {}; /* the starting face is not a roll yet */
+}
+function setCube(k, v, instant){
+  var P = pods[k]; if (!P) return;
+  var rot = FACE_ROT[v] || [0,0];
+  P.cube.style.transform = "rotateX("+rot[0]+"deg) rotateY("+rot[1]+"deg)";
+  lastRoll[k] = v;
+}
+function drawDice(v, colorKey){
+  var k = colorKey || (state && state.started ? current().key : "red");
+  setCube(k, v, true);
+}
+/* Realistic tumble: the cube spins through random faces with a bounce, then settles */
+function animateDiceRoll(k, finalV, done){
+  var P = pods[k];
+  if (!P){ if (done) done(); return; }
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduced){ setCube(k, finalV, true); if (done) setTimeout(done, 60); return; }
+  var target = FACE_ROT[finalV] || [0,0];
+  var dirY = Math.random() < 0.5 ? 1 : -1;
+  var endX = target[0] + 360 * (2 + Math.floor(Math.random()*2));
+  var endY = target[1] + dirY * 360 * (2 + Math.floor(Math.random()*2));
+  var frames = [];
+  var steps = 6;
+  for (var i=1;i<=steps;i++){
+    var t = i/steps;
+    var wob = Math.sin(t*Math.PI) * (Math.random()*70 - 35);
+    frames.push({ transform:"rotateX("+(endX*t + wob)+"deg) rotateY("+(endY*t - wob)+"deg)", offset:t });
+  }
+  var anim = P.cube.animate(frames, {duration:980, easing:"cubic-bezier(.25,.8,.35,1)", fill:"forwards"});
+  var scene = P.cube.parentElement;
+  scene.animate([
+    {transform:"translateY(0) scale(1)"},{transform:"translateY(-13px) scale(1.07)",offset:.3},
+    {transform:"translateY(0) scale(1)",offset:.55},{transform:"translateY(-6px) scale(1.03)",offset:.75},
+    {transform:"translateY(0) scale(1)"}
+  ], {duration:980, easing:"ease-out"});
+  var ticks = 0;
+  var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 9) clearInterval(tickIv); }, 95);
+  anim.onfinish = function(){
+    clearInterval(tickIv);
+    setCube(k, finalV, true);
+    beep(150, 0.08, "sine", 0.06);
+    if (done) done();
+  };
+}
+function refreshPods(){
+  var order = state && state.started ? state.order : [];
+  ORDER.forEach(function(k){
+    var P = pods[k]; if (!P) return;
+    var seated = order.indexOf(k) >= 0;
+    var isTurn = seated && state && !state.over && current().key === k;
+    P.pod.classList.toggle("seated", seated);
+    P.pod.classList.toggle("active", !!isTurn);
+    var mine = false;
+    if (isTurn && state && !state.rolling && !state.moving && !state.dice){
+      if (NET.active) mine = (k === NET.myColor) || (NET.isHost && !!NET.botSeats[k]);
+      else mine = !isBot(k);
+    }
+    P.pod.classList.toggle("mine", !!mine);
+    if (seated && state){
+      P.name.textContent = state.players[k].name;
+      var lr = lastRoll[k];
+      P.sub.textContent = isTurn ? "Playing now" : (lr ? "Rolled " + lr : COLORS[k].name + " dice");
+    } else {
+      P.name.textContent = COLORS[k].name;
+      P.sub.textContent = "Waiting";
+    }
+    if (!isTurn){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); }
+  });
+}
+function onPodClick(k){
+  if (!state || state.over || state.rolling || state.moving || state.dice) return;
+  if (current().key !== k) return;
+  if (NET.active){
+    if (k === NET.myColor || (NET.isHost && NET.botSeats[k])) rollDice();
+    return;
+  }
+  if (!isBot(k)) rollDice();
+}
+buildPods();
+var rollBtn = document.getElementById("rollBtn"), diceMsg = document.getElementById("diceMsg");
+var turnBanner = document.getElementById("turnBanner");
+
+/* ================= Turn timer — 20s ring around the current dice ================= */
+var TURN_SECONDS = 20;
+var turnTimer = { endsAt:0, dur:TURN_SECONDS*1000, phase:"roll", iv:null };
+function timerAuthority(){ return !NET.active || NET.isHost; }
+function startTurnTimer(phase){
+  stopTurnTimer(false);
+  if (!state || state.over || !state.started) return;
+  turnTimer.phase = phase || "roll";
+  turnTimer.dur = TURN_SECONDS * 1000;
+  turnTimer.endsAt = Date.now() + turnTimer.dur;
+  if (NET.active && NET.isHost){ state.timerEndsAt = turnTimer.endsAt; state.timerPhase = turnTimer.phase; netBroadcast(); }
+  turnTimer.iv = setInterval(tickTimer, 100);
+  tickTimer();
+}
+function stopTurnTimer(clearRing){
+  if (turnTimer.iv) clearInterval(turnTimer.iv);
+  turnTimer.iv = null; turnTimer.endsAt = 0;
+  if (clearRing !== false){
+    ORDER.forEach(function(k){ var P = pods[k]; if (P){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); P.num.textContent = TURN_SECONDS; } });
+  }
+}
+function tickTimer(){
+  if (!state || state.over){ stopTurnTimer(); return; }
+  var endsAt = turnTimer.endsAt;
+  if (NET.active && !NET.isHost) endsAt = state.timerEndsAt || 0;
+  if (!endsAt) return;
+  var remain = Math.max(0, endsAt - Date.now());
+  var frac = Math.min(1, remain / (TURN_SECONDS*1000));
+  var k = current().key, P = pods[k];
+  if (P){
+    P.ringFg.style.strokeDashoffset = (RING_C * (1 - frac)).toFixed(1);
+    P.ring.classList.toggle("low", remain <= 5000);
+    P.num.textContent = Math.ceil(remain/1000);
+  }
+  if (remain <= 0 && timerAuthority() && !state.rolling && !state.moving){
+    stopTurnTimer();
+    onTurnTimeout();
+  }
+}
+function onTurnTimeout(){
+  if (!state || state.over) return;
+  var p = current();
+  logMsg("<b>"+escapeHtml(p.name)+"</b> ran out of time — a bot plays this turn.");
+  if (!state.dice){
+    rollDice(); /* the bot roll; the move-phase timer then lets the bot move */
+  } else if (state.movable && state.movable.length){
+    botMove();
+  }
+}
+
+/* ================= Fullscreen play mode ================= */
+function enterPlayMode(fromGesture){
+  document.body.classList.add("playing");
+  document.body.classList.remove("chat-open");
+  if (fromGesture && document.documentElement.requestFullscreen){
+    try{ var pr = document.documentElement.requestFullscreen(); if (pr && pr.catch) pr.catch(function(){}); }catch(e){}
+  }
+  window.scrollTo(0,0);
+}
+function exitPlayMode(){
+  document.body.classList.remove("playing","chat-open");
+  if (document.fullscreenElement && document.exitFullscreen){ try{ document.exitFullscreen(); }catch(e){} }
+  document.getElementById("setupPanel").scrollIntoView({behavior:"smooth", block:"center"});
+}
+document.getElementById("exitBtn").addEventListener("click", exitPlayMode);
+document.getElementById("fsBtn").addEventListener("click", function(){
+  if (document.fullscreenElement){ if (document.exitFullscreen) document.exitFullscreen(); }
+  else if (document.documentElement.requestFullscreen){ try{ document.documentElement.requestFullscreen(); }catch(e){} }
+});
+document.getElementById("chatToggleBtn").addEventListener("click", function(){
+  document.body.classList.toggle("chat-open");
+  if (document.body.classList.contains("chat-open")) document.getElementById("chatInput").focus({preventScroll:true});
+});
+
+function updateTurnUI(){
+  if (!state || !state.started){ rollBtn.disabled = true; refreshPods(); return; }
+  if (state.over){ turnBanner.innerHTML = "Game over"; rollBtn.disabled = true; refreshPods(); return; }
+  if (NET.active){
+    var pp = current(), cc = COLORS[pp.key], mine = pp.key === NET.myColor;
+    turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cc.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(pp.name)+'</b>&nbsp;to play' + (mine ? ' — your turn' : '');
+    rollBtn.disabled = !mine || state.rolling || state.moving || !!state.dice;
+    rollBtn.textContent = mine ? (state.dice ? pp.name + " rolled " + state.dice : "Roll Dice") : pp.name + "'s turn";
+    diceMsg.textContent = mine ? "Tap your dice at your corner, then tap a glowing token. You have " + TURN_SECONDS + " seconds per turn." : "Watch " + pp.name + "'s dice at their corner — their roll and moves show live.";
+    renderPlayers(); refreshPods();
+    return;
+  }
+  var p = current(), cfg = COLORS[p.key];
+  turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cfg.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(p.name)+'</b>&nbsp;to play';
+  rollBtn.disabled = isBot(p.key) || state.rolling || state.moving || !!state.dice;
+  rollBtn.textContent = isBot(p.key) ? p.name + " is thinking…" : (state.dice ? "Rolled " + state.dice : "Roll Dice");
+  diceMsg.textContent = isBot(p.key) ? "Bot turn — watch their dice at their corner of the board." : "Tap your dice at your corner, then tap a glowing token. " + TURN_SECONDS + "s per turn — a bot plays if time runs out.";
+  renderPlayers(); refreshPods();
+}
+
+function rollDice(){
+  if (!state || state.over || state.rolling || state.moving || state.dice) return;
+  if (NET.active && !NET.isHost){ netSendAction({type:"roll"}); return; }
+  stopTurnTimer();
+  state.rolling = true; updateTurnUI();
+  var p0 = current();
+  var v = 1 + Math.floor(Math.random()*6);
+  /* the tumbling cube shows the roll on the current player's own corner dice */
+  animateDiceRoll(p0.key, v, function(){
+    state.dice = v; lastRoll[p0.key] = v;
+    state.rolling = false;
+    var p = current();
+    if (v === 6){ state.sixChain++; } else { state.sixChain = 0; }
+    if (state.sixChain >= 3){
+      logMsg("<b>"+escapeHtml(p.name)+"</b> rolled three 6s in a row — turn cancelled.");
+      botSay(p, "three6");
+      if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
+      state.sixChain = 0; state.dice = 0;
+      setTimeout(nextTurn, 650); return;
+    }
+    state.movable = movableTokens(p, v);
+    if (state.movable.length === 0){
+      diceMsg.textContent = p.name + " rolled " + v + " — no token can move.";
+      logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+v+" — no move possible.");
+      if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
+      setTimeout(nextTurn, 800); return;
+    }
+    diceMsg.textContent = p.name + " rolled " + v + ". " + (isBot(p.key) ? "" : "Tap a glowing token.");
+    renderTokens();
+    if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
+    updateTurnUI();
+    if (isBot(p.key)) setTimeout(botMove, 620);
+    else startTurnTimer("move"); /* fresh clock to choose a token, else the bot moves */
+  });
+}
+function movableTokens(p, v){
+  var out = [];
+  p.tokens.forEach(function(t, ti){
+    if (t === 56) return;
+    if (t === -1){ if (v === 6) out.push(ti); return; }
+    if (t + v <= 56) out.push(ti);
+  });
+  return out;
+}
+function onTokenClick(k, ti){
+  if (!state || state.over || state.moving || state.rolling) return;
+  var p = current();
+  if (NET.active){
+    if (p.key !== k || state.movable.indexOf(ti) < 0) return;
+    if (k === NET.myColor){
+      if (NET.isHost) doMove(p, ti);
+      else netSendAction({type:"move", token:ti});
+    } else if (NET.isHost && NET.botSeats[k]){
+      doMove(p, ti);
+    }
+    return;
+  }
+  if (p.key !== k || isBot(k)) return;
+  if (state.movable.indexOf(ti) < 0) return;
+  doMove(p, ti);
+}
+function doMove(p, ti){
+  stopTurnTimer();
+  state.moving = true; state.movable = [];
+  var v = state.dice, t = p.tokens[ti];
+  var extra = false;
+  function finishMove(){
+    state.moving = false;
+    var captured = false, homed = false;
+    var nt = p.tokens[ti];
+    if (nt === 56){ homed = true; sfx.home(); logMsg("<b>"+escapeHtml(p.name)+"</b> brought a token home."); }
+    else if (nt >= 0 && nt <= 50){
+      var absIdx = (COLORS[p.key].start + nt) % 52;
+      if (!SAFE[absIdx]){
+        state.order.forEach(function(ok){
+          if (ok === p.key) return;
+          if (mode==="team" && teamOf(ok)===teamOf(p.key)) return;
+          var op = state.players[ok];
+          op.tokens.forEach(function(ot, oti){
+            if (ot>=0 && ot<=50 && ((COLORS[ok].start + ot)%52) === absIdx){
+              op.tokens[oti] = -1; captured = true;
+              logMsg("<b>"+escapeHtml(p.name)+"</b> captured <b>"+escapeHtml(op.name)+"</b>'s token!");
+              sysChat(p.name + " captured " + op.name + "'s token.");
+              botSay(op, "captured");
+            }
+          });
+        });
+        if (captured) sfx.capture();
+      }
+    }
+    renderTokens(); renderPlayers();
+    if (NET.active && NET.isHost) netBroadcast();
+    if (checkWin(p)) return;
+    extra = (v === 6) || captured || homed;
+    state.dice = 0;
+    if (extra){
+      logMsg("<b>"+escapeHtml(p.name)+"</b> earns an extra turn.");
+      updateTurnUI(); startTurnTimer("roll"); maybeBotTurn(true);
+    } else {
+      nextTurn();
+    }
+  }
+  if (t === -1){
+    p.tokens[ti] = 0; sfx.out(); renderTokens();
+    setTimeout(finishMove, 260);
+    return;
+  }
+  var steps = v;
+  var iv = setInterval(function(){
+    if (steps <= 0){ clearInterval(iv); setTimeout(finishMove, 120); return; }
+    p.tokens[ti]++; steps--; sfx.hop(); renderTokens();
+  }, 175);
+}
+function nextTurn(){
+  if (!state || state.over) return;
+  state.dice = 0; state.movable = [];
+  do { state.turnIdx = (state.turnIdx + 1) % state.order.length; }
+  while (state.players[state.order[state.turnIdx]].finished);
+  sfx.turn();
+  renderTokens(); updateTurnUI();
+  if (NET.active && NET.isHost) netBroadcast();
+  startTurnTimer("roll");
+  maybeBotTurn();
+}
+function checkWin(p){
+  if (p.tokens.every(function(t){return t===56;})){
+    p.finished = true;
+    if (state.finishedOrder.indexOf(p.key)<0) state.finishedOrder.push(p.key);
+    if (mode === "team"){
+      var t = teamOf(p.key);
+      var teamDone = state.order.filter(function(k){return teamOf(k)===t;})
+        .every(function(k){ return state.players[k].tokens.every(function(x){return x===56;}); });
+      if (teamDone){ endGame("Team " + t + " wins the match!"); return true; }
+      logMsg("<b>"+escapeHtml(p.name)+"</b> finished all tokens — waiting on the team partner.");
+      nextTurn(); return true;
+    }
+    var remaining = state.order.filter(function(k){ return !state.players[k].finished; });
+    if (remaining.length <= 1){ endGame(p.name + " wins the game!"); return true; }
+    logMsg("<b>"+escapeHtml(p.name)+"</b> finished! Rank #" + state.finishedOrder.length + ".");
+    sysChat(p.name + " finished all four tokens home.");
+    nextTurn(); return true;
+  }
+  return false;
+}
+function endGame(text){
+  stopTurnTimer();
+  state.over = true; state.movable = [];
+  if (NET.active && NET.isHost){ NET.winnerText = text; netBroadcast(); }
+  var wb = document.getElementById("winnerBanner");
+  wb.style.display = "block"; wb.textContent = "🏆 " + text;
+  turnBanner.innerHTML = "<b>Game over</b>";
+  rollBtn.disabled = true;
+  logMsg("<b>"+escapeHtml(text)+"</b>");
+  sysChat(text);
+  sfx.win(); confetti();
+  renderPlayers(); renderTokens();
+}
+function confetti(){
+  var cols = ["#00a651","#f7c600","#ed1c24","#1b9bf0"];
+  for (var i=0;i<70;i++){
+    var s = document.createElement("span");
+    s.className = "confetti";
+    s.style.left = Math.random()*100+"vw";
+    s.style.background = cols[i%cols.length];
+    s.style.animationDuration = (1.6+Math.random()*1.8)+"s";
+    s.style.animationDelay = (Math.random()*0.5)+"s";
+    s.style.borderRadius = i%3? "2px":"50%";
+    document.body.appendChild(s);
+    setTimeout((function(el){return function(){el.remove();};})(s), 4200);
+  }
+}
+
+/* ================= Bot AI ================= */
+function maybeBotTurn(extra){
+  if (!state || state.over) return;
+  if (typeof NET !== "undefined" && NET.active && !NET.isHost) return;
+  var p = current();
+  if (isBot(p.key)) setTimeout(function(){ if (state && !state.over && current()===p && !state.rolling) rollDice(); }, extra?500:750);
+}
+function botMove(){
+  if (!state || state.over) return;
+  var p = current(), v = state.dice;
+  var options = state.movable.slice();
+  if (!options.length) return;
+  /* Score each option: finish > capture > leave base > enter home column > safe > advance far token > random */
+  var best = options[0], bestScore = -1e9;
+  options.forEach(function(ti){
+    var t = p.tokens[ti], score = Math.random()*4;
+    if (t === -1) score += 60;
+    else {
+      var nt = t + v;
+      if (nt === 56) score += 100;
+      else if (nt >= 51) score += 45;
+      else {
+        var absIdx = (COLORS[p.key].start + nt) % 52;
+        if (SAFE[absIdx]) score += 25;
+        state.order.forEach(function(ok){
+          if (ok===p.key) return;
+          if (mode==="team" && teamOf(ok)===teamOf(p.key)) return;
+          state.players[ok].tokens.forEach(function(ot){
+            if (ot>=0 && ot<=50 && ((COLORS[ok].start+ot)%52)===absIdx && !SAFE[absIdx]) score += 80;
+          });
+        });
+        /* avoid landing where an enemy can capture next (within 6 behind) */
+        state.order.forEach(function(ok){
+          if (ok===p.key) return;
+          state.players[ok].tokens.forEach(function(ot){
+            if (ot>=0 && ot<=50){
+              var oa = (COLORS[ok].start+ot)%52;
+              var behind = (absIdx - oa + 52) % 52;
+              if (behind>=1 && behind<=6 && !SAFE[absIdx]) score -= 18;
+            }
+          });
+        });
+        score += nt * 0.35;
+      }
+    }
+    if (score > bestScore){ bestScore = score; best = ti; }
+  });
+  doMove(p, best);
+}
+var BOT_LINES = {
+  three6:["Three sixes — bad luck!","So close. My turn is gone."],
+  captured:["Hey! You sent my token home.","Ouch, that hurts. Watch out now."],
+  start:["Good game, everyone!","Let's play — may the best player win."]
+};
+function botSay(p, kind){
+  if (!isBot(p.key)) return;
+  var lines = BOT_LINES[kind]; if (!lines) return;
+  if (Math.random() > 0.55) return;
+  var line = lines[Math.floor(Math.random()*lines.length)];
+  setTimeout(function(){ addChat(p.name, COLORS[p.key].hex, line, false); }, 700);
+}
+
+/* ================= Log & chat ================= */
+var logEl = document.getElementById("log");
+function logMsg(html){
+  if (typeof NET !== "undefined" && NET.active && NET.isHost){
+    /* network peers get plain text only — never markup */
+    netPublish("log", {text: String(html).replace(/<[^>]*>/g, "")});
+  }
+  var d = document.createElement("div"); d.innerHTML = html;
+  logEl.prepend(d);
+  while (logEl.children.length > 40) logEl.lastChild.remove();
+}
+function clearLog(){ logEl.innerHTML = ""; }
+function logPlain(text){
+  var d = document.createElement("div"); d.textContent = text;
+  logEl.prepend(d);
+  while (logEl.children.length > 40) logEl.lastChild.remove();
+}
+var chatBox = document.getElementById("chatBox");
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function addChat(who, color, text, me){
+  /* color may arrive from the network — only a plain hex value may reach the style attribute */
+  var safeColor = /^#[0-9a-fA-F]{6}$/.test(color || "") ? color : "#00703a";
+  var d = document.createElement("div");
+  d.className = "msg" + (me ? " me":"");
+  d.innerHTML = '<div class="who" style="color:'+safeColor+'">'+escapeHtml(who)+'</div>'+escapeHtml(text);
+  chatBox.appendChild(d); chatBox.scrollTop = chatBox.scrollHeight;
+}
+function sysChat(text){
+  var d = document.createElement("div"); d.className = "msg sys"; d.textContent = text;
+  chatBox.appendChild(d); chatBox.scrollTop = chatBox.scrollHeight;
+}
+function clearChatSys(){ /* keep welcome */ }
+document.getElementById("chatForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var inp = document.getElementById("chatInput");
+  var text = inp.value.trim(); if (!text) return;
+  var myName = (document.getElementById("nameInput").value||"You").trim() || "You";
+  inp.value = "";
+  if (NET.active){
+    netPublish("chat", {from:NET.clientId, name:myDisplayName(), color: NET.myColor ? COLORS[NET.myColor].hex : "#00703a", text:text});
+    return;
+  }
+  addChat(myName, "#00703a", text, true);
+  /* a bot replies now and then in single / team mode */
+  if (state && (mode==="single" || mode==="team") && Math.random()<0.4){
+    var bots = state.order.filter(isBot);
+    if (bots.length){
+      var bk = bots[Math.floor(Math.random()*bots.length)];
+      var replies = ["Haha, let's see who wins!","Nice move earlier.","I am coming for your tokens.","Good luck — you will need it.","This game is getting exciting!"];
+      setTimeout(function(){ addChat(state.players[bk].name, COLORS[bk].hex, replies[Math.floor(Math.random()*replies.length)], false); }, 1100);
+    }
+  }
+});
+function floatEmoji(e){
+  var s = document.createElement("span");
+  s.className = "float-emoji"; s.textContent = e;
+  s.style.left = (30 + Math.random()*40) + "vw"; s.style.bottom = "18vh";
+  document.body.appendChild(s);
+  setTimeout(function(){ s.remove(); }, 1700);
+  beep(880, 0.07, "sine", 0.05);
+}
+document.querySelectorAll(".reactions button").forEach(function(b){
+  b.addEventListener("click", function(){
+    var e = b.dataset.emoji;
+    if (typeof NET !== "undefined" && NET.active){
+      netPublish("chat", {from:NET.clientId, name:myDisplayName(), color: NET.myColor ? COLORS[NET.myColor].hex : "#00703a", text:e, react:true});
+      return;
+    }
+    floatEmoji(e);
+    var myName = (document.getElementById("nameInput").value||"You").trim() || "You";
+    addChat(myName, "#00703a", e, true);
+  });
+});
+document.getElementById("chatJumpBtn").addEventListener("click", function(){
+  if (document.body.classList.contains("playing")){
+    document.body.classList.add("chat-open");
+    document.getElementById("chatInput").focus({preventScroll:true});
+    return;
+  }
+  document.getElementById("chatPanel").scrollIntoView({behavior:"smooth", block:"center"});
+  document.getElementById("chatInput").focus({preventScroll:true});
+});
+
+/* ================= Voice chat (WebRTC mesh in online rooms) ================= */
+var voiceOn = false, micStream = null, analyser = null, meterRAF = null;
+var voiceBtn = document.getElementById("voiceBtn"), voiceLbl = document.getElementById("voiceLbl"), meter = document.getElementById("meter");
+function peerIdFor(color){ return "ludoadda-v1-" + NET.code + "-" + color; }
+function voicePeerColors(){
+  var cols = [];
+  if (state && state.started) cols = state.order.slice();
+  else cols = NET.seats.map(function(s){ return s.color; });
+  return cols.filter(function(c){ return c !== NET.myColor; });
+}
+function attachCall(call){
+  NET.peerCalls[call.peer] = call;
+  call.on("stream", function(remote){
+    var a = document.getElementById("audio-" + call.peer);
+    if (!a){ a = document.createElement("audio"); a.id = "audio-" + call.peer; a.autoplay = true; a.setAttribute("playsinline",""); document.body.appendChild(a); }
+    a.srcObject = remote;
+    var pr = a.play(); if (pr && pr.catch) pr.catch(function(){});
+  });
+  call.on("close", function(){
+    var a = document.getElementById("audio-" + call.peer);
+    if (a) a.remove();
+    delete NET.peerCalls[call.peer];
+  });
+}
+function ensurePeer(){
+  if (NET.peer) return NET.peer;
+  if (typeof Peer === "undefined" || !NET.myColor || !NET.code) return null;
+  var peer = new Peer(peerIdFor(NET.myColor));
+  NET.peer = peer;
+  peer.on("call", function(call){
+    if (micStream) call.answer(micStream);
+    else call.answer();
+    attachCall(call);
+  });
+  peer.on("open", function(){ callPeers(); });
+  peer.on("error", function(){ /* id clash or broker issue — voice retries on next toggle */ });
+  return peer;
+}
+function callPeers(){
+  if (!voiceOn || !NET.active || !micStream) return;
+  var peer = ensurePeer(); if (!peer) return;
+  voicePeerColors().forEach(function(color){
+    var id = peerIdFor(color);
+    if (NET.peerCalls[id]) return;
+    try{ var call = peer.call(id, micStream); if (call) attachCall(call); }catch(e){}
+  });
+}
+voiceBtn.addEventListener("click", function(){
+  if (voiceOn){ stopVoice(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    document.getElementById("voiceNote").textContent = "Voice chat is not supported in this browser. Try Chrome or Safari on your phone.";
+    return;
+  }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+    micStream = stream; voiceOn = true;
+    voiceBtn.classList.add("live"); voiceLbl.textContent = "Voice On — Tap to Mute";
+    meter.style.display = "block";
+    try{
+      if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      var src = actx.createMediaStreamSource(stream);
+      analyser = actx.createAnalyser(); analyser.fftSize = 256;
+      src.connect(analyser);
+      var data = new Uint8Array(analyser.frequencyBinCount);
+      var bar = meter.querySelector("i");
+      (function loop(){
+        if (!voiceOn) return;
+        analyser.getByteFrequencyData(data);
+        var avg = 0; for (var i=0;i<data.length;i++) avg += data[i];
+        bar.style.width = Math.min(100, (avg/data.length)*2.4) + "%";
+        meterRAF = requestAnimationFrame(loop);
+      })();
+    }catch(e){}
+    if (NET.active){
+      if (typeof Peer === "undefined") document.getElementById("voiceNote").textContent = "The voice service could not load. Your microphone is on, but voice could not connect — check your connection and reload.";
+      else { ensurePeer(); setTimeout(callPeers, 600); }
+      sysChat("You joined the voice chat.");
+    } else {
+      document.getElementById("voiceNote").textContent = "Your microphone is on. In an online room, Voice Chat connects you live with the other players — the meter shows your voice level.";
+    }
+  }).catch(function(){
+    document.getElementById("voiceNote").textContent = "Microphone permission was denied. Allow microphone access in your browser settings, then tap Voice Chat again.";
+  });
+});
+function stopVoice(){
+  voiceOn = false;
+  if (meterRAF) cancelAnimationFrame(meterRAF);
+  if (micStream) micStream.getTracks().forEach(function(t){ t.stop(); });
+  micStream = null;
+  if (typeof NET !== "undefined"){
+    Object.keys(NET.peerCalls || {}).forEach(function(id){
+      try{ NET.peerCalls[id].close(); }catch(e){}
+      var a = document.getElementById("audio-" + id); if (a) a.remove();
+    });
+    NET.peerCalls = {};
+    if (NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer = null; }
+  }
+  voiceBtn.classList.remove("live"); voiceLbl.textContent = "Voice Chat";
+  meter.style.display = "none";
+  sysChat("You left the voice chat.");
+}
+
+/* ================= Online multiplayer (MQTT sync) ================= */
+var NET = {
+  active:false, isHost:false, client:null, code:"", myColor:null,
+  clientId:"c" + Math.random().toString(36).slice(2,10),
+  seats:[], guests:{}, botSeats:{}, started:false, winnerText:"",
+  seq:0, lastRollSeq:0, peer:null, peerCalls:{},
+  presenceTimer:null, hostTimer:null, brokerIdx:0, connectTries:0
+};
+var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+function topic(suffix){ return "ludoadda/v1/" + NET.code + "/" + suffix; }
+function myDisplayName(){ return (document.getElementById("nameInput").value||"You").trim() || "You"; }
+function netSetStatus(t){ var el = document.getElementById("netStatus"); if (el) el.textContent = t; }
+function netPublish(suffix, obj, opts){
+  if (!NET.client || !NET.active) return;
+  var o = {qos:0}; if (opts) for (var k in opts) o[k] = opts[k];
+  try{ NET.client.publish(topic(suffix), JSON.stringify(obj), o); }catch(e){}
+}
+function netSendAction(a){ a.from = NET.clientId; a.color = NET.myColor; netPublish("act", a); }
+function netPresence(online){
+  if (!NET.client) return;
+  try{ NET.client.publish(topic("presence"), JSON.stringify({clientId:NET.clientId, name:myDisplayName(), online:online}), {qos:0, retain:true}); }catch(e){}
+}
+function renderLobby(){
+  var el = document.getElementById("lobbyList"); if (!el) return;
+  if (!NET.seats.length){ el.innerHTML = ""; return; }
+  el.innerHTML = NET.seats.map(function(s){
+    var tags = COLORS[s.color].name + (s.color==="red" ? " · Host" : "") + (s.clientId===NET.clientId ? " · You" : "") + (NET.botSeats[s.color] ? " · Bot (offline)" : "");
+    return '<div class="seat"><span class="dot" style="background:'+COLORS[s.color].hex+'"></span><b>'+escapeHtml(s.name)+'</b><span class="seat-tag">'+tags+'</span></div>';
+  }).join("");
+}
+function netPublishLobby(){
+  netPublish("lobby", {seats: NET.seats.map(function(s){ return {color:s.color, name:s.name, clientId:s.clientId}; }), started: NET.started}, {retain:true});
+  renderLobby();
+}
+function netBroadcast(){
+  if (!NET.active || !NET.isHost || !state) return;
+  var snap = { started:true, seq:++NET.seq, rollSeq: state.rollSeq||0,
+    order: state.order.slice(), turnIdx: state.turnIdx, dice: state.dice||0,
+    timerEndsAt: state.timerEndsAt||0, timerPhase: state.timerPhase||"roll",
+    over: !!state.over, winner: NET.winnerText||"", botSeats: NET.botSeats, players:{} };
+  state.order.forEach(function(k){
+    var p = state.players[k];
+    snap.players[k] = {name:p.name, tokens:p.tokens.slice(), finished:!!p.finished};
+  });
+  netPublish("state", snap, {retain:true});
+}
+function netConnect(asHost){
+  if (typeof mqtt === "undefined"){
+    netSetStatus("The online service could not load. Check your internet connection and reload the page.");
+    return;
+  }
+  if (NET.client) netDisconnect(true);
+  var code = document.getElementById("roomCode").value.trim().toUpperCase();
+  NET.code = code; NET.isHost = asHost; NET.active = true; NET.started = false;
+  NET.botSeats = {}; NET.guests = {}; NET.seats = []; NET.myColor = null; NET.winnerText = "";
+  netSetStatus("Connecting to the online service…");
+  renderLobby();
+  var client = mqtt.connect(BROKERS[NET.brokerIdx % BROKERS.length], {
+    clientId: "ludoadda-" + NET.clientId + "-" + Date.now(),
+    clean: true, connectTimeout: 9000, reconnectPeriod: 3000,
+    will: { topic: topic("presence"), payload: JSON.stringify({clientId:NET.clientId, name:myDisplayName(), online:false}), qos:0, retain:true }
+  });
+  NET.client = client;
+  client.on("connect", function(){
+    NET.connectTries = 0;
+    netSetStatus(asHost ? "Room " + NET.code + " is live — share the code with your friends." : "Connected. Joining room " + NET.code + "…");
+    var subs = [topic("lobby"), topic("state"), topic("chat"), topic("log"), topic("presence")];
+    if (asHost) subs.push(topic("act"));
+    client.subscribe(subs, function(){
+      netPresence(true);
+      if (NET.presenceTimer) clearInterval(NET.presenceTimer);
+      NET.presenceTimer = setInterval(function(){ netPresence(true); }, 4000);
+      if (asHost){
+        NET.myColor = "red";
+        NET.seats = [{color:"red", name:myDisplayName(), clientId:NET.clientId}];
+        netPublishLobby();
+        if (NET.hostTimer) clearInterval(NET.hostTimer);
+        NET.hostTimer = setInterval(hostWatch, 3000);
+      }
+    });
+  });
+  client.on("message", function(t, payload){
+    var msg; try{ msg = JSON.parse(payload.toString()); }catch(e){ return; }
+    if (t === topic("presence")){ if (NET.isHost) hostOnPresence(msg); }
+    else if (t === topic("lobby")){ if (!NET.isHost) guestOnLobby(msg); }
+    else if (t === topic("act")){ if (NET.isHost) hostOnAction(msg); }
+    else if (t === topic("state")){ if (!NET.isHost) applySnapshot(msg); }
+    else if (t === topic("chat")){ onNetChat(msg); }
+    else if (t === topic("log")){ if (!NET.isHost && typeof msg.text === "string") logPlain(msg.text); }
+  });
+  client.on("error", function(){
+    if (!NET.active) return;
+    NET.connectTries++;
+    if (NET.connectTries === 2 && NET.brokerIdx === 0){
+      NET.brokerIdx = 1;
+      try{ client.end(true); }catch(e){}
+      NET.client = null;
+      netSetStatus("First server busy — trying the backup server…");
+      netConnect(asHost);
+    } else if (NET.connectTries > 4){
+      netSetStatus("Could not reach the online service. Check your connection, then tap " + (asHost ? "Create Room" : "Join Room") + " again.");
+    }
+  });
+  client.on("offline", function(){ if (NET.active) netSetStatus("Connection lost — reconnecting…"); });
+  client.on("reconnect", function(){ if (NET.active) netSetStatus("Reconnecting…"); });
+}
+function netDisconnect(silent){
+  if (NET.presenceTimer) clearInterval(NET.presenceTimer);
+  if (NET.hostTimer) clearInterval(NET.hostTimer);
+  NET.presenceTimer = NET.hostTimer = null;
+  if (NET.client){ netPresence(false); try{ NET.client.end(true); }catch(e){} }
+  NET.client = null; NET.active = false; NET.started = false;
+  NET.seats = []; NET.guests = {}; NET.botSeats = {}; NET.myColor = null;
+  if (voiceOn) stopVoice();
+  renderLobby();
+  if (!silent) netSetStatus("Disconnected. Create a room or join one to play online.");
+}
+function hostOnPresence(m){
+  if (!m || m.clientId === NET.clientId) return;
+  var g = NET.guests[m.clientId] || (NET.guests[m.clientId] = {name:"Player"});
+  if (m.name) g.name = String(m.name).replace(/[<>&"']/g, "").slice(0, 14) || "Player";
+  g.lastSeen = Date.now();
+  g.online = m.online !== false;
+  var seat = null;
+  NET.seats.forEach(function(s){ if (s.clientId === m.clientId) seat = s; });
+  if (!NET.started){
+    if (g.online && !seat && NET.seats.length < 4){
+      var used = NET.seats.map(function(s){ return s.color; });
+      var next = ["green","yellow","blue"].filter(function(c){ return used.indexOf(c) < 0; })[0];
+      if (next){
+        NET.seats.push({color:next, name:g.name, clientId:m.clientId});
+        netPublishLobby();
+        sysChat(g.name + " joined the room.");
+      }
+    } else if (seat && seat.name !== g.name){
+      seat.name = g.name; netPublishLobby();
+    }
+  } else if (g.online && seat && NET.botSeats[seat.color]){
+    NET.botSeats[seat.color] = false;
+    logMsg("<b>" + escapeHtml(seat.name) + "</b> reconnected and is playing again.");
+    renderLobby(); netBroadcast();
+  }
+}
+function hostWatch(){
+  if (!NET.active || !NET.isHost) return;
+  var now = Date.now(), changed = false;
+  NET.seats.slice().forEach(function(seat){
+    if (seat.clientId === NET.clientId) return;
+    var g = NET.guests[seat.clientId];
+    var stale = !g || g.online === false || (now - (g.lastSeen||0) > 14000);
+    if (!stale) return;
+    if (!NET.started){
+      NET.seats = NET.seats.filter(function(s){ return s !== seat; });
+      changed = true;
+    } else if (!NET.botSeats[seat.color]){
+      NET.botSeats[seat.color] = true;
+      logMsg("<b>" + escapeHtml(seat.name) + "</b> disconnected — a bot is playing their seat.");
+      renderLobby(); netBroadcast(); maybeBotTurn();
+    }
+  });
+  if (changed){ netPublishLobby(); }
+}
+function hostOnAction(a){
+  if (!state || state.over || state.rolling || state.moving) return;
+  var seat = null;
+  NET.seats.forEach(function(s){ if (s.clientId === a.from) seat = s; });
+  if (!seat || seat.color !== a.color) return;
+  var p = current();
+  if (!p || p.key !== a.color) return;
+  if (a.type === "roll"){ if (!state.dice) rollDice(); }
+  else if (a.type === "move"){ if (state.movable.indexOf(a.token) >= 0) doMove(p, a.token); }
+}
+function guestOnLobby(m){
+  NET.seats = (m.seats || []).filter(function(s){ return s && COLORS[s.color]; });
+  var mine = null;
+  NET.seats.forEach(function(s){ if (s.clientId === NET.clientId) mine = s; });
+  if (mine && NET.myColor !== mine.color){
+    NET.myColor = mine.color;
+    netSetStatus("You are in room " + NET.code + " as " + COLORS[mine.color].name + ". Waiting for the host to start the game…");
+  }
+  if (!mine && !NET.started) netSetStatus("Connected to room " + NET.code + ". If the room is full or already started, ask the host for a new code.");
+  renderLobby();
+}
+function applySnapshot(s){
+  if (!s || !s.order) return;
+  var wasStarted = !!(state && state.started);
+  if (!state || !state.started){
+    state = { players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
+      finishedOrder:[], over:false, started:true, movable:[], rollSeq:0 };
+  }
+  state.order = s.order.slice();
+  s.order.forEach(function(k){
+    state.players[k] = { key:k, name:s.players[k].name, tokens:s.players[k].tokens.slice(), finished:!!s.players[k].finished };
+  });
+  state.turnIdx = s.turnIdx;
+  state.dice = s.dice || 0;
+  state.over = !!s.over;
+  state.timerEndsAt = s.timerEndsAt || 0;
+  state.timerPhase = s.timerPhase || "roll";
+  NET.botSeats = s.botSeats || {};
+  NET.started = true;
+  var turnKey = state.order[state.turnIdx];
+  if (s.rollSeq && s.rollSeq !== NET.lastRollSeq){
+    NET.lastRollSeq = s.rollSeq;
+    if (s.dice){ lastRoll[turnKey] = s.dice; animateDiceRoll(turnKey, s.dice, null); }
+  } else if (s.dice){ lastRoll[turnKey] = s.dice; drawDice(s.dice, turnKey); }
+  /* keep the guest's timer ring running (visual only — the host enforces timeouts) */
+  if (state.timerEndsAt && !state.over){
+    if (!turnTimer.iv) turnTimer.iv = setInterval(tickTimer, 100);
+    tickTimer();
+  } else if (state.over) stopTurnTimer();
+  var p = current();
+  state.movable = (!state.over && p && p.key === NET.myColor && state.dice) ? movableTokens(p, state.dice) : [];
+  renderPlayers(); renderTokens(); updateTurnUI(); renderLobby();
+  var wb = document.getElementById("winnerBanner");
+  if (state.over && s.winner){
+    if (wb.style.display !== "block"){ sfx.win(); confetti(); }
+    wb.style.display = "block"; wb.textContent = "🏆 " + s.winner;
+  }
+  if (!wasStarted){
+    sysChat("The online game started. Good luck, everyone!");
+    enterPlayMode(false);
+  }
+  if (voiceOn) callPeers();
+}
+function onNetChat(m){
+  if (!m || typeof m.text !== "string") return;
+  var me = m.from === NET.clientId;
+  if (m.react) floatEmoji(m.text);
+  addChat(m.name || "Player", m.color || "#00703a", m.text, me);
+}
+function startOnlineGame(){
+  var cols = ORDER.filter(function(k){ return NET.seats.some(function(s){ return s.color === k; }); });
+  state = { players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
+    finishedOrder:[], over:false, started:true, movable:[], rollSeq:0 };
+  NET.seats.forEach(function(s){
+    state.players[s.color] = { key:s.color, name:s.name, tokens:[-1,-1,-1,-1], finished:false };
+  });
+  state.order = cols;
+  state.turnIdx = Math.max(0, cols.indexOf("red"));
+  NET.started = true; NET.winnerText = ""; NET.botSeats = {};
+  document.getElementById("winnerBanner").style.display = "none";
+  renderPlayers(); renderTokens(); clearLog();
+  logMsg("Online game started — <b>" + escapeHtml(current().name) + "</b> (" + COLORS[current().key].name + ") goes first.");
+  sysChat("Online game started. Good luck, everyone!");
+  netPublishLobby();
+  netBroadcast();
+  updateTurnUI();
+  startTurnTimer("roll");
+  renderLobby();
+  if (voiceOn) callPeers();
+}
+
+/* ================= Setup wiring ================= */
+var countLbl = document.getElementById("countLbl"), countSel = document.getElementById("countSel");
+document.querySelectorAll(".mode-card").forEach(function(card){
+  card.addEventListener("click", function(){
+    document.querySelectorAll(".mode-card").forEach(function(c){ c.classList.remove("sel"); c.setAttribute("aria-checked","false"); });
+    card.classList.add("sel"); card.setAttribute("aria-checked","true");
+    mode = card.dataset.mode;
+    document.getElementById("roomBlock").style.display = mode==="multi" ? "block" : "none";
+    if (mode==="single"){ countLbl.textContent = "Bot opponents"; countSel.disabled = false; }
+    if (mode==="multi"){ countLbl.textContent = "Players"; countSel.disabled = true; }
+    if (mode==="team"){ countLbl.textContent = "Players"; countSel.disabled = true; }
+    if (mode!=="multi" && NET.active) netDisconnect();
+  });
+});
+function genRoom(){
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "";
+  for (var i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
+  document.getElementById("roomCode").value = code;
+}
+document.getElementById("createRoomBtn").addEventListener("click", function(){
+  if (!document.getElementById("roomCode").value.trim()) genRoom();
+  netConnect(true);
+});
+document.getElementById("joinRoomBtn").addEventListener("click", function(){
+  var code = document.getElementById("roomCode").value.trim().toUpperCase();
+  if (code.length < 4){ netSetStatus("Enter the room code your friend shared, then tap Join Room."); return; }
+  document.getElementById("roomCode").value = code;
+  netConnect(false);
+});
+document.getElementById("copyRoomBtn").addEventListener("click", function(){
+  var inp = document.getElementById("roomCode");
+  var btn = this;
+  function done(){ btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = "Copy"; }, 1400); }
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, done);
+  else { inp.select(); try{ document.execCommand("copy"); }catch(e){} done(); }
+});
+document.getElementById("startBtn").addEventListener("click", function(){
+  if (NET.active){
+    if (!NET.isHost){ netSetStatus("You are in the room — the host presses Start Game when everyone has joined."); return; }
+    if (NET.seats.length < 2){ netSetStatus("Wait for at least one friend to join your room before starting."); return; }
+    document.getElementById("winnerBanner").style.display = "none";
+    startOnlineGame();
+    enterPlayMode(true);
+    return;
+  }
+  if (mode === "multi"){
+    netSetStatus("Multiplayer is played online — create a room or join one with a code first.");
+    document.getElementById("roomBlock").scrollIntoView({behavior:"smooth", block:"center"});
+    return;
+  }
+  document.getElementById("winnerBanner").style.display = "none";
+  newGame();
+  enterPlayMode(true);
+});
+document.getElementById("newBtn").addEventListener("click", function(){
+  document.getElementById("setupPanel").scrollIntoView({behavior:"smooth", block:"center"});
+});
+rollBtn.addEventListener("click", rollDice);
+
+/* rules dialog */
+var dlg = document.getElementById("rulesDlg");
+function openRules(){ if (dlg.showModal) dlg.showModal(); }
+document.getElementById("rulesBtn").addEventListener("click", openRules);
+document.getElementById("rulesBtn2").addEventListener("click", openRules);
+document.getElementById("rulesClose").addEventListener("click", function(){ dlg.close(); });
+
+/* sound toggle */
+document.getElementById("soundBtn").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.setAttribute("aria-pressed", soundOn ? "true":"false");
+  document.getElementById("soundLbl").textContent = soundOn ? "Sound On" : "Sound Off";
+  if (soundOn) beep(660, 0.08, "sine", 0.06);
+});
+
+renderPlayers();
+</script>
+</body>
+</html>
