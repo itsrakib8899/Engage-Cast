@@ -194,35 +194,28 @@
     .dice-face.f5{transform:rotateX(-90deg) translateZ(20px)}
   }
 
-  /* ---------- fullscreen play mode (phone-first) ---------- */
-  .play-bar{display:none;width:min(100%,600px);align-items:center;gap:8px}
-  .play-bar .pb-btn{background:#22335f;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.3)}
-  body.playing{background-color:#0f1830}
-  body.playing .wrap{max-width:none;padding:0;margin:0}
-  body.playing header.top,body.playing .col-left{display:none}
-  body.playing .layout{display:block}
-  body.playing .board-zone{min-height:100dvh;justify-content:center;padding:10px 8px calc(10px + env(safe-area-inset-bottom));gap:9px;
-    background:radial-gradient(120% 90% at 50% 0%,rgba(64,96,178,.35),rgba(0,0,0,0) 70%)}
-  body.playing .play-bar{display:flex}
-  body.playing .turn-banner{color:#fff;font-size:15px;min-height:0;flex:1;text-align:left}
-  body.playing .turn-banner .pill{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:none}
-  body.playing .board-stage{width:min(98vw,600px,calc(100dvh - 332px))}
-  body.playing .board-frame{width:100%}
-  body.playing .dice-bar,body.playing .quick-actions,body.playing .winner-banner{width:min(98vw,600px)}
-  body.playing .col-right{position:fixed;left:0;right:0;bottom:0;z-index:80;transform:translateY(106%);transition:transform .28s ease;padding:0 8px 8px}
-  body.playing.chat-open .col-right{transform:none}
-  body.playing .col-right .panel{max-height:72dvh;display:flex;flex-direction:column;border-radius:18px 18px 12px 12px}
-  body.playing .col-right .chat-box{height:auto;flex:1;min-height:120px}
-  @media (max-height:560px){ body.playing .board-stage{width:min(98vw,calc(100dvh - 272px))} }
-  .quick-actions{display:flex;gap:9px;width:min(100%,600px)}
-  .qa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#22335f;
-    border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 6px;font-size:13.5px;font-weight:700;min-height:3rem;
+  /* ---------- setup-first flow: only the setup page shows until Start Game ---------- */
+  body:not(.in-game) .layout{grid-template-columns:minmax(0,560px);justify-content:center}
+  body:not(.in-game) .board-zone,body:not(.in-game) .col-right,body:not(.in-game) #playersPanel{display:none}
+  body.in-game #setupPanel{display:none}
+  .game-bar{display:flex;width:min(100%,600px);align-items:center;gap:8px}
+  .game-bar .gb-btn{background:#22335f;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  .voice-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .voice-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#22335f;
+    border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:13.5px;font-weight:700;min-height:2.8rem;
     box-shadow:0 2px 6px rgba(0,0,0,.3)}
-  .qa-btn svg{width:18px;height:18px}
-  .qa-btn.live{border-color:var(--gold);color:#ffd35c}
-  .qa-btn.live .rec{background:#ff5252 !important}
+  .voice-btn svg{width:18px;height:18px}
+  .voice-btn.live{border-color:var(--gold);color:#ffd35c}
   .meter{height:6px;background:#33477c;border-radius:99px;overflow:hidden;width:64px;display:none}
   .meter i{display:block;height:100%;width:0%;background:var(--accent);transition:width .08s}
+  /* ---------- manual team picker ---------- */
+  .team-pick{display:flex;gap:8px}
+  .team-pick button{flex:1;border-radius:10px;padding:10px 8px;font-size:14px;font-weight:800;background:#22335f;border:1.5px solid var(--line);color:var(--ink)}
+  .team-pick button.sel{border-color:var(--gold);background:#2b3c6b;color:#ffd35c}
+  .lobby .seat .team-toggle{margin-left:auto;display:flex;gap:5px;flex:none}
+  .lobby .seat .team-toggle button{min-height:1.9rem;border-radius:99px;padding:3px 10px;font-size:11.5px;font-weight:800;background:#131f42;border:1.5px solid var(--line);color:var(--muted)}
+  .lobby .seat .team-toggle button.sel{border-color:var(--gold);color:#ffd35c;background:#2b3c6b}
+  .lobby .seat .team-toggle button:disabled{opacity:.45;cursor:default}
 
   /* ---------- log / chat ---------- */
   .log{max-height:150px;overflow-y:auto;font-size:12.8px;line-height:1.55;color:var(--muted);display:flex;flex-direction:column;gap:3px}
@@ -294,7 +287,7 @@
           </button>
           <button class="mode-card" type="button" data-mode="team" role="radio" aria-checked="false">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1b9bf0" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg></span>
-            <span><b>Team Up · 2 vs 2 Online</b><span>Four friends, one room, two teams — Red + Yellow vs Green + Blue. Join the same room code and you are teamed automatically. First team to bring all 8 tokens home wins.</span></span>
+            <span><b>Team Up · 2 vs 2 Online</b><span>Four friends, one room, two teams. Join the same room code, then each player picks Team A or Team B by hand in the lobby — nothing is assigned automatically. First team to bring all 8 tokens home wins.</span></span>
           </button>
         </div>
 
@@ -319,15 +312,23 @@
             <button type="button" class="btn-room alt" id="joinRoomBtn">Join Room</button>
           </div>
           <p class="net-status" id="netStatus">Create a room and share the code with your friends, or enter a friend's code and tap Join Room. Everyone needs an internet connection.</p>
+          <div id="teamPickBlock" style="display:none">
+            <label class="f">Your team — pick it yourself</label>
+            <div class="team-pick" role="radiogroup" aria-label="Your team">
+              <button type="button" id="teamABtn" role="radio" aria-checked="false">Team A</button>
+              <button type="button" id="teamBBtn" role="radio" aria-checked="false">Team B</button>
+            </div>
+            <p class="hint">Teams are never assigned automatically. In the lobby below, every player picks Team A or Team B (the host can also tap a seat's A / B to arrange the teams). Two players per team — the host can start once both teams have two players; any seat nobody took is filled by a bot on the smaller team.</p>
+          </div>
           <div class="lobby" id="lobbyList"></div>
-          <p class="hint">The host presses Start Game once everyone has joined. In a Team Up room the four seats form two teams automatically (Red + Yellow vs Green + Blue), and any empty seat is filled by a bot so the 2 vs 2 match can always start. If a player disconnects mid-game, a bot takes over their seat so the match can finish.</p>
+          <p class="hint">The host presses Start Game once everyone has joined and, in a Team Up room, everyone has picked a team. If a player disconnects mid-game, a bot takes over their seat so the match can finish.</p>
         </div>
 
         <button class="btn-gold" id="startBtn" type="button">Start Game</button>
         <button class="btn-ghost" id="rulesBtn2" type="button">How to Play</button>
       </section>
 
-      <section class="panel">
+      <section class="panel" id="playersPanel">
         <h2>Players</h2>
         <div class="players" id="players"></div>
         <h3>Game Log</h3>
@@ -337,10 +338,8 @@
 
     <!-- CENTER: board -->
     <div class="board-zone">
-      <div class="play-bar">
-        <button class="pb-btn" id="exitBtn" type="button">← Exit</button>
-        <button class="pb-btn" id="fsBtn" type="button">⛶ Fullscreen</button>
-        <button class="pb-btn" id="chatToggleBtn" type="button" style="margin-left:auto">Chat</button>
+      <div class="game-bar">
+        <button class="gb-btn" id="exitBtn" type="button">← Back to Setup</button>
       </div>
       <div class="turn-banner"><span class="pill" id="turnBanner">Choose a mode and press <b>Start Game</b></span></div>
       <div class="winner-banner" id="winnerBanner"></div>
@@ -351,22 +350,7 @@
         </div>
         <div class="pod-row" id="podRowBottom"></div>
       </div>
-      <div class="dice-bar">
-        <button class="roll-btn" id="rollBtn" type="button" disabled>Roll Dice</button>
-        <div class="dice-msg" id="diceMsg">Start a game to roll. Each player's dice sits at their corner of the board.</div>
-      </div>
-      <div class="quick-actions">
-        <button class="qa-btn" id="voiceBtn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-          <span id="voiceLbl">Voice Chat</span>
-          <span class="meter" id="meter"><i></i></span>
-        </button>
-        <button class="qa-btn" id="chatJumpBtn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/></svg>
-          Chat
-          <span class="rec" style="width:8px;height:8px;border-radius:50%;background:transparent"></span>
-        </button>
-      </div>
+      <p class="hint" style="width:min(100%,600px);margin:0">Tap the dice at your corner of the board to roll, then tap a glowing token to move it.</p>
     </div>
 
     <!-- RIGHT: chat -->
@@ -387,6 +371,13 @@
           <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off" aria-label="Message" />
           <button type="submit">Send</button>
         </form>
+        <div class="voice-row">
+          <button class="voice-btn" id="voiceBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+            <span id="voiceLbl">Voice Chat</span>
+          </button>
+          <span class="meter" id="meter"><i></i></span>
+        </div>
         <p class="hint" id="voiceNote">Voice chat uses your microphone in this browser. Tap Voice Chat, allow the microphone, and talk — the meter shows your voice level.</p>
       </section>
     </div>
@@ -538,7 +529,15 @@ function humanColor(){
   if (typeof NET !== "undefined" && NET.active) return NET.myColor;
   return mode === "single" ? "blue" : "red";
 }
-function teamOf(k){ return (k==="red"||k==="yellow") ? "A" : "B"; }
+function teamOf(k){
+  /* Teams are picked by hand in the lobby — never assigned from the seat colour.
+     state.teams (in a running game) and the lobby seats are the source of truth. */
+  if (state && state.teams && state.teams[k]) return state.teams[k];
+  if (typeof NET !== "undefined" && NET.seats){
+    for (var i=0;i<NET.seats.length;i++) if (NET.seats[i].color===k && NET.seats[i].team) return NET.seats[i].team;
+  }
+  return (k==="red"||k==="yellow") ? "A" : "B"; /* fallback only before anyone picks */
+}
 
 function newGame(){
   var myName = (document.getElementById("nameInput").value||"You").trim() || "You";
@@ -762,7 +761,6 @@ function onPodClick(k){
   if (!isBot(k)) rollDice();
 }
 buildPods();
-var rollBtn = document.getElementById("rollBtn"), diceMsg = document.getElementById("diceMsg");
 var turnBanner = document.getElementById("turnBanner");
 
 /* ================= Turn timer — 10s ring, online games only =================
@@ -820,47 +818,31 @@ function onTurnTimeout(){
   }
 }
 
-/* ================= Fullscreen play mode ================= */
-function enterPlayMode(fromGesture){
-  document.body.classList.add("playing");
-  document.body.classList.remove("chat-open");
-  if (fromGesture && document.documentElement.requestFullscreen){
-    try{ var pr = document.documentElement.requestFullscreen(); if (pr && pr.catch) pr.catch(function(){}); }catch(e){}
-  }
+/* ================= Setup-first flow (no fullscreen anywhere) =================
+   The page opens on the Game Setup screen only. Pressing Start Game swaps
+   to the board view in the normal page; Back to Setup returns to setup. */
+function enterPlayMode(){
+  document.body.classList.add("in-game");
   window.scrollTo(0,0);
 }
 function exitPlayMode(){
-  document.body.classList.remove("playing","chat-open");
-  if (document.fullscreenElement && document.exitFullscreen){ try{ document.exitFullscreen(); }catch(e){} }
+  document.body.classList.remove("in-game");
+  window.scrollTo(0,0);
   document.getElementById("setupPanel").scrollIntoView({behavior:"smooth", block:"center"});
 }
 document.getElementById("exitBtn").addEventListener("click", exitPlayMode);
-document.getElementById("fsBtn").addEventListener("click", function(){
-  if (document.fullscreenElement){ if (document.exitFullscreen) document.exitFullscreen(); }
-  else if (document.documentElement.requestFullscreen){ try{ document.documentElement.requestFullscreen(); }catch(e){} }
-});
-document.getElementById("chatToggleBtn").addEventListener("click", function(){
-  document.body.classList.toggle("chat-open");
-  if (document.body.classList.contains("chat-open")) document.getElementById("chatInput").focus({preventScroll:true});
-});
 
 function updateTurnUI(){
-  if (!state || !state.started){ rollBtn.disabled = true; refreshPods(); return; }
-  if (state.over){ turnBanner.innerHTML = "Game over"; rollBtn.disabled = true; refreshPods(); return; }
+  if (!state || !state.started){ refreshPods(); return; }
+  if (state.over){ turnBanner.innerHTML = "Game over"; refreshPods(); return; }
   if (NET.active){
     var pp = current(), cc = COLORS[pp.key], mine = pp.key === NET.myColor;
-    turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cc.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(pp.name)+'</b>&nbsp;to play' + (mine ? ' — your turn' : '');
-    rollBtn.disabled = !mine || state.rolling || state.moving || !!state.dice;
-    rollBtn.textContent = mine ? (state.dice ? pp.name + " rolled " + state.dice : "Roll Dice") : pp.name + "'s turn";
-    diceMsg.textContent = mine ? "Tap your dice at your corner, then tap a glowing token. You have " + TURN_SECONDS + " seconds per turn." : "Watch " + pp.name + "'s dice at their corner — their roll and moves show live.";
+    turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cc.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(pp.name)+'</b>&nbsp;to play' + (mine ? ' — your turn, tap your dice (' + TURN_SECONDS + 's)' : '');
     renderPlayers(); refreshPods();
     return;
   }
   var p = current(), cfg = COLORS[p.key];
-  turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cfg.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(p.name)+'</b>&nbsp;to play';
-  rollBtn.disabled = isBot(p.key) || state.rolling || state.moving || !!state.dice;
-  rollBtn.textContent = isBot(p.key) ? p.name + " is thinking…" : (state.dice ? "Rolled " + state.dice : "Roll Dice");
-  diceMsg.textContent = isBot(p.key) ? "Bot turn — watch their dice at their corner of the board." : "Tap your dice at your corner, then tap a glowing token. No timer in Single Player — take your time.";
+  turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cfg.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(p.name)+'</b>&nbsp;to play' + (isBot(p.key) ? '' : ' — tap your dice');
   renderPlayers(); refreshPods();
 }
 
@@ -886,12 +868,12 @@ function rollDice(){
     }
     state.movable = movableTokens(p, v);
     if (state.movable.length === 0){
-      diceMsg.textContent = p.name + " rolled " + v + " — no token can move.";
+      turnBanner.innerHTML = '<b>'+escapeHtml(p.name)+'</b>&nbsp;rolled '+v+' — no move possible';
       logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+v+" — no move possible.");
       if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
       setTimeout(nextTurn, 800); return;
     }
-    diceMsg.textContent = p.name + " rolled " + v + ". " + (isBot(p.key) ? "" : "Tap a glowing token.");
+    if (!isBot(p.key)) turnBanner.innerHTML = '<b>'+escapeHtml(p.name)+'</b>&nbsp;rolled '+v+' — tap a glowing token';
     renderTokens();
     if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
     updateTurnUI();
@@ -1018,7 +1000,6 @@ function endGame(text){
   var wb = document.getElementById("winnerBanner");
   wb.style.display = "block"; wb.textContent = "🏆 " + text;
   turnBanner.innerHTML = "<b>Game over</b>";
-  rollBtn.disabled = true;
   logMsg("<b>"+escapeHtml(text)+"</b>");
   sysChat(text);
   sfx.win(); confetti();
@@ -1174,15 +1155,7 @@ document.querySelectorAll(".reactions button").forEach(function(b){
     addChat(myName, "#00703a", e, true);
   });
 });
-document.getElementById("chatJumpBtn").addEventListener("click", function(){
-  if (document.body.classList.contains("playing")){
-    document.body.classList.add("chat-open");
-    document.getElementById("chatInput").focus({preventScroll:true});
-    return;
-  }
-  document.getElementById("chatPanel").scrollIntoView({behavior:"smooth", block:"center"});
-  document.getElementById("chatInput").focus({preventScroll:true});
-});
+
 
 /* ================= Voice chat (WebRTC mesh in online rooms) ================= */
 var voiceOn = false, micStream = null, analyser = null, meterRAF = null;
@@ -1288,7 +1261,7 @@ function stopVoice(){
 
 /* ================= Online multiplayer (MQTT sync) ================= */
 var NET = {
-  active:false, isHost:false, client:null, code:"", myColor:null, roomMode:null,
+  active:false, isHost:false, client:null, code:"", myColor:null, roomMode:null, myTeam:null,
   clientId:"c" + Math.random().toString(36).slice(2,10),
   seats:[], guests:{}, botSeats:{}, started:false, winnerText:"",
   seq:0, lastRollSeq:0, peer:null, peerCalls:{},
@@ -1306,24 +1279,61 @@ function netPublish(suffix, obj, opts){
 function netSendAction(a){ a.from = NET.clientId; a.color = NET.myColor; netPublish("act", a); }
 function netPresence(online){
   if (!NET.client) return;
-  try{ NET.client.publish(topic("presence"), JSON.stringify({clientId:NET.clientId, name:myDisplayName(), online:online}), {qos:0, retain:true}); }catch(e){}
+  try{ NET.client.publish(topic("presence"), JSON.stringify({clientId:NET.clientId, name:myDisplayName(), online:online, team: NET.myTeam || ""}), {qos:0, retain:true}); }catch(e){}
 }
 function renderLobby(){
   var el = document.getElementById("lobbyList"); if (!el) return;
-  if (!NET.seats.length){ el.innerHTML = ""; return; }
-  var teamRoom = (NET.roomMode === "team");
-  el.innerHTML = NET.seats.map(function(s){
-    var tags = COLORS[s.color].name + (s.color==="red" ? " · Host" : "") + (teamRoom ? " · Team " + teamOf(s.color) : "") + (s.clientId===NET.clientId ? " · You" : "") + (String(s.clientId).indexOf("bot-")===0 ? " · Bot" : (NET.botSeats[s.color] ? " · Bot (offline)" : ""));
-    return '<div class="seat"><span class="dot" style="background:'+COLORS[s.color].hex+'"></span><b>'+escapeHtml(s.name)+'</b><span class="seat-tag">'+tags+'</span></div>';
-  }).join("");
+  el.innerHTML = "";
+  if (!NET.seats.length) return;
+  var teamRoom = (NET.roomMode === "team") || (mode === "team" && NET.active);
+  NET.seats.forEach(function(s){
+    var row = document.createElement("div");
+    row.className = "seat";
+    var tags = COLORS[s.color].name + (s.color==="red" ? " · Host" : "") + (s.clientId===NET.clientId ? " · You" : "") + (String(s.clientId).indexOf("bot-")===0 ? " · Bot" : (NET.botSeats[s.color] ? " · Bot (offline)" : ""));
+    if (teamRoom){
+      /* Manual teams: each player picks their own A / B; the host can also
+         tap a seat's A / B to arrange the teams. Nothing is auto-assigned. */
+      var canEdit = !NET.started && (NET.isHost || s.clientId === NET.clientId);
+      var tg = document.createElement("span");
+      tg.className = "team-toggle";
+      ["A","B"].forEach(function(t){
+        var b = document.createElement("button");
+        b.type = "button"; b.textContent = "Team " + t;
+        if (s.team === t) b.className = "sel";
+        b.disabled = !canEdit;
+        b.addEventListener("click", function(){ setSeatTeam(s, t); });
+        tg.appendChild(b);
+      });
+      row.innerHTML = '<span class="dot" style="background:'+COLORS[s.color].hex+'"></span><b>'+escapeHtml(s.name)+'</b>' + (s.team ? '' : '<span class="seat-tag">no team picked</span>');
+      row.appendChild(tg);
+      var tagEl = document.createElement("span");
+      tagEl.className = "seat-tag"; tagEl.textContent = tags;
+      row.appendChild(tagEl);
+    } else {
+      row.innerHTML = '<span class="dot" style="background:'+COLORS[s.color].hex+'"></span><b>'+escapeHtml(s.name)+'</b><span class="seat-tag">'+tags+'</span>';
+    }
+    el.appendChild(row);
+  });
+}
+function setSeatTeam(seat, t){
+  if (NET.started) return;
+  if (seat.clientId === NET.clientId){
+    NET.myTeam = t;
+    seat.team = t;
+    refreshTeamPick();
+    if (NET.isHost) netPublishLobby(); else netPresence(true);
+    return;
+  }
+  if (NET.isHost){ seat.team = t; netPublishLobby(); }
 }
 function netPublishLobby(){
-  netPublish("lobby", {seats: NET.seats.map(function(s){ return {color:s.color, name:s.name, clientId:s.clientId}; }), started: NET.started, roomMode: NET.roomMode || "multi"}, {retain:true});
+  netPublish("lobby", {seats: NET.seats.map(function(s){ return {color:s.color, name:s.name, clientId:s.clientId, team:s.team||""}; }), started: NET.started, roomMode: NET.roomMode || "multi"}, {retain:true});
   renderLobby();
 }
 function netBroadcast(){
   if (!NET.active || !NET.isHost || !state) return;
   var snap = { started:true, seq:++NET.seq, rollSeq: state.rollSeq||0, mode: NET.roomMode || mode,
+    teams: state.teams || null,
     order: state.order.slice(), turnIdx: state.turnIdx, dice: state.dice||0,
     timerEndsAt: state.timerEndsAt||0, timerPhase: state.timerPhase||"roll",
     over: !!state.over, winner: NET.winnerText||"", botSeats: NET.botSeats, players:{} };
@@ -1362,7 +1372,7 @@ function netConnect(asHost){
       NET.presenceTimer = setInterval(function(){ netPresence(true); }, 4000);
       if (asHost){
         NET.myColor = "red";
-        NET.seats = [{color:"red", name:myDisplayName(), clientId:NET.clientId}];
+        NET.seats = [{color:"red", name:myDisplayName(), clientId:NET.clientId, team: NET.myTeam || ""}];
         netPublishLobby();
         if (NET.hostTimer) clearInterval(NET.hostTimer);
         NET.hostTimer = setInterval(hostWatch, 3000);
@@ -1409,6 +1419,7 @@ function hostOnPresence(m){
   if (!m || m.clientId === NET.clientId) return;
   var g = NET.guests[m.clientId] || (NET.guests[m.clientId] = {name:"Player"});
   if (m.name) g.name = String(m.name).replace(/[<>&"']/g, "").slice(0, 14) || "Player";
+  if (m.team === "A" || m.team === "B") g.team = m.team;
   g.lastSeen = Date.now();
   g.online = m.online !== false;
   var seat = null;
@@ -1418,12 +1429,17 @@ function hostOnPresence(m){
       var used = NET.seats.map(function(s){ return s.color; });
       var next = ["green","yellow","blue"].filter(function(c){ return used.indexOf(c) < 0; })[0];
       if (next){
-        NET.seats.push({color:next, name:g.name, clientId:m.clientId});
+        NET.seats.push({color:next, name:g.name, clientId:m.clientId, team: g.team || ""});
         netPublishLobby();
         sysChat(g.name + " joined the room.");
       }
-    } else if (seat && seat.name !== g.name){
-      seat.name = g.name; netPublishLobby();
+    } else if (seat && (seat.name !== g.name || (g.team && seat.team !== g.team))){
+      /* A guest's own pick wins for their seat — unless the host arranged the
+         teams by hand in the lobby, the guest's next pick updates it again. */
+      seat.name = g.name;
+      if (g.team && seat.team !== g.team && seat._guestTeam !== g.team){ seat.team = g.team; }
+      seat._guestTeam = g.team || seat._guestTeam;
+      netPublishLobby();
     }
   } else if (g.online && seat && NET.botSeats[seat.color]){
     NET.botSeats[seat.color] = false;
@@ -1471,9 +1487,10 @@ function guestOnLobby(m){
         c.classList.toggle("sel", on); c.setAttribute("aria-checked", on ? "true":"false");
       });
       document.getElementById("roomBlock").style.display = "block";
+      document.getElementById("teamPickBlock").style.display = (mode === "team") ? "block" : "none";
       countSel.disabled = true; countLbl.textContent = "Players";
       netSetStatus(mode === "team"
-        ? "This is a Team Up room — Red + Yellow vs Green + Blue. Waiting for the host to start…"
+        ? "This is a Team Up room — pick Team A or Team B above (or in the lobby) before the host starts."
         : "You joined a Multiplayer room. Waiting for the host to start…");
     }
   }
@@ -1482,6 +1499,11 @@ function guestOnLobby(m){
   if (mine && NET.myColor !== mine.color){
     NET.myColor = mine.color;
     netSetStatus("You are in room " + NET.code + " as " + COLORS[mine.color].name + ". Waiting for the host to start the game…");
+  }
+  if (mine && NET.roomMode === "team"){
+    /* Follow the lobby: if the host arranged my seat onto the other team, adopt it */
+    if (mine.team && mine.team !== NET.myTeam){ NET.myTeam = mine.team; refreshTeamPick(); }
+    else if (mine.team) refreshTeamPick();
   }
   if (!mine && !NET.started) netSetStatus("Connected to room " + NET.code + ". If the room is full or already started, ask the host for a new code.");
   renderLobby();
@@ -1495,6 +1517,7 @@ function applySnapshot(s){
       finishedOrder:[], over:false, started:true, movable:[], rollSeq:0 };
   }
   state.order = s.order.slice();
+  if (s.teams) state.teams = s.teams;
   s.order.forEach(function(k){
     state.players[k] = { key:k, name:s.players[k].name, tokens:s.players[k].tokens.slice(), finished:!!s.players[k].finished };
   });
@@ -1525,7 +1548,7 @@ function applySnapshot(s){
   }
   if (!wasStarted){
     sysChat("The online game started. Good luck, everyone!");
-    enterPlayMode(false);
+    enterPlayMode();
   }
   if (voiceOn) callPeers();
 }
@@ -1537,6 +1560,24 @@ function onNetChat(m){
 }
 function startOnlineGame(){
   var teamRoom = NET.roomMode === "team";
+  if (teamRoom){
+    /* Manual teams only: every joined player must have picked Team A or B,
+       and the two picked teams must be balanced 2 vs 2 once bot seats fill
+       the empty chairs. Nothing is assigned to a human automatically. */
+    var unpicked = NET.seats.filter(function(s){ return !s.team; });
+    if (unpicked.length){
+      netSetStatus("Team Up needs everyone to pick a team first — still waiting on: " + unpicked.map(function(s){ return s.name; }).join(", ") + ". Tap Team A or Team B in the lobby.");
+      return false;
+    }
+    var countA = NET.seats.filter(function(s){ return s.team === "A"; }).length;
+    var countB = NET.seats.filter(function(s){ return s.team === "B"; }).length;
+    var emptySeats = 4 - NET.seats.length;
+    var canBalance = (countA <= 2 && countB <= 2 && countA + emptySeats >= 2 && countB + emptySeats >= 2);
+    if (!canBalance){
+      netSetStatus("Teams must be 2 vs 2. Right now Team A has " + countA + " and Team B has " + countB + " — someone needs to switch teams in the lobby before the game can start.");
+      return false;
+    }
+  }
   var cols = ORDER.filter(function(k){ return NET.seats.some(function(s){ return s.color === k; }); });
   state = { players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
     finishedOrder:[], over:false, started:true, movable:[], rollSeq:0 };
@@ -1545,13 +1586,18 @@ function startOnlineGame(){
   });
   NET.botSeats = {};
   if (teamRoom){
-    /* Team Up is always a full 2 vs 2 — any seat no friend took is filled by a bot,
-       so four friends (or two) can always play as two proper teams. */
+    state.teams = {};
+    NET.seats.forEach(function(s){ state.teams[s.color] = s.team; });
+    /* Any seat no friend took is filled by a bot on whichever team is short,
+       so the manually picked human teams stay exactly as chosen. */
     ORDER.forEach(function(k){
       if (!state.players[k]){
+        var a = ORDER.filter(function(x){ return state.teams[x] === "A"; }).length;
+        var botTeam = a < 2 ? "A" : "B";
         state.players[k] = { key:k, name:BOT_NAMES[k], tokens:[-1,-1,-1,-1], finished:false };
+        state.teams[k] = botTeam;
         NET.botSeats[k] = true;
-        NET.seats.push({color:k, name:BOT_NAMES[k], clientId:"bot-"+k});
+        NET.seats.push({color:k, name:BOT_NAMES[k], clientId:"bot-"+k, team:botTeam});
       }
     });
     cols = ORDER.slice();
@@ -1569,6 +1615,7 @@ function startOnlineGame(){
   startTurnTimer("roll");
   renderLobby();
   if (voiceOn) callPeers();
+  return true;
 }
 
 /* ================= Setup wiring ================= */
@@ -1579,12 +1626,31 @@ document.querySelectorAll(".mode-card").forEach(function(card){
     card.classList.add("sel"); card.setAttribute("aria-checked","true");
     mode = card.dataset.mode;
     document.getElementById("roomBlock").style.display = (mode==="multi" || mode==="team") ? "block" : "none";
+    document.getElementById("teamPickBlock").style.display = (mode==="team") ? "block" : "none";
     if (mode==="single"){ countLbl.textContent = "Bot opponents"; countSel.disabled = false; }
     if (mode==="multi"){ countLbl.textContent = "Players"; countSel.disabled = true; }
     if (mode==="team"){ countLbl.textContent = "Players"; countSel.disabled = true; }
     if (NET.active && mode !== NET.roomMode) netDisconnect();
   });
 });
+/* Manual team pick — your own Team A / Team B choice, chosen before or after joining */
+function refreshTeamPick(){
+  var a = document.getElementById("teamABtn"), b = document.getElementById("teamBBtn");
+  if (!a || !b) return;
+  a.classList.toggle("sel", NET.myTeam === "A"); a.setAttribute("aria-checked", NET.myTeam === "A" ? "true":"false");
+  b.classList.toggle("sel", NET.myTeam === "B"); b.setAttribute("aria-checked", NET.myTeam === "B" ? "true":"false");
+}
+function pickMyTeam(t){
+  NET.myTeam = t;
+  refreshTeamPick();
+  var mine = null;
+  NET.seats.forEach(function(s){ if (s.clientId === NET.clientId) mine = s; });
+  if (mine && !NET.started){ mine.team = t; if (NET.isHost) netPublishLobby(); else renderLobby(); }
+  if (NET.active && !NET.isHost) netPresence(true);
+  if (NET.active) netSetStatus("You picked Team " + t + ". Your seat in the lobby shows your team — the host starts once both teams have two players.");
+}
+document.getElementById("teamABtn").addEventListener("click", function(){ pickMyTeam("A"); });
+document.getElementById("teamBBtn").addEventListener("click", function(){ pickMyTeam("B"); });
 function genRoom(){
   var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "";
   for (var i=0;i<6;i++) code += chars[Math.floor(Math.random()*chars.length)];
@@ -1612,8 +1678,8 @@ document.getElementById("startBtn").addEventListener("click", function(){
     if (!NET.isHost){ netSetStatus("You are in the room — the host presses Start Game when everyone has joined."); return; }
     if (NET.seats.length < 2){ netSetStatus("Wait for at least one friend to join your room before starting."); return; }
     document.getElementById("winnerBanner").style.display = "none";
-    startOnlineGame();
-    enterPlayMode(true);
+    if (startOnlineGame() === false) return; /* e.g. Team Up teams not picked yet */
+    enterPlayMode();
     return;
   }
   if (mode === "multi" || mode === "team"){
@@ -1625,12 +1691,12 @@ document.getElementById("startBtn").addEventListener("click", function(){
   }
   document.getElementById("winnerBanner").style.display = "none";
   newGame();
-  enterPlayMode(true);
+  enterPlayMode();
 });
 document.getElementById("newBtn").addEventListener("click", function(){
-  document.getElementById("setupPanel").scrollIntoView({behavior:"smooth", block:"center"});
+  exitPlayMode();
 });
-rollBtn.addEventListener("click", rollDice);
+/* Rolling happens by tapping your own dice pod at your board corner. */
 
 /* rules dialog */
 var dlg = document.getElementById("rulesDlg");
