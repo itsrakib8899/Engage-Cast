@@ -3,23 +3,29 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>Ludo Adda</title>
 <style>
   :root{
-    --bg:#edf0f4; --panel:#ffffff;
-    --ink:#171a21; --muted:#5c6572;
+    --bg:#131e3d; --panel:#1c2a52;
+    --ink:#eef2fb; --muted:#a7b3cf;
     --green:#00a651; --yellow:#f7c600; --red:#ed1c24; --blue:#1b9bf0;
-    --accent:#00a651; --accent-dark:#00703a;
-    --line:#d9dee6;
-    color-scheme: light;
+    --accent:#00a651; --accent-dark:#7ee2ae;
+    --gold:#f6b41c;
+    --line:#33477c;
+    color-scheme: dark;
   }
   *{box-sizing:border-box}
   html,body{margin:0;padding:0}
   body{
     font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
-    background:linear-gradient(180deg,#f8fafc,#e7ecf2);
+    background-color:#131e3d;
+    background-image:
+      linear-gradient(45deg, rgba(255,255,255,.05) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.05) 75%),
+      linear-gradient(45deg, rgba(255,255,255,.05) 25%, transparent 25%, transparent 75%, rgba(255,255,255,.05) 75%);
+    background-size:34px 34px;
+    background-position:0 0, 17px 17px;
     color:var(--ink); min-height:100vh;
   }
   button,[role="button"],select,input{min-height:2.25rem}
@@ -34,54 +40,54 @@
   .logo-dice i{width:9px;height:9px;border-radius:50%;background:var(--red)}
   .logo-dice i:nth-child(2){background:var(--green)} .logo-dice i:nth-child(3){background:var(--yellow)} .logo-dice i:nth-child(4){background:var(--blue)}
   .logo h1{font-size:26px;margin:0;letter-spacing:.4px;font-weight:800}
-  .logo h1 span{color:var(--accent)}
+  .logo h1 span{color:var(--gold)}
   .logo small{display:block;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.2px}
   .top-actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
-  .chip-btn{background:#fff;border:1px solid var(--line);color:var(--ink);
+  .chip-btn{background:#22335f;border:1px solid var(--line);color:var(--ink);
     border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px;
-    box-shadow:0 2px 6px rgba(23,32,54,.06)}
-  .chip-btn:hover{background:#eef2f6}
+    box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  .chip-btn:hover{background:#2a3f73}
   .chip-btn svg{width:16px;height:16px;flex:none}
 
   /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:16px;align-items:start}
   @media (max-width:1020px){ .layout{grid-template-columns:minmax(0,1fr) 290px} .col-left{grid-column:1/-1;order:3} }
   @media (max-width:700px){ .layout{grid-template-columns:minmax(0,1fr)} .col-right{order:4} .col-left{order:3} }
-  .panel{background:var(--panel);border:1px solid var(--line);
-    border-radius:14px;padding:16px;box-shadow:0 8px 22px rgba(23,32,54,.08)}
-  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:1.6px;color:var(--accent-dark);margin:0 0 12px;font-weight:700}
+  .panel{background:linear-gradient(180deg,#1f2e57,#1a2749);border:1px solid var(--line);
+    border-radius:14px;padding:16px;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+  .panel h2{font-size:13px;text-transform:uppercase;letter-spacing:1.6px;color:var(--gold);margin:0 0 12px;font-weight:700}
   .panel h3{font-size:15px;margin:14px 0 8px}
 
   /* ---------- setup ---------- */
   .mode-grid{display:grid;gap:10px}
-  .mode-card{text-align:left;background:#f7f9fb;border:1.5px solid var(--line);border-radius:12px;
+  .mode-card{text-align:left;background:#22335f;border:1.5px solid var(--line);border-radius:12px;
     padding:12px 13px;color:var(--ink);display:flex;gap:11px;align-items:flex-start;width:100%}
-  .mode-card:hover{background:#eef2f6}
-  .mode-card.sel{border-color:var(--accent);background:#e7f6ee}
-  .mode-card .ic{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;background:#e9edf2}
+  .mode-card:hover{background:#2a3f73}
+  .mode-card.sel{border-color:var(--gold);background:#2b3c6b}
+  .mode-card .ic{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;background:#18264a}
   .mode-card .ic svg{width:20px;height:20px}
   .mode-card b{font-size:15px;display:block}
   .mode-card span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:2px}
   label.f{display:block;font-size:12.5px;color:var(--muted);margin:13px 0 6px;font-weight:600}
-  select,input[type=text]{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);
+  select,input[type=text]{width:100%;background:#131f42;border:1px solid var(--line);color:var(--ink);
     border-radius:10px;padding:9px 11px;font-size:14.5px;font-family:inherit}
   .btn-gold{width:100%;margin-top:16px;background:linear-gradient(180deg,#14bd68,var(--accent));color:#fff;
     border:none;border-radius:12px;padding:13px;font-size:16px;font-weight:800;letter-spacing:.3px;
     box-shadow:0 8px 20px rgba(0,166,81,.3)}
   .btn-gold:hover{filter:brightness(1.06)}
-  .btn-ghost{width:100%;margin-top:9px;background:#fff;color:var(--ink);border:1px solid var(--line);
+  .btn-ghost{width:100%;margin-top:9px;background:#22335f;color:var(--ink);border:1px solid var(--line);
     border-radius:12px;padding:11px;font-size:14px;font-weight:700}
   .room-row{display:flex;gap:8px}
   .room-row input{flex:1;text-transform:uppercase;letter-spacing:2px;font-weight:700;text-align:center}
-  .room-row button{background:#f0f3f6;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:0 13px;font-weight:700}
+  .room-row button{background:#22335f;border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:0 13px;font-weight:700}
   .room-actions{display:flex;gap:8px;margin-top:10px}
   .btn-room{flex:1;background:linear-gradient(180deg,#14bd68,var(--accent));color:#fff;border:none;border-radius:10px;
     padding:11px 8px;font-size:14px;font-weight:800}
-  .btn-room.alt{background:#fff;color:var(--ink);border:1.5px solid var(--accent);color:var(--accent-dark)}
-  .net-status{font-size:12.5px;color:var(--muted);line-height:1.5;margin:11px 0 0;background:#f7f9fb;
+  .btn-room.alt{background:transparent;border:1.5px solid var(--gold);color:#ffd35c}
+  .net-status{font-size:12.5px;color:var(--muted);line-height:1.5;margin:11px 0 0;background:#18264a;
     border:1px solid var(--line);border-radius:10px;padding:9px 11px}
   .lobby{display:grid;gap:7px;margin-top:10px}
-  .lobby .seat{display:flex;align-items:center;gap:8px;background:#f7f9fb;border:1px solid var(--line);
+  .lobby .seat{display:flex;align-items:center;gap:8px;background:#22335f;border:1px solid var(--line);
     border-radius:10px;padding:8px 11px;font-size:13.5px}
   .lobby .seat .dot{width:12px;height:12px;border-radius:50%;flex:none;border:2px solid rgba(0,0,0,.18)}
   .lobby .seat-tag{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600}
@@ -89,23 +95,23 @@
 
   /* ---------- players ---------- */
   .players{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-  .pcard{background:#f7f9fb;border:1.5px solid var(--line);border-radius:12px;padding:10px 11px;position:relative;transition:border-color .2s, box-shadow .2s}
+  .pcard{background:#22335f;border:1.5px solid var(--line);border-radius:12px;padding:10px 11px;position:relative;transition:border-color .2s, box-shadow .2s}
   .pcard .dot{width:13px;height:13px;border-radius:50%;display:inline-block;vertical-align:-2px;margin-right:6px;border:2px solid rgba(0,0,0,.2)}
   .pcard b{font-size:13.5px}
   .pcard .sub{font-size:11.5px;color:var(--muted);margin-top:3px}
   .pcard .home-count{font-size:11.5px;color:var(--accent-dark);font-weight:700}
-  .pcard.turn{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,166,81,.3),0 8px 18px rgba(23,32,54,.12)}
+  .pcard.turn{border-color:var(--gold);box-shadow:0 0 0 2px rgba(246,180,28,.35),0 8px 18px rgba(0,0,0,.35)}
   .pcard.done{opacity:.75}
   .pcard .crown{position:absolute;top:7px;right:9px;font-size:14px}
-  .team-tag{font-size:10px;font-weight:800;letter-spacing:.6px;padding:1px 6px;border-radius:99px;background:#e3e9f0;margin-left:5px;vertical-align:1px}
+  .team-tag{font-size:10px;font-weight:800;letter-spacing:.6px;padding:1px 6px;border-radius:99px;background:#131f42;color:#ffd35c;margin-left:5px;vertical-align:1px}
 
   /* ---------- board ---------- */
   .board-zone{display:flex;flex-direction:column;align-items:center;gap:12px}
   .turn-banner{min-height:30px;font-size:16.5px;font-weight:700;text-align:center}
-  .turn-banner .pill{display:inline-block;padding:5px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);box-shadow:0 2px 6px rgba(23,32,54,.06)}
-  .turn-banner .pill b{color:var(--accent-dark)}
-  .board-frame{background:#fff;padding:10px;border-radius:10px;
-    border:2px solid #141414;box-shadow:0 20px 44px rgba(23,32,54,.2);width:min(100%,600px)}
+  .turn-banner .pill{display:inline-block;padding:5px 16px;border-radius:999px;background:#22335f;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  .turn-banner .pill b{color:var(--gold)}
+  .board-frame{background:linear-gradient(145deg,#ffd35c,#d9930d);padding:7px;border-radius:12px;
+    border:2px solid #7a5203;box-shadow:0 24px 50px rgba(0,0,0,.5);width:min(100%,600px)}
   .board{position:relative;width:100%;aspect-ratio:1/1;background:#fff;border-radius:8px;overflow:hidden;
     box-shadow:inset 0 0 0 2px #111}
   .cell{position:absolute;border:1px solid #141414;background:#fff;display:grid;place-items:center}
@@ -124,30 +130,35 @@
   @keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(0,166,81,0)) drop-shadow(0 3px 3px rgba(0,0,0,.45));transform:translate(-50%,-58%) scale(1)}
     50%{filter:drop-shadow(0 0 6px rgba(0,166,81,.95)) drop-shadow(0 3px 3px rgba(0,0,0,.45));transform:translate(-50%,-66%) scale(1.13)}}
   .token.finished{opacity:.92}
+  .token.hop{animation:hop .18s ease-out}
+  @keyframes hop{0%{transform:translate(-50%,-58%) scale(1)}45%{transform:translate(-50%,-108%) scale(1.18)}100%{transform:translate(-50%,-58%) scale(1)}}
   @media (prefers-reduced-motion:reduce){ .token{transition:none} .token.movable{animation:none;outline:3px solid var(--accent)} }
 
   /* ---------- per-player dice pods (one at each corner) ---------- */
   .board-stage{display:flex;flex-direction:column;align-items:stretch;width:min(100%,600px)}
   .pod-row{display:flex;justify-content:space-between;align-items:center;padding:2px 2px}
-  .pod{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid var(--line);border-radius:14px;
-    padding:6px 12px 6px 7px;box-shadow:0 4px 12px rgba(23,32,54,.1);opacity:.55;transition:opacity .2s,border-color .2s,box-shadow .2s;max-width:49%}
-  .pod.seated{opacity:.85}
-  .pod.active{opacity:1;border-color:var(--pc,#00a651);box-shadow:0 0 0 3px color-mix(in srgb,var(--pc,#00a651) 30%,transparent),0 8px 18px rgba(23,32,54,.16)}
+  .pod{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#263869,#1b2a52);border:2px solid #6d5a1e;border-radius:14px;
+    padding:6px 10px 6px 8px;box-shadow:0 6px 16px rgba(0,0,0,.4);opacity:.55;transition:opacity .2s,border-color .2s,box-shadow .2s;max-width:49%;color:var(--ink)}
+  .pod.seated{opacity:.88}
+  .pod.active{opacity:1;border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,180,28,.35),0 10px 22px rgba(0,0,0,.45)}
+  .pod.rolling{z-index:40}
+  .pod-pin{width:21px;flex:none;display:block}
+  .pod-pin svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
   .pod .pod-info{display:flex;flex-direction:column;line-height:1.25;min-width:0}
-  .pod .pod-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:104px}
+  .pod .pod-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px;color:#fff}
   .pod .pod-sub{font-size:11px;color:var(--muted);font-weight:600}
   .pod.mine{cursor:pointer}
   .pod.mine .dice-scene{animation:podNudge 1s ease-in-out infinite}
   @keyframes podNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
   .dice-wrap{position:relative;width:62px;height:62px;flex:none;display:grid;place-items:center}
   .timer-ring{position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none}
-  .timer-ring .ring-bg{fill:none;stroke:#e6ebf1;stroke-width:4}
+  .timer-ring .ring-bg{fill:none;stroke:rgba(255,255,255,.22);stroke-width:4}
   .timer-ring .ring-fg{fill:none;stroke:var(--pc,#00a651);stroke-width:4;stroke-linecap:round;
     stroke-dasharray:163.4;stroke-dashoffset:0;transition:stroke .3s}
   .timer-ring.low .ring-fg{stroke:#ed1c24}
   .timer-num{position:absolute;right:-3px;bottom:-3px;background:#171a21;color:#fff;font-size:10.5px;font-weight:800;
     min-width:19px;height:19px;border-radius:99px;display:none;place-items:center;padding:0 4px;z-index:3}
-  .pod.active .timer-num{display:grid}
+  .pod.timed .timer-num{display:grid}
   .dice-scene{width:44px;height:44px;perspective:340px;flex:none}
   .dice-cube{position:relative;width:44px;height:44px;transform-style:preserve-3d}
   .dice-face{position:absolute;inset:0;background:linear-gradient(145deg,#ffffff,#e9edf2);border-radius:10px;
@@ -161,71 +172,85 @@
   .dice-face.f4{transform:rotateY(-90deg) translateZ(22px)}
   .dice-face.f2{transform:rotateX(90deg) translateZ(22px)}
   .dice-face.f5{transform:rotateX(-90deg) translateZ(22px)}
-  .dice-bar{display:flex;align-items:center;gap:14px;background:#fff;
-    border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:min(100%,600px);box-shadow:0 8px 22px rgba(23,32,54,.08)}
-  .roll-btn{flex:1;background:linear-gradient(180deg,#14bd68,var(--accent));border:none;color:#fff;
-    font-size:17px;font-weight:800;border-radius:12px;padding:14px 10px;box-shadow:0 8px 18px rgba(0,166,81,.3)}
+  .dice-bar{display:flex;align-items:center;gap:14px;background:#1c2a52;
+    border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:min(100%,600px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+  .roll-btn{flex:1;background:linear-gradient(180deg,#f04438,#c81e1e);border:none;color:#fff;
+    font-size:17px;font-weight:800;border-radius:12px;padding:14px 10px;box-shadow:0 8px 18px rgba(200,30,30,.35)}
   .roll-btn:disabled{opacity:.45;box-shadow:none;cursor:default}
   .dice-msg{font-size:13px;color:var(--muted);flex:1;line-height:1.45}
   @media (prefers-reduced-motion:reduce){ .pod.mine .dice-scene{animation:none} }
+  @media (max-width:480px){
+    .pod{gap:6px;padding:5px 7px 5px 6px}
+    .pod .pod-name{max-width:62px;font-size:12px}
+    .pod-pin{width:16px}
+    .dice-wrap{width:56px;height:56px}
+    .dice-scene{width:40px;height:40px}
+    .dice-cube{width:40px;height:40px}
+    .dice-face.f1{transform:rotateY(0deg) translateZ(20px)}
+    .dice-face.f6{transform:rotateY(180deg) translateZ(20px)}
+    .dice-face.f3{transform:rotateY(90deg) translateZ(20px)}
+    .dice-face.f4{transform:rotateY(-90deg) translateZ(20px)}
+    .dice-face.f2{transform:rotateX(90deg) translateZ(20px)}
+    .dice-face.f5{transform:rotateX(-90deg) translateZ(20px)}
+  }
 
   /* ---------- fullscreen play mode (phone-first) ---------- */
   .play-bar{display:none;width:min(100%,600px);align-items:center;gap:8px}
-  .play-bar .pb-btn{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(23,32,54,.07)}
-  body.playing{background:#101623}
+  .play-bar .pb-btn{background:#22335f;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.3)}
+  body.playing{background-color:#0f1830}
   body.playing .wrap{max-width:none;padding:0;margin:0}
   body.playing header.top,body.playing .col-left{display:none}
   body.playing .layout{display:block}
   body.playing .board-zone{min-height:100dvh;justify-content:center;padding:10px 8px calc(10px + env(safe-area-inset-bottom));gap:9px;
-    background:radial-gradient(120% 90% at 50% 0%,#1d2a44,#101623 70%)}
+    background:radial-gradient(120% 90% at 50% 0%,rgba(64,96,178,.35),rgba(0,0,0,0) 70%)}
   body.playing .play-bar{display:flex}
   body.playing .turn-banner{color:#fff;font-size:15px;min-height:0;flex:1;text-align:left}
   body.playing .turn-banner .pill{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff;box-shadow:none}
-  body.playing .board-stage{width:min(98vw,600px,calc(100dvh - 305px))}
+  body.playing .board-stage{width:min(98vw,600px,calc(100dvh - 332px))}
   body.playing .board-frame{width:100%}
   body.playing .dice-bar,body.playing .quick-actions,body.playing .winner-banner{width:min(98vw,600px)}
   body.playing .col-right{position:fixed;left:0;right:0;bottom:0;z-index:80;transform:translateY(106%);transition:transform .28s ease;padding:0 8px 8px}
   body.playing.chat-open .col-right{transform:none}
   body.playing .col-right .panel{max-height:72dvh;display:flex;flex-direction:column;border-radius:18px 18px 12px 12px}
   body.playing .col-right .chat-box{height:auto;flex:1;min-height:120px}
-  @media (max-height:560px){ body.playing .board-stage{width:min(98vw,calc(100dvh - 250px))} }
+  @media (max-height:560px){ body.playing .board-stage{width:min(98vw,calc(100dvh - 272px))} }
   .quick-actions{display:flex;gap:9px;width:min(100%,600px)}
-  .qa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;
+  .qa-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;background:#22335f;
     border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 6px;font-size:13.5px;font-weight:700;min-height:3rem;
-    box-shadow:0 2px 6px rgba(23,32,54,.06)}
+    box-shadow:0 2px 6px rgba(0,0,0,.3)}
   .qa-btn svg{width:18px;height:18px}
-  .qa-btn.live{border-color:var(--accent);color:var(--accent-dark)}
+  .qa-btn.live{border-color:var(--gold);color:#ffd35c}
   .qa-btn.live .rec{background:#ff5252 !important}
-  .meter{height:6px;background:#e2e8f0;border-radius:99px;overflow:hidden;width:64px;display:none}
+  .meter{height:6px;background:#33477c;border-radius:99px;overflow:hidden;width:64px;display:none}
   .meter i{display:block;height:100%;width:0%;background:var(--accent);transition:width .08s}
 
   /* ---------- log / chat ---------- */
   .log{max-height:150px;overflow-y:auto;font-size:12.8px;line-height:1.55;color:var(--muted);display:flex;flex-direction:column;gap:3px}
   .log b{color:var(--ink)}
   .chat-box{height:250px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px}
-  .msg{max-width:88%;padding:8px 11px;border-radius:13px;font-size:13.5px;line-height:1.45;background:#eef1f5;align-self:flex-start;border-bottom-left-radius:4px}
+  .msg{max-width:88%;padding:8px 11px;border-radius:13px;font-size:13.5px;line-height:1.45;background:#22335f;align-self:flex-start;border-bottom-left-radius:4px}
   .msg .who{font-size:11px;font-weight:800;margin-bottom:2px}
-  .msg.me{align-self:flex-end;background:#d9f2e4;border-bottom-left-radius:13px;border-bottom-right-radius:4px}
+  .msg.me{align-self:flex-end;background:#0e5c36;border-bottom-left-radius:13px;border-bottom-right-radius:4px}
   .msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12px;text-align:center;padding:2px}
   .chat-form{display:flex;gap:8px;margin-top:11px}
   .chat-form input{flex:1}
   .chat-form button{background:linear-gradient(180deg,#14bd68,var(--accent));border:none;border-radius:10px;
     color:#fff;font-weight:800;padding:0 16px}
   .reactions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
-  .reactions button{flex:1;font-size:19px;background:#f7f9fb;border:1px solid var(--line);border-radius:11px;padding:7px 0;min-height:2.6rem}
-  .reactions button:hover{background:#eef2f6}
+  .reactions button{flex:1;font-size:19px;background:#22335f;border:1px solid var(--line);border-radius:11px;padding:7px 0;min-height:2.6rem}
+  .reactions button:hover{background:#2a3f73}
   .float-emoji{position:fixed;font-size:34px;z-index:60;pointer-events:none;animation:floatUp 1.6s ease-out forwards}
   @keyframes floatUp{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-130px) scale(1.35)}}
   .confetti{position:fixed;top:-12px;width:10px;height:16px;z-index:70;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(105vh) rotate(560deg)}}
 
-  dialog{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:520px;width:calc(100% - 32px);padding:24px}
-  dialog::backdrop{background:rgba(15,20,30,.55)}
+  dialog{background:#1c2a52;color:var(--ink);border:1px solid var(--line);border-radius:16px;max-width:520px;width:calc(100% - 32px);padding:24px}
+  dialog::backdrop{background:rgba(8,12,24,.6)}
   dialog h2{margin:0 0 10px;font-size:20px}
-  dialog li{margin:7px 0;line-height:1.55;font-size:14.5px;color:#39404c}
+  dialog li{margin:7px 0;line-height:1.55;font-size:14.5px;color:#c6d2ea}
   dialog ul{padding-left:20px}
-  .winner-banner{display:none;background:linear-gradient(90deg,rgba(0,166,81,.16),rgba(0,166,81,.05));
-    border:1px solid var(--accent);border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;text-align:center;width:min(100%,600px)}
+  .winner-banner{display:none;background:linear-gradient(90deg,rgba(246,180,28,.22),rgba(246,180,28,.06));
+    border:1px solid var(--gold);color:#ffe9a8;border-radius:12px;padding:13px 16px;font-size:16px;font-weight:800;text-align:center;width:min(100%,600px)}
 </style>
 </head>
 <body>
@@ -269,7 +294,7 @@
           </button>
           <button class="mode-card" type="button" data-mode="team" role="radio" aria-checked="false">
             <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#1b9bf0" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg></span>
-            <span><b>Team Up · 2 vs 2</b><span>Red + Yellow vs Green + Blue. First team to bring all 8 tokens home wins.</span></span>
+            <span><b>Team Up · 2 vs 2 Online</b><span>Four friends, one room, two teams — Red + Yellow vs Green + Blue. Join the same room code and you are teamed automatically. First team to bring all 8 tokens home wins.</span></span>
           </button>
         </div>
 
@@ -295,7 +320,7 @@
           </div>
           <p class="net-status" id="netStatus">Create a room and share the code with your friends, or enter a friend's code and tap Join Room. Everyone needs an internet connection.</p>
           <div class="lobby" id="lobbyList"></div>
-          <p class="hint">The host presses Start Game once everyone has joined. If a player disconnects mid-game, a bot takes over their seat so the match can finish.</p>
+          <p class="hint">The host presses Start Game once everyone has joined. In a Team Up room the four seats form two teams automatically (Red + Yellow vs Green + Blue), and any empty seat is filled by a bot so the 2 vs 2 match can always start. If a player disconnects mid-game, a bot takes over their seat so the match can finish.</p>
         </div>
 
         <button class="btn-gold" id="startBtn" type="button">Start Game</button>
@@ -379,8 +404,8 @@
     <li>Land on an opponent's token to <b>capture</b> it and send it back to base.</li>
     <li>Star squares and start squares are <b>safe</b> — tokens there cannot be captured.</li>
     <li>First player to bring all 4 tokens home wins. In Team Up, the first team to bring all 8 tokens home wins.</li>
-    <li>Each turn has a <b>20-second timer</b> — watch the ring around the current player's dice. If time runs out, a bot plays that turn automatically.</li>
-    <li>Every player has their <b>own dice at their corner</b> of the board, so you always see what your opponents rolled and where they move.</li>
+    <li><b>Turn timer:</b> Single Player has no timer — take your time. In online games (Multiplayer and Team Up) each turn has a <b>10-second timer</b> — watch the ring around the current player's dice. If time runs out, a bot plays that turn automatically.</li>
+    <li>Every player has their <b>own dice in their panel</b> at their corner of the board, so you always see what your opponents rolled and where they move.</li>
   </ul>
   <button class="btn-gold" id="rulesClose" type="button">Got It</button>
 </dialog>
@@ -394,12 +419,12 @@ var PATH = [[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0
 var SAFE = {0:1, 8:1, 13:1, 21:1, 26:1, 34:1, 39:1, 47:1};
 var STAR_CELLS = {"2,6":1, "6,12":1, "12,8":1, "8,2":1};
 var COLORS = {
-  green:  {name:"Green",  hex:"#00a651", start:0,  home:[[7,1],[7,2],[7,3],[7,4],[7,5]], finish:[7,6], yard:{left:0,  top:0},  base:[[13.3,13.3],[26.7,13.3],[13.3,26.7],[26.7,26.7]]},
-  yellow: {name:"Yellow", hex:"#f7c600", start:13, home:[[1,7],[2,7],[3,7],[4,7],[5,7]], finish:[6,7], yard:{left:60, top:0},  base:[[73.3,13.3],[86.7,13.3],[73.3,26.7],[86.7,26.7]]},
-  blue:   {name:"Blue",   hex:"#1b9bf0", start:26, home:[[7,13],[7,12],[7,11],[7,10],[7,9]], finish:[7,8], yard:{left:60, top:60}, base:[[73.3,73.3],[86.7,73.3],[73.3,86.7],[86.7,86.7]]},
-  red:    {name:"Red",    hex:"#ed1c24", start:39, home:[[13,7],[12,7],[11,7],[10,7],[9,7]], finish:[8,7], yard:{left:0,  top:60}, base:[[13.3,73.3],[26.7,73.3],[13.3,86.7],[26.7,86.7]]}
+  red:    {name:"Red",    hex:"#ed1c24", start:0,  home:[[7,1],[7,2],[7,3],[7,4],[7,5]], finish:[7,6], yard:{left:0,  top:0},  base:[[13.3,13.3],[26.7,13.3],[13.3,26.7],[26.7,26.7]]},
+  green:  {name:"Green",  hex:"#00a651", start:13, home:[[1,7],[2,7],[3,7],[4,7],[5,7]], finish:[6,7], yard:{left:60, top:0},  base:[[73.3,13.3],[86.7,13.3],[73.3,26.7],[86.7,26.7]]},
+  yellow: {name:"Yellow", hex:"#f7c600", start:26, home:[[7,13],[7,12],[7,11],[7,10],[7,9]], finish:[7,8], yard:{left:60, top:60}, base:[[73.3,73.3],[86.7,73.3],[73.3,86.7],[86.7,86.7]]},
+  blue:   {name:"Blue",   hex:"#1b9bf0", start:39, home:[[13,7],[12,7],[11,7],[10,7],[9,7]], finish:[8,7], yard:{left:0,  top:60}, base:[[13.3,73.3],[26.7,73.3],[13.3,86.7],[26.7,86.7]]}
 };
-var ORDER = ["green","yellow","blue","red"]; /* turn order clockwise from green start */
+var ORDER = ["red","green","yellow","blue"]; /* clockwise: TL red, TR green, BR yellow, BL blue */
 var CELL_COLOR = {};
 (function(){
   ORDER.forEach(function(k){
@@ -426,10 +451,10 @@ function buildBoard(){
     var col = CELL_COLOR[r+","+c];
     if (col) d.style.background = col;
     if (STAR_CELLS[r+","+c]) d.innerHTML = '<span class="star">★</span>';
-    if (r===0&&c===7) d.innerHTML = '<span class="chev" style="color:#f7c600">⌄</span>';
-    if (r===7&&c===0) d.innerHTML = '<span class="chev" style="color:#00a651">›</span>';
-    if (r===7&&c===14) d.innerHTML = '<span class="chev" style="color:#1b9bf0">‹</span>';
-    if (r===14&&c===7) d.innerHTML = '<span class="chev" style="color:#ed1c24">⌃</span>';
+    if (r===0&&c===7) d.innerHTML = '<span class="chev" style="color:#00a651">⌄</span>';
+    if (r===7&&c===0) d.innerHTML = '<span class="chev" style="color:#ed1c24">›</span>';
+    if (r===7&&c===14) d.innerHTML = '<span class="chev" style="color:#f7c600">‹</span>';
+    if (r===14&&c===7) d.innerHTML = '<span class="chev" style="color:#1b9bf0">⌃</span>';
     board.appendChild(d);
   }
   /* yards */
@@ -447,14 +472,14 @@ function buildBoard(){
     y.innerHTML = inner;
     board.appendChild(y);
   });
-  /* centre triangles: top yellow, right blue, bottom red, left green */
+  /* centre triangles: top green, right yellow, bottom blue, left red (the arm colour on each side) */
   var ct = document.createElement("div");
   ct.className = "center-tri";
   ct.innerHTML =
-    '<i style="background:#f7c600;clip-path:polygon(0 0,100% 0,50% 50%)"></i>'+
-    '<i style="background:#1b9bf0;clip-path:polygon(100% 0,100% 100%,50% 50%)"></i>'+
-    '<i style="background:#ed1c24;clip-path:polygon(0 100%,100% 100%,50% 50%)"></i>'+
-    '<i style="background:#00a651;clip-path:polygon(0 0,0 100%,50% 50%)"></i>';
+    '<i style="background:#00a651;clip-path:polygon(0 0,100% 0,50% 50%)"></i>'+
+    '<i style="background:#f7c600;clip-path:polygon(100% 0,100% 100%,50% 50%)"></i>'+
+    '<i style="background:#1b9bf0;clip-path:polygon(0 100%,100% 100%,50% 50%)"></i>'+
+    '<i style="background:#ed1c24;clip-path:polygon(0 0,0 100%,50% 50%)"></i>';
   board.appendChild(ct);
 }
 buildBoard();
@@ -493,9 +518,9 @@ function activeColors(){
   if (mode === "team") return ORDER.slice();
   var n = parseInt(document.getElementById("countSel").value,10);
   if (mode === "single"){
-    /* You are Red; bots fill clockwise seats before you */
-    var seats = ["red"];
-    var pool = ["green","yellow","blue"];
+    /* You are Blue (bottom-left, like the video); bots fill the other seats */
+    var seats = ["blue"];
+    var pool = ["red","green","yellow"];
     for (var i=0;i<n;i++) seats.push(pool[i]);
     return ORDER.filter(function(k){ return seats.indexOf(k)>=0; });
   }
@@ -505,9 +530,13 @@ function activeColors(){
 function isBot(colorKey){
   if (!state) return false;
   if (typeof NET !== "undefined" && NET.active) return !!NET.botSeats[colorKey];
-  if (mode === "single") return colorKey !== "red";
-  if (mode === "team") return colorKey === "yellow" || colorKey === "blue";
+  if (mode === "single") return colorKey !== "blue";
+  if (mode === "team") return colorKey !== "red";
   return false;
+}
+function humanColor(){
+  if (typeof NET !== "undefined" && NET.active) return NET.myColor;
+  return mode === "single" ? "blue" : "red";
 }
 function teamOf(k){ return (k==="red"||k==="yellow") ? "A" : "B"; }
 
@@ -520,15 +549,13 @@ function newGame(){
   };
   cols.forEach(function(k){
     var name;
-    if (mode==="single") name = k==="red" ? myName : BOT_NAMES[k];
-    else if (mode==="team") name = k==="red" ? myName : (k==="green" ? "Partner Seat · Green" : BOT_NAMES[k]);
-    else name = k==="red" ? myName : COLORS[k].name + " Player";
-    if (mode==="multi" && k!=="red") name = COLORS[k].name + " Player";
-    if (mode==="team" && k==="green") name = "Green Player";
+    if (mode==="single") name = k==="blue" ? myName : BOT_NAMES[k];
+    else name = k===humanColor() ? myName : BOT_NAMES[k];
     state.players[k] = { key:k, name:name, tokens:[-1,-1,-1,-1], finished:false };
   });
-  /* start with Red if present, else first seat */
-  state.turnIdx = Math.max(0, cols.indexOf("red")>=0 ? cols.indexOf("red") : 0);
+  /* you go first */
+  var hk = humanColor();
+  state.turnIdx = Math.max(0, cols.indexOf(hk)>=0 ? cols.indexOf(hk) : 0);
   state.order = cols;
   renderPlayers(); renderTokens(); clearLog(); clearChatSys();
   logMsg("Game started — <b>"+escapeHtml(current().name)+"</b> ("+COLORS[current().key].name+") goes first.");
@@ -606,16 +633,13 @@ function lighten(hex){
   r=Math.min(255,r+70); g=Math.min(255,g+70); b=Math.min(255,b+70);
   return "rgb("+r+","+g+","+b+")";
 }
-/* Pawn token — ball head, tapered body and round base, like a real ludo piece */
+/* Map-pin token — white pin body with a coloured round head, like the video */
 function pawnSVG(hex){
-  var hi = lighten(hex);
   return '<svg viewBox="0 0 44 52" aria-hidden="true">'
-    + '<ellipse cx="22" cy="47.5" rx="13" ry="3.6" fill="rgba(0,0,0,.28)"/>'
-    + '<path d="M14.5 44 L18.6 22.5 Q22 18.5 25.4 22.5 L29.5 44 Z" fill="'+hex+'" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>'
-    + '<path d="M17.5 40 L19.8 25 Q21 22.5 22.6 22.2 L21.4 40 Z" fill="rgba(255,255,255,.28)"/>'
-    + '<rect x="10.5" y="42.5" width="23" height="6.5" rx="3.2" fill="'+hex+'" stroke="#ffffff" stroke-width="2.4"/>'
-    + '<circle cx="22" cy="12" r="9" fill="'+hex+'" stroke="#ffffff" stroke-width="2.4"/>'
-    + '<ellipse cx="18.6" cy="8.6" rx="3.4" ry="2.5" fill="'+hi+'" opacity=".85"/>'
+    + '<ellipse cx="22" cy="48.2" rx="10" ry="2.8" fill="rgba(0,0,0,.3)"/>'
+    + '<path d="M22 2.5 C13.5 2.5 7 9.3 7 17.8 C7 28.5 22 46 22 46 C22 46 37 28.5 37 17.8 C37 9.3 30.5 2.5 22 2.5 Z" fill="#ffffff" stroke="'+hex+'" stroke-width="3.2" stroke-linejoin="round"/>'
+    + '<circle cx="22" cy="17.8" r="7.6" fill="'+hex+'"/>'
+    + '<circle cx="19.3" cy="14.5" r="2.4" fill="rgba(255,255,255,.55)"/>'
     + '</svg>';
 }
 
@@ -634,19 +658,20 @@ function faceHTML(v){
 function buildPods(){
   var top = document.getElementById("podRowTop"), bottom = document.getElementById("podRowBottom");
   top.innerHTML = ""; bottom.innerHTML = ""; pods = {};
-  [["green",top],["yellow",top],["red",bottom],["blue",bottom]].forEach(function(pair){
+  [["red",top],["green",top],["blue",bottom],["yellow",bottom]].forEach(function(pair){
     var k = pair[0], cfg = COLORS[k];
     var pod = document.createElement("div");
     pod.className = "pod"; pod.style.setProperty("--pc", cfg.hex);
     pod.setAttribute("role","button"); pod.setAttribute("aria-label", cfg.name + " dice");
     var faces = FACE_ORDER.map(function(v){ return '<div class="dice-face f'+v+'">'+faceHTML(v)+'</div>'; }).join("");
     pod.innerHTML =
-      '<div class="dice-wrap">'
+      '<span class="pod-pin">'+pawnSVG(cfg.hex)+'</span>'
+      + '<div class="pod-info"><span class="pod-name">'+cfg.name+'</span><span class="pod-sub">Dice</span></div>'
+      + '<div class="dice-wrap" style="margin-left:auto">'
       + '<svg class="timer-ring" viewBox="0 0 62 62" aria-hidden="true"><circle class="ring-bg" cx="31" cy="31" r="26"/><circle class="ring-fg" cx="31" cy="31" r="26"/></svg>'
       + '<div class="dice-scene"><div class="dice-cube">'+faces+'</div></div>'
-      + '<span class="timer-num">20</span>'
-      + '</div>'
-      + '<div class="pod-info"><span class="pod-name">'+cfg.name+'</span><span class="pod-sub">Dice</span></div>';
+      + '<span class="timer-num">10</span>'
+      + '</div>';
     pod.addEventListener("click", function(){ onPodClick(k); });
     pair[1].appendChild(pod);
     pods[k] = { pod:pod, cube:pod.querySelector(".dice-cube"), ring:pod.querySelector(".timer-ring"),
@@ -685,15 +710,18 @@ function animateDiceRoll(k, finalV, done){
   }
   var anim = P.cube.animate(frames, {duration:980, easing:"cubic-bezier(.25,.8,.35,1)", fill:"forwards"});
   var scene = P.cube.parentElement;
+  /* like the video: a big dice floats up over the player's panel, spins, then shrinks back into place */
+  P.pod.classList.add("rolling");
   scene.animate([
-    {transform:"translateY(0) scale(1)"},{transform:"translateY(-13px) scale(1.07)",offset:.3},
-    {transform:"translateY(0) scale(1)",offset:.55},{transform:"translateY(-6px) scale(1.03)",offset:.75},
+    {transform:"translateY(0) scale(1)"},{transform:"translateY(-32px) scale(2.2)",offset:.32},
+    {transform:"translateY(-27px) scale(2.05)",offset:.58},{transform:"translateY(-9px) scale(1.3)",offset:.82},
     {transform:"translateY(0) scale(1)"}
   ], {duration:980, easing:"ease-out"});
   var ticks = 0;
   var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 9) clearInterval(tickIv); }, 95);
   anim.onfinish = function(){
     clearInterval(tickIv);
+    P.pod.classList.remove("rolling");
     setCube(k, finalV, true);
     beep(150, 0.08, "sine", 0.06);
     if (done) done();
@@ -714,14 +742,14 @@ function refreshPods(){
     }
     P.pod.classList.toggle("mine", !!mine);
     if (seated && state){
-      P.name.textContent = state.players[k].name;
+      P.name.textContent = (k === humanColor()) ? "You" : state.players[k].name;
       var lr = lastRoll[k];
       P.sub.textContent = isTurn ? "Playing now" : (lr ? "Rolled " + lr : COLORS[k].name + " dice");
     } else {
       P.name.textContent = COLORS[k].name;
       P.sub.textContent = "Waiting";
     }
-    if (!isTurn){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); }
+    if (!isTurn){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); P.pod.classList.remove("timed"); }
   });
 }
 function onPodClick(k){
@@ -737,13 +765,17 @@ buildPods();
 var rollBtn = document.getElementById("rollBtn"), diceMsg = document.getElementById("diceMsg");
 var turnBanner = document.getElementById("turnBanner");
 
-/* ================= Turn timer — 20s ring around the current dice ================= */
-var TURN_SECONDS = 20;
+/* ================= Turn timer — 10s ring, online games only =================
+   Single Player has NO timer at all. Multiplayer and Team Up rooms run a
+   10-second clock per turn; on timeout the host lets a bot play the turn. */
+var TURN_SECONDS = 10;
 var turnTimer = { endsAt:0, dur:TURN_SECONDS*1000, phase:"roll", iv:null };
+function timerEnabled(){ return typeof NET !== "undefined" && NET.active; }
 function timerAuthority(){ return !NET.active || NET.isHost; }
 function startTurnTimer(phase){
   stopTurnTimer(false);
   if (!state || state.over || !state.started) return;
+  if (!timerEnabled()) return; /* no clock in Single Player */
   turnTimer.phase = phase || "roll";
   turnTimer.dur = TURN_SECONDS * 1000;
   turnTimer.endsAt = Date.now() + turnTimer.dur;
@@ -755,7 +787,7 @@ function stopTurnTimer(clearRing){
   if (turnTimer.iv) clearInterval(turnTimer.iv);
   turnTimer.iv = null; turnTimer.endsAt = 0;
   if (clearRing !== false){
-    ORDER.forEach(function(k){ var P = pods[k]; if (P){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); P.num.textContent = TURN_SECONDS; } });
+    ORDER.forEach(function(k){ var P = pods[k]; if (P){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); P.num.textContent = TURN_SECONDS; P.pod.classList.remove("timed"); } });
   }
 }
 function tickTimer(){
@@ -767,8 +799,9 @@ function tickTimer(){
   var frac = Math.min(1, remain / (TURN_SECONDS*1000));
   var k = current().key, P = pods[k];
   if (P){
+    P.pod.classList.add("timed");
     P.ringFg.style.strokeDashoffset = (RING_C * (1 - frac)).toFixed(1);
-    P.ring.classList.toggle("low", remain <= 5000);
+    P.ring.classList.toggle("low", remain <= 4000);
     P.num.textContent = Math.ceil(remain/1000);
   }
   if (remain <= 0 && timerAuthority() && !state.rolling && !state.moving){
@@ -827,7 +860,7 @@ function updateTurnUI(){
   turnBanner.innerHTML = '<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:'+cfg.hex+';vertical-align:-1px;margin-right:7px"></span><b>'+escapeHtml(p.name)+'</b>&nbsp;to play';
   rollBtn.disabled = isBot(p.key) || state.rolling || state.moving || !!state.dice;
   rollBtn.textContent = isBot(p.key) ? p.name + " is thinking…" : (state.dice ? "Rolled " + state.dice : "Roll Dice");
-  diceMsg.textContent = isBot(p.key) ? "Bot turn — watch their dice at their corner of the board." : "Tap your dice at your corner, then tap a glowing token. " + TURN_SECONDS + "s per turn — a bot plays if time runs out.";
+  diceMsg.textContent = isBot(p.key) ? "Bot turn — watch their dice at their corner of the board." : "Tap your dice at your corner, then tap a glowing token. No timer in Single Player — take your time.";
   renderPlayers(); refreshPods();
 }
 
@@ -942,7 +975,10 @@ function doMove(p, ti){
   var iv = setInterval(function(){
     if (steps <= 0){ clearInterval(iv); setTimeout(finishMove, 120); return; }
     p.tokens[ti]++; steps--; sfx.hop(); renderTokens();
-  }, 175);
+    /* step-by-step hop, like the video — the token jumps cell to cell */
+    var el = board.querySelector('.token[data-color="'+p.key+'"][data-token="'+ti+'"]');
+    if (el) el.classList.add("hop");
+  }, 185);
 }
 function nextTurn(){
   if (!state || state.over) return;
@@ -1252,7 +1288,7 @@ function stopVoice(){
 
 /* ================= Online multiplayer (MQTT sync) ================= */
 var NET = {
-  active:false, isHost:false, client:null, code:"", myColor:null,
+  active:false, isHost:false, client:null, code:"", myColor:null, roomMode:null,
   clientId:"c" + Math.random().toString(36).slice(2,10),
   seats:[], guests:{}, botSeats:{}, started:false, winnerText:"",
   seq:0, lastRollSeq:0, peer:null, peerCalls:{},
@@ -1275,18 +1311,19 @@ function netPresence(online){
 function renderLobby(){
   var el = document.getElementById("lobbyList"); if (!el) return;
   if (!NET.seats.length){ el.innerHTML = ""; return; }
+  var teamRoom = (NET.roomMode === "team");
   el.innerHTML = NET.seats.map(function(s){
-    var tags = COLORS[s.color].name + (s.color==="red" ? " · Host" : "") + (s.clientId===NET.clientId ? " · You" : "") + (NET.botSeats[s.color] ? " · Bot (offline)" : "");
+    var tags = COLORS[s.color].name + (s.color==="red" ? " · Host" : "") + (teamRoom ? " · Team " + teamOf(s.color) : "") + (s.clientId===NET.clientId ? " · You" : "") + (String(s.clientId).indexOf("bot-")===0 ? " · Bot" : (NET.botSeats[s.color] ? " · Bot (offline)" : ""));
     return '<div class="seat"><span class="dot" style="background:'+COLORS[s.color].hex+'"></span><b>'+escapeHtml(s.name)+'</b><span class="seat-tag">'+tags+'</span></div>';
   }).join("");
 }
 function netPublishLobby(){
-  netPublish("lobby", {seats: NET.seats.map(function(s){ return {color:s.color, name:s.name, clientId:s.clientId}; }), started: NET.started}, {retain:true});
+  netPublish("lobby", {seats: NET.seats.map(function(s){ return {color:s.color, name:s.name, clientId:s.clientId}; }), started: NET.started, roomMode: NET.roomMode || "multi"}, {retain:true});
   renderLobby();
 }
 function netBroadcast(){
   if (!NET.active || !NET.isHost || !state) return;
-  var snap = { started:true, seq:++NET.seq, rollSeq: state.rollSeq||0,
+  var snap = { started:true, seq:++NET.seq, rollSeq: state.rollSeq||0, mode: NET.roomMode || mode,
     order: state.order.slice(), turnIdx: state.turnIdx, dice: state.dice||0,
     timerEndsAt: state.timerEndsAt||0, timerPhase: state.timerPhase||"roll",
     over: !!state.over, winner: NET.winnerText||"", botSeats: NET.botSeats, players:{} };
@@ -1304,6 +1341,7 @@ function netConnect(asHost){
   if (NET.client) netDisconnect(true);
   var code = document.getElementById("roomCode").value.trim().toUpperCase();
   NET.code = code; NET.isHost = asHost; NET.active = true; NET.started = false;
+  NET.roomMode = asHost ? mode : null;
   NET.botSeats = {}; NET.guests = {}; NET.seats = []; NET.myColor = null; NET.winnerText = "";
   netSetStatus("Connecting to the online service…");
   renderLobby();
@@ -1361,7 +1399,7 @@ function netDisconnect(silent){
   if (NET.hostTimer) clearInterval(NET.hostTimer);
   NET.presenceTimer = NET.hostTimer = null;
   if (NET.client){ netPresence(false); try{ NET.client.end(true); }catch(e){} }
-  NET.client = null; NET.active = false; NET.started = false;
+  NET.client = null; NET.active = false; NET.started = false; NET.roomMode = null;
   NET.seats = []; NET.guests = {}; NET.botSeats = {}; NET.myColor = null;
   if (voiceOn) stopVoice();
   renderLobby();
@@ -1424,6 +1462,21 @@ function hostOnAction(a){
 }
 function guestOnLobby(m){
   NET.seats = (m.seats || []).filter(function(s){ return s && COLORS[s.color]; });
+  if (m.roomMode && m.roomMode !== NET.roomMode){
+    NET.roomMode = m.roomMode;
+    if (mode !== m.roomMode){
+      mode = m.roomMode;
+      document.querySelectorAll(".mode-card").forEach(function(c){
+        var on = c.dataset.mode === mode;
+        c.classList.toggle("sel", on); c.setAttribute("aria-checked", on ? "true":"false");
+      });
+      document.getElementById("roomBlock").style.display = "block";
+      countSel.disabled = true; countLbl.textContent = "Players";
+      netSetStatus(mode === "team"
+        ? "This is a Team Up room — Red + Yellow vs Green + Blue. Waiting for the host to start…"
+        : "You joined a Multiplayer room. Waiting for the host to start…");
+    }
+  }
   var mine = null;
   NET.seats.forEach(function(s){ if (s.clientId === NET.clientId) mine = s; });
   if (mine && NET.myColor !== mine.color){
@@ -1435,6 +1488,7 @@ function guestOnLobby(m){
 }
 function applySnapshot(s){
   if (!s || !s.order) return;
+  if (s.mode){ mode = s.mode; NET.roomMode = s.mode; }
   var wasStarted = !!(state && state.started);
   if (!state || !state.started){
     state = { players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
@@ -1482,15 +1536,29 @@ function onNetChat(m){
   addChat(m.name || "Player", m.color || "#00703a", m.text, me);
 }
 function startOnlineGame(){
+  var teamRoom = NET.roomMode === "team";
   var cols = ORDER.filter(function(k){ return NET.seats.some(function(s){ return s.color === k; }); });
   state = { players:{}, turnIdx:0, dice:0, sixChain:0, rolling:false, moving:false,
     finishedOrder:[], over:false, started:true, movable:[], rollSeq:0 };
   NET.seats.forEach(function(s){
     state.players[s.color] = { key:s.color, name:s.name, tokens:[-1,-1,-1,-1], finished:false };
   });
+  NET.botSeats = {};
+  if (teamRoom){
+    /* Team Up is always a full 2 vs 2 — any seat no friend took is filled by a bot,
+       so four friends (or two) can always play as two proper teams. */
+    ORDER.forEach(function(k){
+      if (!state.players[k]){
+        state.players[k] = { key:k, name:BOT_NAMES[k], tokens:[-1,-1,-1,-1], finished:false };
+        NET.botSeats[k] = true;
+        NET.seats.push({color:k, name:BOT_NAMES[k], clientId:"bot-"+k});
+      }
+    });
+    cols = ORDER.slice();
+  }
   state.order = cols;
   state.turnIdx = Math.max(0, cols.indexOf("red"));
-  NET.started = true; NET.winnerText = ""; NET.botSeats = {};
+  NET.started = true; NET.winnerText = "";
   document.getElementById("winnerBanner").style.display = "none";
   renderPlayers(); renderTokens(); clearLog();
   logMsg("Online game started — <b>" + escapeHtml(current().name) + "</b> (" + COLORS[current().key].name + ") goes first.");
@@ -1510,11 +1578,11 @@ document.querySelectorAll(".mode-card").forEach(function(card){
     document.querySelectorAll(".mode-card").forEach(function(c){ c.classList.remove("sel"); c.setAttribute("aria-checked","false"); });
     card.classList.add("sel"); card.setAttribute("aria-checked","true");
     mode = card.dataset.mode;
-    document.getElementById("roomBlock").style.display = mode==="multi" ? "block" : "none";
+    document.getElementById("roomBlock").style.display = (mode==="multi" || mode==="team") ? "block" : "none";
     if (mode==="single"){ countLbl.textContent = "Bot opponents"; countSel.disabled = false; }
     if (mode==="multi"){ countLbl.textContent = "Players"; countSel.disabled = true; }
     if (mode==="team"){ countLbl.textContent = "Players"; countSel.disabled = true; }
-    if (mode!=="multi" && NET.active) netDisconnect();
+    if (NET.active && mode !== NET.roomMode) netDisconnect();
   });
 });
 function genRoom(){
@@ -1548,8 +1616,10 @@ document.getElementById("startBtn").addEventListener("click", function(){
     enterPlayMode(true);
     return;
   }
-  if (mode === "multi"){
-    netSetStatus("Multiplayer is played online — create a room or join one with a code first.");
+  if (mode === "multi" || mode === "team"){
+    netSetStatus(mode === "team"
+      ? "Team Up is played online with real friends — create a team room or join one with a code first."
+      : "Multiplayer is played online — create a room or join one with a code first.");
     document.getElementById("roomBlock").scrollIntoView({behavior:"smooth", block:"center"});
     return;
   }
