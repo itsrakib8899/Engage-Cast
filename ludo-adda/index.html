@@ -838,7 +838,9 @@ function animateDiceRoll(k, finalV, done){
     t = i/10;
     podFrames.push({ transform:"rotateX("+(endX*t)+"deg) rotateY("+(endY*t)+"deg) rotateZ("+(Math.sin(t*Math.PI*2)*38*(1-t*0.5))+"deg) scale("+(1+Math.sin(t*Math.PI)*0.22)+")", offset:t });
   }
-  var podAnim = P.cube.animate(podFrames, {duration:DUR, easing:"cubic-bezier(.22,.75,.3,1)", fill:"forwards"});
+  var podAnim;
+  try { podAnim = P.cube.animate(podFrames, {duration:DUR, easing:"cubic-bezier(.22,.75,.3,1)", fill:"forwards"}); }
+  catch(e){ setCube(k, finalV, true); if (done) done(); return; }
   var scene = P.pod.querySelector(".dice-scene");
   if (scene) scene.animate([
     {transform:"translateY(0)"},
@@ -851,12 +853,22 @@ function animateDiceRoll(k, finalV, done){
   var ticks = 0;
   var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 10) clearInterval(tickIv); }, 55);
   podAnim.onfinish = function(){
+    podAnim.oncancel = null;
     clearInterval(tickIv);
     P.pod.classList.remove("rolling");
     setCube(k, finalV, true);
     try{ podAnim.cancel(); }catch(e){}
     setCube(k, finalV, true);
     beep(150, 0.08, "sine", 0.06);
+    if (done) done();
+  };
+  /* If the browser cancels the tumble instead of finishing it (element
+     re-rendered, tab throttled), settle the roll the same way — a turn
+     must never wait forever on a callback that will never arrive. */
+  podAnim.oncancel = function(){
+    clearInterval(tickIv);
+    P.pod.classList.remove("rolling");
+    setCube(k, finalV, true);
     if (done) done();
   };
 }
@@ -1028,11 +1040,20 @@ function rollDice(){
   if (!state || state.over || state.rolling || state.moving || state.dice) return;
   if (NET.active && !NET.isHost){ netSendAction({type:"roll"}); return; }
   stopTurnTimer();
-  state.rolling = true; updateTurnUI();
+  state.rolling = true; state.rollStartedAt = Date.now(); updateTurnUI();
   var p0 = current();
   var v = 1 + Math.floor(Math.random()*6);
-  /* the tumbling cube shows the roll on the current player's own corner dice */
-  animateDiceRoll(p0.key, v, function(){
+  /* The roll settles EXACTLY ONCE, whichever path gets there first: the
+     dice animation's finish callback, or the failsafe timer below if that
+     callback is ever dropped (a cancelled animation, a hiccup mid-render).
+     state.rolling can therefore never stay stuck on — that stuck guard was
+     what froze the game with the dice showing a roll no tap could act on. */
+  var rollSettled = false;
+  function settleRoll(){
+    if (rollSettled) return; rollSettled = true;
+    clearTimeout(rollFailsafe);
+    if (state) state._settleRoll = null;
+    try {
     state.dice = v; lastRoll[p0.key] = v;
     state.rolling = false;
     var p = current();
@@ -1071,7 +1092,31 @@ function rollDice(){
     }
     else if (isBot(p.key)) setTimeout(botMove, 300);
     else startTurnTimer("move"); /* fresh clock to choose a token, else the bot moves */
-  });
+    } catch(e) {
+      /* The settle body itself hiccuped — rebuild the post-roll position
+         from scratch so the turn is playable instead of frozen. */
+      state.rolling = false;
+      if (state && !state.over){
+        if (!state.dice) state.dice = v;
+        var mpR = movePlayerFor(current());
+        state.moveFor = mpR.key;
+        state.movable = movableTokens(mpR, state.dice);
+        if (!state.movable.length){
+          state.dice = 0; state.moveFor = null;
+          setTimeout(nextTurn, 300);
+        } else {
+          renderTokens(); updateTurnUI();
+          if (isBot(current().key)) setTimeout(botMove, 300);
+          else startTurnTimer("move");
+        }
+      }
+    }
+  }
+  state._settleRoll = settleRoll;
+  var rollFailsafe = setTimeout(settleRoll, 2400);
+  /* the tumbling cube shows the roll on the current player's own corner dice */
+  try { animateDiceRoll(p0.key, v, settleRoll); }
+  catch(e){ settleRoll(); }
 }
 function movableTokens(p, v){
   var out = [];
@@ -1082,8 +1127,15 @@ function movableTokens(p, v){
   });
   return out;
 }
-function onTokenClick(k, ti){
-  if (!state || state.over || state.moving || state.rolling) return;
+function onTokenClick(k, ti, retried){
+  if (!state || state.over) return;
+  if (state.moving || state.rolling){
+    /* A tap that lands while a roll/move is still settling is NOT thrown
+       away: it is queued once and re-validated a moment later, so a rapid
+       or slightly-early tap on a glowing token still moves it. */
+    if (!retried) setTimeout(function(){ onTokenClick(k, ti, true); }, 220);
+    return;
+  }
   var p = current();
   /* The token that may move belongs to the roller — or, in Team Up, to the
      partner when the roller has already brought all their tokens home. */
@@ -1103,9 +1155,10 @@ function onTokenClick(k, ti){
   doMove(owner, ti);
 }
 function doMove(p, ti){
-  if (state.moving) return; /* never let two move animations run at once */
+  if (!state || state.over || state.moving || state.rolling) return; /* one roll/move at a time, ever */
   stopTurnTimer();
   state.moving = true; state.movable = [];
+  state.moveStartedAt = Date.now();
   var v = state.dice, t = p.tokens[ti];
   var extra = false;
   /* If this token is leaving a cell where its own side holds a bid (2+)
@@ -1129,7 +1182,30 @@ function doMove(p, ti){
       }
     }
   }
+  /* finishMove runs EXACTLY ONCE and ALWAYS releases the moving guard:
+     the real completion is wrapped so that if anything inside it throws
+     before the dice is cleared and the turn advanced, the finally path
+     settles the turn itself instead of leaving every tap dead. A failsafe
+     timer (armed where the move starts) covers a completion callback
+     that never fires at all. */
+  var moveSettled = false;
   function finishMove(){
+    if (moveSettled) return; moveSettled = true;
+    clearTimeout(moveFailsafe);
+    try { finishMoveBody(); }
+    catch(e){ /* the finally path below un-wedges the turn */ }
+    finally {
+      state.moving = false;
+      if (state._finishMove === finishMove) state._finishMove = null;
+      if (state && !state.over && state.dice){
+        /* the completion died before clearing the dice / advancing the
+           turn — settle it here so the game can always continue */
+        state.dice = 0; state.movable = []; state.moveFor = null;
+        renderTokens(); updateTurnUI(); nextTurn();
+      }
+    }
+  }
+  function finishMoveBody(){
     state.moving = false;
     var captured = false, homed = false, capturedEls = [];
     var nt = p.tokens[ti];
@@ -1205,6 +1281,10 @@ function doMove(p, ti){
       nextTurn();
     }
   }
+  state._finishMove = finishMove;
+  /* Failsafe: if neither the base-exit timer nor the hop interval ever
+     delivers finishMove, this does — a move can never outlive it. */
+  var moveFailsafe = setTimeout(function(){ finishMove(); }, t === -1 ? 2200 : v * 120 + 2600);
   if (t === -1){
     p.tokens[ti] = 0; sfx.out(); renderTokens();
     setTimeout(finishMove, 150);
@@ -1212,11 +1292,13 @@ function doMove(p, ti){
   }
   var steps = v;
   var iv = setInterval(function(){
-    if (steps <= 0){ clearInterval(iv); setTimeout(finishMove, 60); return; }
-    p.tokens[ti]++; steps--; sfx.hop(); renderTokens();
-    /* step-by-step hop, like the video — the token jumps cell to cell */
-    var el = board.querySelector('.token[data-color="'+p.key+'"][data-token="'+ti+'"]');
-    if (el){ el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); }
+    try {
+      if (steps <= 0){ clearInterval(iv); setTimeout(finishMove, 60); return; }
+      p.tokens[ti]++; steps--; sfx.hop(); renderTokens();
+      /* step-by-step hop, like the video — the token jumps cell to cell */
+      var el = board.querySelector('.token[data-color="'+p.key+'"][data-token="'+ti+'"]');
+      if (el){ el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); }
+    } catch(e){ clearInterval(iv); finishMove(); }
   }, 120);
 }
 function nextTurn(){
@@ -2211,6 +2293,30 @@ setInterval(function(){
   }
   if (bad) renderTokens();
 }, 1500);
+/* Turn watchdog: a roll or move whose completion callback is ever lost
+   must not freeze the game. If a guard (rolling / moving) has been held
+   far longer than its animation can possibly take, force the pending
+   operation to settle, re-render, and hand control back. It also nudges
+   a bot turn that somehow never got started. */
+setInterval(function(){
+  if (!state || !state.started || state.over) return;
+  var now = Date.now();
+  if (state.rolling && state.rollStartedAt && now - state.rollStartedAt > 3000){
+    if (state._settleRoll) state._settleRoll();
+    else { state.rolling = false; renderTokens(); updateTurnUI(); }
+    return;
+  }
+  if (state.moving && state.moveStartedAt && now - state.moveStartedAt > 4000){
+    if (state._finishMove) state._finishMove();
+    else { state.moving = false; state.dice = 0; state.movable = []; state.moveFor = null; renderTokens(); nextTurn(); }
+    return;
+  }
+  if (typeof NET !== "undefined" && NET.active && !NET.isHost) return;
+  var p = current();
+  if (!p) return;
+  if (!state.rolling && !state.moving && !state.dice && isBot(p.key)) maybeBotTurn();
+  else if (!state.rolling && !state.moving && state.dice && state.movable && state.movable.length && isBot(p.key)) botMove();
+}, 1200);
 /* Restore the remembered profile (name + team), show Resume if a saved game
    exists, and auto-rejoin a live online room after a refresh. */
 (function initPersistence(){
