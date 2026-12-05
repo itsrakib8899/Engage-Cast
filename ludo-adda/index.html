@@ -128,7 +128,7 @@
   .center-tri{position:absolute;width:20%;height:20%;left:40%;top:40%}
   .center-tri i{position:absolute;inset:0}
   .token{position:absolute;width:7.4%;aspect-ratio:44/52;transform:translate(-50%,-58%);
-    display:grid;place-items:center;z-index:5;transition:left .16s ease, top .16s ease;
+    display:grid;place-items:center;z-index:5;transition:left .11s ease, top .11s ease;
     filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
   .token svg{width:100%;height:100%;display:block;pointer-events:none}
   .token.movable{cursor:pointer;animation:pulse 0.85s ease-in-out infinite;z-index:8}
@@ -428,6 +428,7 @@
   <h2>Standard Ludo Rules</h2>
   <ul>
     <li>Roll a <b>6</b> to move a token out of your base onto your start square.</li>
+    <li>If only <b>one</b> of your tokens can move with the roll, it moves <b>automatically</b> — no tap needed.</li>
     <li>Move clockwise around the board, then up your coloured home column. You need the <b>exact roll</b> to enter the centre home.</li>
     <li>Rolling a 6, capturing an opponent, or bringing a token home earns an <b>extra turn</b>.</li>
     <li>Three 6s in a row cancel the turn — no move is made.</li>
@@ -675,11 +676,42 @@ function updateYardLabels(){
     }
   });
 }
+/* Token elements are created ONCE per seated player and then only ever
+   repositioned — never torn down and rebuilt. A render therefore cannot
+   blank the board: every token element stays on the board at its last
+   position no matter what. (The old remove-all-and-recreate render ran on
+   every hop step of every move, so any hiccup mid-render — or a render
+   racing a move timer — left some or all tokens missing from the board.) */
+var tokenEls = {};   /* colorKey -> [el, el, el, el] */
+function ensureTokenEls(){
+  var seated = {};
+  if (state && state.order) state.order.forEach(function(k){ seated[k] = 1; });
+  Object.keys(tokenEls).forEach(function(k){
+    if (!seated[k]){ tokenEls[k].forEach(function(el){ el.remove(); }); delete tokenEls[k]; }
+  });
+  if (!state || !state.order) return;
+  state.order.forEach(function(k){
+    if (tokenEls[k] && tokenEls[k].length === 4) return;
+    var cfg = COLORS[k], arr = [];
+    for (var ti=0; ti<4; ti++){
+      (function(ti){
+        var el = document.createElement("div");
+        el.className = "token";
+        el.innerHTML = pawnSVG(cfg.hex);
+        el.dataset.color = k; el.dataset.token = ti;
+        el.addEventListener("click", function(){ onTokenClick(k, ti); });
+        board.appendChild(el);
+        arr.push(el);
+      })(ti);
+    }
+    tokenEls[k] = arr;
+  });
+}
 function renderTokens(){
   validateTokens();
-  board.querySelectorAll(".token").forEach(function(el){ el.remove(); });
-  if (!state) { updateYardLabels(); return; }
+  if (!state) { updateYardLabels(); ensureTokenEls(); return; }
   updateYardLabels();
+  ensureTokenEls();
   /* Only the tokens that can legally move with the rolled dice glow — and
      only the acting player's (in Team Up, a finished player acts for their
      partner, so the partner's tokens are the ones that glow). */
@@ -700,21 +732,19 @@ function renderTokens(){
   });
   var seen = {};
   state.order.forEach(function(k){
-    var p = state.players[k], cfg = COLORS[k];
+    var p = state.players[k];
     p.tokens.forEach(function(t, ti){
       var pos = tokenPos(p, ti), key = pos.x.toFixed(1)+","+pos.y.toFixed(1);
       var n = stacks[key], j = (seen[key]=(seen[key]||0)+1)-1;
       var ox = 0, oy = 0;
       if (n>1){ var offs=[[-1.4,-1.4],[1.4,-1.4],[-1.4,1.4],[1.4,1.4]]; ox=offs[j%4][0]; oy=offs[j%4][1]; }
-      var el = document.createElement("div");
-      el.className = "token" + (t===56 ? " finished":"");
+      var el = tokenEls[k] && tokenEls[k][ti];
+      if (!el) return;
+      if (!board.contains(el)) board.appendChild(el); /* re-attach if ever detached */
       el.style.left = (pos.x+ox)+"%"; el.style.top = (pos.y+oy)+"%";
-      el.innerHTML = pawnSVG(cfg.hex);
-      el.dataset.color = k; el.dataset.token = ti;
       el.title = p.name + " token " + (ti+1);
-      if (actingHuman && k === moveKey && state.movable.indexOf(ti)>=0) el.classList.add("movable");
-      el.addEventListener("click", function(){ onTokenClick(k, ti); });
-      board.appendChild(el);
+      el.classList.toggle("finished", t===56);
+      el.classList.toggle("movable", !!(actingHuman && k === moveKey && state.movable.indexOf(ti)>=0));
     });
   });
 }
@@ -796,7 +826,7 @@ function animateDiceRoll(k, finalV, done){
   var dirX = Math.random() < 0.5 ? 1 : -1;
   var endX = target[0] + dirX * 360 * 3;
   var endY = target[1] + dirY * 360 * 3;
-  var DUR = 1250;
+  var DUR = 650; /* fast tumble — the result lands almost as soon as you tap */
   var i, t;
   var podFrames = [];
   for (i=0;i<=10;i++){
@@ -814,7 +844,7 @@ function animateDiceRoll(k, finalV, done){
   ], {duration:DUR, easing:"ease-out"});
   P.pod.classList.add("rolling");
   var ticks = 0;
-  var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 11) clearInterval(tickIv); }, 95);
+  var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 10) clearInterval(tickIv); }, 55);
   podAnim.onfinish = function(){
     clearInterval(tickIv);
     P.pod.classList.remove("rolling");
@@ -982,7 +1012,7 @@ function rollDice(){
       botSay(p, "three6");
       if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
       state.sixChain = 0; state.dice = 0;
-      setTimeout(nextTurn, 650); return;
+      setTimeout(nextTurn, 400); return;
     }
     /* In Team Up, a player whose tokens are all home rolls for their partner */
     var mp = movePlayerFor(p);
@@ -993,12 +1023,23 @@ function rollDice(){
       logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+v+" — no move possible.");
       state.moveFor = null;
       if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
-      setTimeout(nextTurn, 800); return;
+      setTimeout(nextTurn, 400); return;
     }
     renderTokens();
     if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
     updateTurnUI();
-    if (isBot(p.key)) setTimeout(botMove, 620);
+    if (state.movable.length === 1 && !isBot(p.key)){
+      /* Exactly ONE token can legally move with this roll — there is no
+         choice to make, so it moves by itself as soon as the result lands,
+         and the turn passes on straight away. */
+      var onlyTi = state.movable[0], onlyV = v;
+      setTimeout(function(){
+        if (state && !state.over && !state.moving && state.dice === onlyV && state.movable.length === 1 && state.movable[0] === onlyTi){
+          doMove(state.players[state.moveFor || current().key] || current(), onlyTi);
+        }
+      }, 350);
+    }
+    else if (isBot(p.key)) setTimeout(botMove, 300);
     else startTurnTimer("move"); /* fresh clock to choose a token, else the bot moves */
   });
 }
@@ -1032,6 +1073,7 @@ function onTokenClick(k, ti){
   doMove(owner, ti);
 }
 function doMove(p, ti){
+  if (state.moving) return; /* never let two move animations run at once */
   stopTurnTimer();
   state.moving = true; state.movable = [];
   var v = state.dice, t = p.tokens[ti];
@@ -1065,7 +1107,7 @@ function doMove(p, ti){
     /* A captured token does a small shake (with the capture sound above) */
     capturedEls.forEach(function(c){
       var el = board.querySelector('.token[data-color="'+c.color+'"][data-token="'+c.token+'"]');
-      if (el) el.classList.add("shake");
+      if (el){ el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
     });
     saveGame();
     if (NET.active && NET.isHost) netBroadcast();
@@ -1081,17 +1123,17 @@ function doMove(p, ti){
   }
   if (t === -1){
     p.tokens[ti] = 0; sfx.out(); renderTokens();
-    setTimeout(finishMove, 260);
+    setTimeout(finishMove, 150);
     return;
   }
   var steps = v;
   var iv = setInterval(function(){
-    if (steps <= 0){ clearInterval(iv); setTimeout(finishMove, 120); return; }
+    if (steps <= 0){ clearInterval(iv); setTimeout(finishMove, 60); return; }
     p.tokens[ti]++; steps--; sfx.hop(); renderTokens();
     /* step-by-step hop, like the video — the token jumps cell to cell */
     var el = board.querySelector('.token[data-color="'+p.key+'"][data-token="'+ti+'"]');
-    if (el) el.classList.add("hop");
-  }, 185);
+    if (el){ el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop"); }
+  }, 120);
 }
 function nextTurn(){
   if (!state || state.over) return;
@@ -1169,7 +1211,7 @@ function maybeBotTurn(extra){
   if (!state || state.over) return;
   if (typeof NET !== "undefined" && NET.active && !NET.isHost) return;
   var p = current();
-  if (isBot(p.key)) setTimeout(function(){ if (state && !state.over && current()===p && !state.rolling) rollDice(); }, extra?500:750);
+  if (isBot(p.key)) setTimeout(function(){ if (state && !state.over && current()===p && !state.rolling) rollDice(); }, extra?260:380);
 }
 function botMove(){
   if (!state || state.over) return;
@@ -1412,7 +1454,7 @@ var NET = {
   active:false, isHost:false, client:null, code:"", myColor:null, roomMode:null, myTeam:null,
   clientId:"c" + Math.random().toString(36).slice(2,10),
   seats:[], guests:{}, botSeats:{}, started:false, winnerText:"",
-  seq:0, lastRollSeq:0, peer:null, peerCalls:{},
+  seq:0, lastRollSeq:0, autoMoveSeq:0, peer:null, peerCalls:{},
   presenceTimer:null, hostTimer:null, brokerIdx:0, connectTries:0
 };
 /* Keep this browser's online identity stable across refreshes, so a player
@@ -1707,6 +1749,19 @@ function applySnapshot(s){
     state.movable = (p.key === NET.myColor) ? movableTokens(state.players[state.moveFor] || mp2, state.dice) : [];
   } else { state.movable = []; state.moveFor = s.moveFor || null; }
   renderPlayers(); renderTokens(); updateTurnUI(); renderLobby();
+  /* Guest side of the single-choice rule: on my turn, if exactly one token
+     can move with the host's roll, send that move automatically — there is
+     no choice to make. (The host also auto-plays it as a backstop; a late
+     duplicate action is ignored there because the dice is already spent.) */
+  if (!state.over && p && p.key === NET.myColor && state.dice && state.movable.length === 1 && NET.lastRollSeq && NET.autoMoveSeq !== NET.lastRollSeq){
+    NET.autoMoveSeq = NET.lastRollSeq;
+    var gTi = state.movable[0], gDice = state.dice;
+    setTimeout(function(){
+      if (state && !state.over && state.dice === gDice && current().key === NET.myColor && state.movable.length === 1 && state.movable[0] === gTi){
+        netSendAction({type:"move", token:gTi});
+      }
+    }, 350);
+  }
   var wb = document.getElementById("winnerBanner");
   if (state.over && s.winner){
     if (wb.style.display !== "block"){ sfx.win(); confetti(); }
@@ -2034,12 +2089,18 @@ document.getElementById("rematchBtn").addEventListener("click", function(){
   }
   newGame();
 });
-/* Token watchdog: if the board ever shows anything other than exactly four
-   tokens per seated player, rebuild the tokens from the game state. */
+/* Token watchdog: token elements are persistent (created once, only ever
+   repositioned), so this just verifies every seated player's four elements
+   are still attached to the board — and re-syncs positions if one is not. */
 setInterval(function(){
   if (!state || !state.started || state.over) return;
-  var expected = state.order.length * 4;
-  if (board.querySelectorAll(".token").length !== expected) renderTokens();
+  var bad = board.querySelectorAll(".token").length !== state.order.length * 4;
+  for (var i=0; i<state.order.length && !bad; i++){
+    var arr = tokenEls[state.order[i]];
+    if (!arr || arr.length !== 4) bad = true;
+    else for (var j=0; j<4; j++) if (!board.contains(arr[j])){ bad = true; break; }
+  }
+  if (bad) renderTokens();
 }, 1500);
 /* Restore the remembered profile (name + team), show Resume if a saved game
    exists, and auto-rejoin a live online room after a refresh. */
