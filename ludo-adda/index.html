@@ -48,6 +48,11 @@
     box-shadow:0 2px 6px rgba(0,0,0,.3)}
   .chip-btn:hover{background:#2a3f73}
   .chip-btn svg{width:16px;height:16px;flex:none}
+  .chip-btn.icon-only{width:42px;height:42px;padding:0;justify-content:center;border-radius:50%}
+  .chip-btn.icon-only svg{width:19px;height:19px}
+  .voice-btn.icon-only{width:46px;height:46px;padding:0;border-radius:50%}
+  .chat-form button.icon-only{padding:0 14px;display:grid;place-items:center}
+  .chat-form button.icon-only svg{width:19px;height:19px}
 
   /* ---------- layout ---------- */
   .layout{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:16px;align-items:start}
@@ -110,7 +115,7 @@
   .turn-banner{min-height:30px;font-size:16.5px;font-weight:700;text-align:center}
   .turn-banner .pill{display:inline-block;padding:5px 16px;border-radius:999px;background:#22335f;border:1px solid var(--line);box-shadow:0 2px 6px rgba(0,0,0,.3)}
   .turn-banner .pill b{color:var(--gold)}
-  .board-frame{background:linear-gradient(145deg,#ffd35c,#d9930d);padding:7px;border-radius:12px;
+  .board-frame{background:linear-gradient(145deg,#ffd35c,#d9930d);padding:7px;border-radius:12px;position:relative;
     border:2px solid #7a5203;box-shadow:0 24px 50px rgba(0,0,0,.5);width:min(100%,600px)}
   .board{position:relative;width:100%;aspect-ratio:1/1;background:#fff;border-radius:8px;overflow:hidden;
     box-shadow:inset 0 0 0 2px #111}
@@ -144,9 +149,6 @@
   .pod.rolling{z-index:40}
   .pod-pin{width:21px;flex:none;display:block}
   .pod-pin svg{width:100%;height:auto;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
-  .pod .pod-info{display:flex;flex-direction:column;line-height:1.25;min-width:0}
-  .pod .pod-name{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px;color:#fff}
-  .pod .pod-sub{font-size:11px;color:var(--muted);font-weight:600}
   .pod.mine{cursor:pointer}
   .pod.mine .dice-scene{animation:podNudge 1s ease-in-out infinite}
   @keyframes podNudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -181,7 +183,6 @@
   @media (prefers-reduced-motion:reduce){ .pod.mine .dice-scene{animation:none} }
   @media (max-width:480px){
     .pod{gap:6px;padding:5px 7px 5px 6px}
-    .pod .pod-name{max-width:62px;font-size:12px}
     .pod-pin{width:16px}
     .dice-wrap{width:56px;height:56px}
     .dice-scene{width:40px;height:40px}
@@ -194,10 +195,33 @@
     .dice-face.f5{transform:rotateX(-90deg) translateZ(20px)}
   }
 
+  /* ---------- big tumbling dice overlay (the roll you actually see) ---------- */
+  .big-dice{position:absolute;inset:0;display:none;place-items:center;z-index:30;pointer-events:none}
+  .big-dice.show{display:grid}
+  .big-dice-shadow{position:absolute;left:50%;top:calc(50% + 76px);width:124px;height:26px;transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.5), rgba(0,0,0,0) 70%);border-radius:50%}
+  .big-dice-scene{width:104px;height:104px;perspective:900px}
+  .big-dice-cube{position:relative;width:104px;height:104px;transform-style:preserve-3d}
+  .big-dice-face{position:absolute;inset:0;background:linear-gradient(145deg,#ffffff,#e6ebf1);border-radius:18px;
+    box-shadow:inset 0 0 0 2px rgba(20,20,20,.14), inset 0 -10px 16px rgba(0,0,0,.08), inset 0 8px 12px rgba(255,255,255,.95);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:17px;gap:2px;backface-visibility:hidden}
+  .big-dice-face i{border-radius:50%;background:transparent}
+  .big-dice-face i.on{background:radial-gradient(circle at 35% 32%,#4a5058,#101216 70%);box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
+  .big-dice-face.f1{transform:rotateY(0deg) translateZ(52px)}
+  .big-dice-face.f6{transform:rotateY(180deg) translateZ(52px)}
+  .big-dice-face.f3{transform:rotateY(90deg) translateZ(52px)}
+  .big-dice-face.f4{transform:rotateY(-90deg) translateZ(52px)}
+  .big-dice-face.f2{transform:rotateX(90deg) translateZ(52px)}
+  .big-dice-face.f5{transform:rotateX(-90deg) translateZ(52px)}
+  @media (prefers-reduced-motion:reduce){ .big-dice{display:none !important} }
+
   /* ---------- setup-first flow: only the setup page shows until Start Game ---------- */
   body:not(.in-game) .layout{grid-template-columns:minmax(0,560px);justify-content:center}
-  body:not(.in-game) .board-zone,body:not(.in-game) .col-right,body:not(.in-game) #playersPanel{display:none}
+  body:not(.in-game) .board-zone,body:not(.in-game) .col-right{display:none}
   body.in-game #setupPanel{display:none}
+  body.in-game .col-left{display:none !important}
+  body.in-game .layout{grid-template-columns:minmax(0,1fr) 300px}
+  @media (max-width:700px){ body.in-game .layout{grid-template-columns:minmax(0,1fr)} }
   .game-bar{display:flex;width:min(100%,600px);align-items:center;gap:8px}
   .game-bar .gb-btn{background:#22335f;border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.3)}
   .voice-row{display:flex;align-items:center;gap:10px;margin-top:12px}
@@ -255,17 +279,15 @@
       <h1>Ludo <span>Adda</span><small>Play together, anywhere</small></h1>
     </div>
     <div class="top-actions">
-      <button class="chip-btn" id="rulesBtn" type="button">
+      <button class="chip-btn icon-only" id="rulesBtn" type="button" aria-label="Rules" title="Rules">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><circle cx="12" cy="17.4" r=".6" fill="currentColor"/></svg>
-        Rules
       </button>
-      <button class="chip-btn" id="soundBtn" type="button" aria-pressed="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a9 9 0 0 1 0 12"/></svg>
-        <span id="soundLbl">Sound On</span>
+      <button class="chip-btn icon-only" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound on" title="Sound">
+        <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.2 6a9 9 0 0 1 0 12"/></svg>
+        <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
       </button>
-      <button class="chip-btn" id="newBtn" type="button">
+      <button class="chip-btn icon-only" id="newBtn" type="button" aria-label="New Game" title="New Game">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v4h-4"/></svg>
-        New Game
       </button>
     </div>
   </header>
@@ -305,7 +327,7 @@
           <label class="f" for="roomCode">Room code</label>
           <div class="room-row">
             <input type="text" id="roomCode" value="" maxlength="6" placeholder="CODE" aria-label="Room code" autocomplete="off" />
-            <button type="button" id="copyRoomBtn">Copy</button>
+            <button type="button" id="copyRoomBtn" aria-label="Copy room code" title="Copy room code"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
           </div>
           <div class="room-actions">
             <button type="button" class="btn-room" id="createRoomBtn">Create Room</button>
@@ -328,18 +350,12 @@
         <button class="btn-ghost" id="rulesBtn2" type="button">How to Play</button>
       </section>
 
-      <section class="panel" id="playersPanel">
-        <h2>Players</h2>
-        <div class="players" id="players"></div>
-        <h3>Game Log</h3>
-        <div class="log" id="log"></div>
-      </section>
     </div>
 
     <!-- CENTER: board -->
     <div class="board-zone">
       <div class="game-bar">
-        <button class="gb-btn" id="exitBtn" type="button">← Back to Setup</button>
+        <button class="gb-btn" id="exitBtn" type="button" aria-label="Back to Setup" title="Back to Setup" style="font-size:17px;line-height:1;padding:8px 12px">←</button>
       </div>
       <div class="turn-banner"><span class="pill" id="turnBanner">Choose a mode and press <b>Start Game</b></span></div>
       <div class="winner-banner" id="winnerBanner"></div>
@@ -347,6 +363,7 @@
         <div class="pod-row" id="podRowTop"></div>
         <div class="board-frame">
           <div class="board" id="board" aria-label="Ludo board"></div>
+          <div class="big-dice" id="bigDice" aria-hidden="true"><div class="big-dice-shadow" id="bigDiceShadow"></div><div class="big-dice-scene" id="bigDiceScene"><div class="big-dice-cube" id="bigDiceCube"></div></div></div>
         </div>
         <div class="pod-row" id="podRowBottom"></div>
       </div>
@@ -369,12 +386,11 @@
         </div>
         <form class="chat-form" id="chatForm">
           <input type="text" id="chatInput" placeholder="Type a message…" maxlength="200" autocomplete="off" aria-label="Message" />
-          <button type="submit">Send</button>
+          <button type="submit" class="icon-only" aria-label="Send message" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
         </form>
         <div class="voice-row">
-          <button class="voice-btn" id="voiceBtn" type="button">
+          <button class="voice-btn icon-only" id="voiceBtn" type="button" aria-label="Voice Chat" title="Voice Chat">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-            <span id="voiceLbl">Voice Chat</span>
           </button>
           <span class="meter" id="meter"><i></i></span>
         </div>
@@ -568,6 +584,7 @@ function current(){ return state.players[state.order[state.turnIdx]]; }
 /* ================= Rendering ================= */
 var playersEl = document.getElementById("players");
 function renderPlayers(){
+  if (!playersEl) return; /* Players panel removed — pods + turn banner carry this now */
   playersEl.innerHTML = "";
   if (!state) {
     playersEl.innerHTML = '<div class="pcard"><b>No game yet</b><div class="sub">Press Start Game to seat the players.</div></div>';
@@ -665,8 +682,7 @@ function buildPods(){
     var faces = FACE_ORDER.map(function(v){ return '<div class="dice-face f'+v+'">'+faceHTML(v)+'</div>'; }).join("");
     pod.innerHTML =
       '<span class="pod-pin">'+pawnSVG(cfg.hex)+'</span>'
-      + '<div class="pod-info"><span class="pod-name">'+cfg.name+'</span><span class="pod-sub">Dice</span></div>'
-      + '<div class="dice-wrap" style="margin-left:auto">'
+      + '<div class="dice-wrap">'
       + '<svg class="timer-ring" viewBox="0 0 62 62" aria-hidden="true"><circle class="ring-bg" cx="31" cy="31" r="26"/><circle class="ring-fg" cx="31" cy="31" r="26"/></svg>'
       + '<div class="dice-scene"><div class="dice-cube">'+faces+'</div></div>'
       + '<span class="timer-num">10</span>'
@@ -674,8 +690,7 @@ function buildPods(){
     pod.addEventListener("click", function(){ onPodClick(k); });
     pair[1].appendChild(pod);
     pods[k] = { pod:pod, cube:pod.querySelector(".dice-cube"), ring:pod.querySelector(".timer-ring"),
-      ringFg:pod.querySelector(".ring-fg"), num:pod.querySelector(".timer-num"),
-      name:pod.querySelector(".pod-name"), sub:pod.querySelector(".pod-sub") };
+      ringFg:pod.querySelector(".ring-fg"), num:pod.querySelector(".timer-num") };
     setCube(k, 6, true);
   });
   lastRoll = {}; /* the starting face is not a roll yet */
@@ -691,36 +706,78 @@ function drawDice(v, colorKey){
   setCube(k, v, true);
 }
 /* Realistic tumble: the cube spins through random faces with a bounce, then settles */
+function buildBigDice(){
+  var cube = document.getElementById("bigDiceCube");
+  if (!cube || cube.children.length) return;
+  cube.innerHTML = FACE_ORDER.map(function(v){ return '<div class="big-dice-face f'+v+'">'+faceHTML(v)+'</div>'; }).join("");
+}
+/* The roll, made unmistakable: a big 3D dice tumbles over the centre of the
+   board — three full turns on both axes with a Z wobble, a real bounce and a
+   moving shadow — while the player's own corner dice spins in sync, then
+   both settle on the rolled face. */
 function animateDiceRoll(k, finalV, done){
   var P = pods[k];
   if (!P){ if (done) done(); return; }
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (reduced){ setCube(k, finalV, true); if (done) setTimeout(done, 60); return; }
+  buildBigDice();
   var target = FACE_ROT[finalV] || [0,0];
   var dirY = Math.random() < 0.5 ? 1 : -1;
-  var endX = target[0] + 360 * (2 + Math.floor(Math.random()*2));
-  var endY = target[1] + dirY * 360 * (2 + Math.floor(Math.random()*2));
-  var frames = [];
-  var steps = 6;
-  for (var i=1;i<=steps;i++){
-    var t = i/steps;
-    var wob = Math.sin(t*Math.PI) * (Math.random()*70 - 35);
-    frames.push({ transform:"rotateX("+(endX*t + wob)+"deg) rotateY("+(endY*t - wob)+"deg)", offset:t });
+  var dirX = Math.random() < 0.5 ? 1 : -1;
+  var endX = target[0] + dirX * 360 * 3;
+  var endY = target[1] + dirY * 360 * 3;
+  var DUR = 1250;
+  var i, t;
+  /* corner dice spins in sync */
+  var podFrames = [];
+  for (i=0;i<=8;i++){
+    t = i/8;
+    podFrames.push({ transform:"rotateX("+(endX*t)+"deg) rotateY("+(endY*t)+"deg) rotateZ("+(Math.sin(t*Math.PI*2)*38)+"deg)", offset:t });
   }
-  var anim = P.cube.animate(frames, {duration:980, easing:"cubic-bezier(.25,.8,.35,1)", fill:"forwards"});
-  var scene = P.cube.parentElement;
-  /* like the video: a big dice floats up over the player's panel, spins, then shrinks back into place */
+  var podAnim = P.cube.animate(podFrames, {duration:DUR, easing:"cubic-bezier(.22,.75,.3,1)", fill:"forwards"});
+  /* big dice over the board */
+  var overlay = document.getElementById("bigDice");
+  var bigCube = document.getElementById("bigDiceCube");
+  var bigScene = document.getElementById("bigDiceScene");
+  var shadow = document.getElementById("bigDiceShadow");
+  if (overlay && bigCube && bigScene){
+    overlay.classList.add("show");
+    var frames = [];
+    var steps = 12;
+    for (i=0;i<=steps;i++){
+      t = i/steps;
+      frames.push({ transform:"rotateX("+(endX*t)+"deg) rotateY("+(endY*t)+"deg) rotateZ("+(Math.sin(t*Math.PI*3)*55*(1-t))+"deg)", offset:t });
+    }
+    var bigAnim = bigCube.animate(frames, {duration:DUR, easing:"cubic-bezier(.22,.75,.3,1)", fill:"forwards"});
+    bigScene.animate([
+      {transform:"translateY(26px) scale(.55) rotate(-8deg)", opacity:.35},
+      {transform:"translateY(-64px) scale(1.12) rotate(5deg)", offset:.3, opacity:1},
+      {transform:"translateY(6px) scale(1)", offset:.55},
+      {transform:"translateY(-30px) scale(1.05)", offset:.74},
+      {transform:"translateY(0) scale(1)", offset:.88},
+      {transform:"translateY(0) scale(1)"}
+    ], {duration:DUR, easing:"ease-out", fill:"forwards"});
+    if (shadow) shadow.animate([
+      {transform:"translateX(-50%) scale(.6)", opacity:.3},
+      {transform:"translateX(-50%) scale(1.25)", offset:.3, opacity:.8},
+      {transform:"translateX(-50%) scale(.95)", offset:.55, opacity:.55},
+      {transform:"translateX(-50%) scale(1.1)", offset:.74, opacity:.7},
+      {transform:"translateX(-50%) scale(1)", opacity:.6}
+    ], {duration:DUR, easing:"ease-out", fill:"forwards"});
+    bigAnim.onfinish = function(){
+      bigCube.style.transform = "rotateX("+target[0]+"deg) rotateY("+target[1]+"deg)";
+      try{ bigAnim.cancel(); }catch(e){}
+      setTimeout(function(){ overlay.classList.remove("show"); }, 260);
+    };
+  }
   P.pod.classList.add("rolling");
-  scene.animate([
-    {transform:"translateY(0) scale(1)"},{transform:"translateY(-32px) scale(2.2)",offset:.32},
-    {transform:"translateY(-27px) scale(2.05)",offset:.58},{transform:"translateY(-9px) scale(1.3)",offset:.82},
-    {transform:"translateY(0) scale(1)"}
-  ], {duration:980, easing:"ease-out"});
   var ticks = 0;
-  var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 9) clearInterval(tickIv); }, 95);
-  anim.onfinish = function(){
+  var tickIv = setInterval(function(){ beep(190 + Math.random()*90, 0.045, "square", 0.035); if (++ticks > 11) clearInterval(tickIv); }, 95);
+  podAnim.onfinish = function(){
     clearInterval(tickIv);
     P.pod.classList.remove("rolling");
+    setCube(k, finalV, true);
+    try{ podAnim.cancel(); }catch(e){}
     setCube(k, finalV, true);
     beep(150, 0.08, "sine", 0.06);
     if (done) done();
@@ -740,14 +797,10 @@ function refreshPods(){
       else mine = !isBot(k);
     }
     P.pod.classList.toggle("mine", !!mine);
-    if (seated && state){
-      P.name.textContent = (k === humanColor()) ? "You" : state.players[k].name;
-      var lr = lastRoll[k];
-      P.sub.textContent = isTurn ? "Playing now" : (lr ? "Rolled " + lr : COLORS[k].name + " dice");
-    } else {
-      P.name.textContent = COLORS[k].name;
-      P.sub.textContent = "Waiting";
-    }
+    /* No text beside the pin — the coloured pin + dice say it all. The name
+       stays available to screen readers / long-press via aria-label + title. */
+    P.pod.setAttribute("aria-label", COLORS[k].name + " dice" + (seated && state ? " — " + state.players[k].name : "") + (isTurn ? " — playing now" : ""));
+    P.pod.title = seated && state ? state.players[k].name : COLORS[k].name;
     if (!isTurn){ P.ringFg.style.strokeDashoffset = 0; P.ring.classList.remove("low"); P.pod.classList.remove("timed"); }
   });
 }
@@ -1089,12 +1142,14 @@ function logMsg(html){
     /* network peers get plain text only — never markup */
     netPublish("log", {text: String(html).replace(/<[^>]*>/g, "")});
   }
+  if (!logEl) return; /* Game Log panel removed */
   var d = document.createElement("div"); d.innerHTML = html;
   logEl.prepend(d);
   while (logEl.children.length > 40) logEl.lastChild.remove();
 }
-function clearLog(){ logEl.innerHTML = ""; }
+function clearLog(){ if (logEl) logEl.innerHTML = ""; }
 function logPlain(text){
+  if (!logEl) return;
   var d = document.createElement("div"); d.textContent = text;
   logEl.prepend(d);
   while (logEl.children.length > 40) logEl.lastChild.remove();
@@ -1159,7 +1214,7 @@ document.querySelectorAll(".reactions button").forEach(function(b){
 
 /* ================= Voice chat (WebRTC mesh in online rooms) ================= */
 var voiceOn = false, micStream = null, analyser = null, meterRAF = null;
-var voiceBtn = document.getElementById("voiceBtn"), voiceLbl = document.getElementById("voiceLbl"), meter = document.getElementById("meter");
+var voiceBtn = document.getElementById("voiceBtn"), meter = document.getElementById("meter");
 function peerIdFor(color){ return "ludoadda-v1-" + NET.code + "-" + color; }
 function voicePeerColors(){
   var cols = [];
@@ -1212,7 +1267,7 @@ voiceBtn.addEventListener("click", function(){
   }
   navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
     micStream = stream; voiceOn = true;
-    voiceBtn.classList.add("live"); voiceLbl.textContent = "Voice On — Tap to Mute";
+    voiceBtn.classList.add("live"); voiceBtn.setAttribute("aria-label", "Voice on — tap to mute"); voiceBtn.title = "Voice on — tap to mute";
     meter.style.display = "block";
     try{
       if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
@@ -1254,7 +1309,7 @@ function stopVoice(){
     NET.peerCalls = {};
     if (NET.peer){ try{ NET.peer.destroy(); }catch(e){} NET.peer = null; }
   }
-  voiceBtn.classList.remove("live"); voiceLbl.textContent = "Voice Chat";
+  voiceBtn.classList.remove("live"); voiceBtn.setAttribute("aria-label", "Voice Chat"); voiceBtn.title = "Voice Chat";
   meter.style.display = "none";
   sysChat("You left the voice chat.");
 }
@@ -1669,7 +1724,7 @@ document.getElementById("joinRoomBtn").addEventListener("click", function(){
 document.getElementById("copyRoomBtn").addEventListener("click", function(){
   var inp = document.getElementById("roomCode");
   var btn = this;
-  function done(){ btn.textContent = "Copied"; setTimeout(function(){ btn.textContent = "Copy"; }, 1400); }
+  function done(){ btn.setAttribute("aria-label", "Copied"); btn.style.color = "#7ee2ae"; setTimeout(function(){ btn.setAttribute("aria-label", "Copy room code"); btn.style.color = ""; }, 1400); }
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(inp.value).then(done, done);
   else { inp.select(); try{ document.execCommand("copy"); }catch(e){} done(); }
 });
@@ -1709,7 +1764,9 @@ document.getElementById("rulesClose").addEventListener("click", function(){ dlg.
 document.getElementById("soundBtn").addEventListener("click", function(){
   soundOn = !soundOn;
   this.setAttribute("aria-pressed", soundOn ? "true":"false");
-  document.getElementById("soundLbl").textContent = soundOn ? "Sound On" : "Sound Off";
+  this.setAttribute("aria-label", soundOn ? "Sound on" : "Sound off");
+  document.getElementById("soundOnIcon").style.display = soundOn ? "" : "none";
+  document.getElementById("soundOffIcon").style.display = soundOn ? "none" : "";
   if (soundOn) beep(660, 0.08, "sine", 0.06);
 });
 
