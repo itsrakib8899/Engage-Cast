@@ -1048,7 +1048,7 @@ function rollDice(){
   if (state.phase && state.phase !== "roll") return;
   if (NET.active && !NET.isHost){ netSendAction({type:"roll"}); return; }
   stopTurnTimer();
-  state.rolling = true; state.phase = "rolling"; state.rollStartedAt = Date.now(); updateTurnUI();
+  state.rolling = true; state.phase = "rolling"; state.passForced = false; state.rollStartedAt = Date.now(); updateTurnUI();
   var p0 = current();
   var v = 1 + Math.floor(Math.random()*6);
   /* The roll settles EXACTLY ONCE, whichever path gets there first: the
@@ -1065,11 +1065,33 @@ function rollDice(){
      accepted as a fresh roll, and a stale timer can never pass a later
      turn. The dice reopens only when nextTurn opens the next roll phase
      (or an extra turn does, after a move). */
-  function schedulePass(pKey){
+  function schedulePass(pKey, forced){
     var ti0 = state.turnIdx;
-    state.phase = "pass"; state.passStartedAt = Date.now();
+    var forcedPass = !!forced;
+    state.phase = "pass"; state.passStartedAt = Date.now(); state.passForced = forcedPass;
     setTimeout(function(){
-      if (state && !state.over && state.phase === "pass" && state.turnIdx === ti0 && current().key === pKey) nextTurn();
+      if (!state || state.over || state.phase !== "pass" || state.turnIdx !== ti0 || current().key !== pKey) return;
+      if (!forcedPass){
+        /* Re-check at the moment the pass fires: the turn may pass ONLY
+           if the movable list for the dice still showing is genuinely
+           empty right now. If any token can move — a yard token on a 6
+           included — the pass is cancelled and the move phase is
+           restored with those tokens highlighted and clickable until
+           the player chooses. (A rule-forced pass — three 6s — skips
+           this check: that turn is cancelled even though tokens could
+           have moved.) */
+        var mp = movePlayerFor(current());
+        var mv = state.dice ? movableTokens(mp, state.dice) : [];
+        if (mv.length){
+          state.moveFor = mp.key; state.movable = mv; state.phase = "move";
+          renderTokens(); updateTurnUI();
+          if (NET.active && NET.isHost) netBroadcast();
+          if (isBot(pKey)) setTimeout(botMove, 300);
+          else startTurnTimer("move");
+          return;
+        }
+      }
+      nextTurn();
     }, 500);
   }
   function settleRoll(){
@@ -1079,13 +1101,14 @@ function rollDice(){
     try {
     state.dice = v; lastRoll[p0.key] = v;
     state.rolling = false;
+    state.turnStartedAt = Date.now(); /* a settled roll is progress — the bot watchdog measures from here */
     var p = current();
     if (v === 6){ state.sixChain++; } else { state.sixChain = 0; }
     if (state.sixChain >= 3){
       logMsg("<b>"+escapeHtml(p.name)+"</b> rolled three 6s in a row — turn cancelled.");
       botSay(p, "three6");
       state.sixChain = 0;
-      schedulePass(p.key);
+      schedulePass(p.key, true); /* rule-forced: the turn is cancelled even though tokens could move */
       if (NET.active && NET.isHost){ state.rollSeq = (state.rollSeq||0)+1; netBroadcast(); }
       return;
     }
@@ -1154,15 +1177,23 @@ function movableTokens(p, v){
   });
   return out;
 }
-function onTokenClick(k, ti, retried){
+function onTokenClick(k, ti, ctx){
   if (!state || state.over) return;
+  if (!ctx) ctx = { n:0, key: current() ? current().key : null, turn: state.turnIdx };
   if (state.moving || state.rolling){
-    /* A tap that lands while a roll/move is still settling is NOT thrown
-       away: it is queued once and re-validated a moment later, so a rapid
-       or slightly-early tap on a glowing token still moves it. */
-    if (!retried) setTimeout(function(){ onTokenClick(k, ti, true); }, 220);
+    /* A tap that lands while the dice is still tumbling or a move is
+       still settling is NOT thrown away: it is retried over the next
+       ~1.4 seconds, so a tap that arrives just as the dice finishes
+       settling still moves the token it was aimed at. (The old code
+       retried exactly once, after 220ms — still mid-tumble — and then
+       silently dropped the tap, which is why yard tokens on a 6 felt
+       dead.) When a retry finally validates, it is checked against
+       the turn it was tapped in, so a queued tap can never leak into
+       a later turn. */
+    if (ctx.n < 7){ ctx.n++; setTimeout(function(){ onTokenClick(k, ti, ctx); }, 200); }
     return;
   }
+  if (!current() || current().key !== ctx.key || state.turnIdx !== ctx.turn) return; /* stale tap from an earlier turn */
   var p = current();
   /* The token that may move belongs to the roller — or, in Team Up, to the
      partner when the roller has already brought all their tokens home. */
@@ -1443,6 +1474,7 @@ function doMove(p, ti){
 function nextTurn(){
   if (!state || state.over) return;
   state.dice = 0; state.movable = []; state.moveFor = null;
+  state.passForced = false; state.passStartedAt = 0;
   /* Skip players who are fully finished — except in Team Up, where a
      finished player keeps taking turns to move their partner's tokens. */
   var guard = 0;
@@ -1456,6 +1488,7 @@ function nextTurn(){
     }
     guard++;
   } while (guard <= state.order.length);
+  state.turnStartedAt = Date.now();
   state.phase = "roll"; /* the next player's roll phase opens here — and not a moment before */
   sfx.turn();
   renderTokens(); updateTurnUI();
@@ -1517,7 +1550,30 @@ function maybeBotTurn(extra){
   if (!state || state.over) return;
   if (typeof NET !== "undefined" && NET.active && !NET.isHost) return;
   var p = current();
-  if (isBot(p.key)) setTimeout(function(){ if (state && !state.over && current()===p && !state.rolling) rollDice(); }, extra?260:380);
+  if (!isBot(p.key)) return;
+  setTimeout(function(){
+    if (!state || state.over || current() !== p || state.rolling || state.moving || state.returning) return;
+    if (state.dice){
+      /* The bot's roll is already showing — this happens when a saved
+         game is resumed mid-turn, or a bot takes over a seat mid-turn.
+         The bot must MOVE with that roll, or pass if nothing can move;
+         it must never sit on a rolled dice doing nothing. (A pending
+         pass phase is left to the pass machinery.) */
+      if (state.phase === "pass") return;
+      var mp = state.players[state.moveFor || p.key] || p;
+      var mv = movableTokens(mp, state.dice);
+      if (mv.length){
+        state.moveFor = mp.key; state.movable = mv; state.phase = "move";
+        renderTokens(); updateTurnUI();
+        botMove();
+      } else {
+        state.dice = 0; state.moveFor = null; state.movable = [];
+        nextTurn();
+      }
+      return;
+    }
+    rollDice();
+  }, extra ? 260 : 380);
 }
 function botMove(){
   if (!state || state.over) return;
@@ -2332,6 +2388,16 @@ function restoreLocalState(sv){
     state.players[k] = { key:k, name:sv.players[k].name, tokens:sv.players[k].tokens.slice(0,4), finished:!!sv.players[k].finished };
   });
   validateTokens();
+  /* A resumed game restarts cleanly from the current player: every
+     piece of transient roll/move/pass bookkeeping from the saved
+     moment is cleared, so a turn that was stuck when the game was
+     saved can never stay stuck after a reload. Only the position,
+     the turn, and a still-unplayed dice (with its movable list
+     recomputed below) carry over. */
+  state.returning = false; state.passForced = false; state.passStartedAt = 0;
+  state.rollStartedAt = 0; state.moveStartedAt = 0; state.returnStartedAt = 0;
+  state._settleRoll = null; state._finishMove = null; state._finishReturn = null;
+  state.turnStartedAt = Date.now();
   if (state.dice){
     var mp = movePlayerFor(current());
     state.moveFor = sv.moveFor || mp.key;
@@ -2466,7 +2532,22 @@ setInterval(function(){
     return;
   }
   if (state.phase === "pass" && (!state.passStartedAt || now - state.passStartedAt > 2500)){
-    /* the guarded pass timer was lost — hand the turn over now */
+    /* The guarded pass timer was lost — but a pass is still legitimate
+       only when nothing can move with the dice showing (a rule-forced
+       pass, like three 6s, always stands). Re-check the movable list
+       before handing the turn over; if a move exists, restore the
+       move phase instead of passing. */
+    if (!state.passForced){
+      var mpW = movePlayerFor(current());
+      var mvW = state.dice ? movableTokens(mpW, state.dice) : [];
+      if (mvW.length){
+        state.moveFor = mpW.key; state.movable = mvW; state.phase = "move";
+        renderTokens(); updateTurnUI();
+        if (typeof NET !== "undefined" && NET.active && NET.isHost) netBroadcast();
+        if (isBot(current().key)) setTimeout(botMove, 300);
+        return;
+      }
+    }
     nextTurn();
     return;
   }
@@ -2475,6 +2556,29 @@ setInterval(function(){
   if (!p) return;
   if (!state.rolling && !state.moving && !state.dice && isBot(p.key)) maybeBotTurn();
   else if (!state.rolling && !state.moving && state.dice && state.movable && state.movable.length && isBot(p.key)) botMove();
+  else if (!state.rolling && !state.moving && !state.returning && state.dice && isBot(p.key) && state.phase !== "pass"){
+    /* A bot whose dice is showing but which has neither moved nor been
+       passed on within a few seconds of its turn (or its settled roll)
+       is wedged — e.g. its movable list was lost, leaving it in a move
+       phase nothing will ever act on. Recompute the position from the
+       tokens themselves, then force the bot to move — or, if nothing
+       can legally move, pass its turn. A bot turn must always
+       progress; it can never sit current forever. */
+    if (!state.turnStartedAt){ state.turnStartedAt = now; }
+    else if (now - state.turnStartedAt > 4000){
+      var mpF = state.players[state.moveFor || p.key] || p;
+      var mvF = movableTokens(mpF, state.dice);
+      if (mvF.length){
+        state.moveFor = mpF.key; state.movable = mvF; state.phase = "move";
+        renderTokens(); updateTurnUI();
+        botMove();
+      } else {
+        logMsg("<b>"+escapeHtml(p.name)+"</b> rolled "+state.dice+" — no move possible.");
+        state.dice = 0; state.moveFor = null; state.movable = [];
+        nextTurn();
+      }
+    }
+  }
 }, 1200);
 /* Restore the remembered profile (name + team), show Resume if a saved game
    exists, and auto-rejoin a live online room after a refresh. */
